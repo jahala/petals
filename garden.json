@@ -10,7 +10,7 @@
   "install": {
     "git": {
       "url": "https://github.com/jahala/petals",
-      "rev": "3decf6687611cebe01f089d592c81aa63789e406"
+      "rev": "d6156e06bf525235b708faa15079d945b0df021a"
     }
   },
   "faces": {
