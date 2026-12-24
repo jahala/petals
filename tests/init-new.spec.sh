@@ -11,7 +11,7 @@ P=$(mktemp -d); trap 'rm -rf "$P"' EXIT
 for req in "$FX"/*.request.json; do
   base=$(basename "$req" .request.json); D="$P/$base"; mkdir "$D"
   "$PETALS" system "$req" --brief "$FX/fernway.brief.json" --write "$D/.brand" >/dev/null 2>"$D/err"; is "$base: the brand is written" "$?" 0
-  is "$base: it has the files an extracted brand has, and a receipt" "$(cd "$D/.brand" && find . -type f | sort | tr '\n' ' ')" \
+  is "$base: it has the files an extracted brand has, and a receipt" "$(cd "$D/.brand" && find . -type f | LC_ALL=C sort | tr '\n' ' ')" \
     "./DESIGN.md ./colors.md ./components.md ./identity.md ./layout.md ./receipt.md ./tokens.css ./tokens.json ./typography.md ./voice.md "
   out=$("$PETALS" tokens "$D/.brand" --check 2>&1); is "$base: its tokens and contrast pairs agree with the markdown" "$?" 0
   absent "$base: no value is skipped" '^SKIP' "$out"
