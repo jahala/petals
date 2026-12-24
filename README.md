@@ -182,4 +182,4 @@ MIT
 
 ---
 
-Version 0.3.0 · part of the plotplot garden.
+Version 0.3.1 · part of the plotplot garden.
