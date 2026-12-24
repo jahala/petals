@@ -50,7 +50,7 @@ _NAMED = re.compile(r"(?<![\w-])(?:%s)(?![\w(-])" % "|".join(colour.NAMED), re.I
 _PAINTED = re.compile(r"color|fill|stroke|(?:[\w-]+-)?color|background(?:-image)?|border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?"
                       r"|outline|column-rule|(?:box|text)-shadow|text-decoration|text-emphasis")
 _PAINTED_ATTRIBUTE = re.compile(r"fill|stroke|stop-?color|flood-?color|lighting-?color", re.I)
-_STRING = re.compile(r"\"[^\"]*\"|'[^']*'")
+_CSS_STRING = re.compile(r"\"[^\"]*\"|'[^']*'")
 _VAR = re.compile(r"var\(\s*(--[\w-]+)\s*(,)?")
 
 
@@ -378,7 +378,7 @@ def _named(d):
         return [m for m in _NAMED.finditer(d.value) if m.group(0) == d.value.strip()]
     if not _PAINTED.fullmatch(d.name):
         return []
-    return _NAMED.finditer(_STRING.sub(lambda m: css.blank(m.group(0)), _blank_urls(d.value)))
+    return _NAMED.finditer(_CSS_STRING.sub(lambda m: css.blank(m.group(0)), _blank_urls(d.value)))
 
 
 def _blank_urls(text):

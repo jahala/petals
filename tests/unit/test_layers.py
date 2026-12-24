@@ -74,6 +74,14 @@ class Layers(unittest.TestCase):
             if home not in EFFECTS:
                 self.assertFalse(imports(tree, inside)[1] & IO_MODULES, "%s is meant to compute only" % inside)
 
+    def test_a_name_is_given_once(self):
+        """A second definition silently replaces the first for every reader."""
+        for inside, tree in modules():
+            for scope in [tree] + [n for n in tree.body if isinstance(n, ast.ClassDef)]:
+                names = [t.id for n in scope.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)]
+                names += [n.name for n in scope.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
+                self.assertEqual({x for x in names if names.count(x) > 1}, set(), inside)
+
     def test_nothing_outside_the_standard_library(self):
         known = {"argparse", "ast", "base64", "bisect", "collections", "fnmatch", "functools", "hashlib", "html", "io", "itertools", "json", "math", "os", "re",
                  "shutil", "signal", "socket", "subprocess", "sys", "tarfile", "tempfile", "time", "webbrowser"}
