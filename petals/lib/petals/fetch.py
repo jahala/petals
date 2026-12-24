@@ -3,6 +3,9 @@
 A source is a folder on this machine or a git address. Both end as the same
 files. What the project itself commits under .brand is canonical there, so a
 fetch never touches it.
+
+Neither side is trusted: .petalsrc comes with a repository somebody else may
+have written. A source starts no program, and links lead nowhere, in or out.
 """
 import base64
 import os
@@ -37,9 +40,10 @@ def address(source):
 
 
 def _environment(source):
-    """Never ask for a password at a prompt. A GITHUB_TOKEN goes to git through
-    its environment, so it is on no command line."""
-    env = {"GIT_TERMINAL_PROMPT": "0"}
+    """Never ask for a password at a prompt, and use no transport that runs a
+    command (ext::). A GITHUB_TOKEN goes to git through its environment, so it
+    is on no command line."""
+    env = {"GIT_TERMINAL_PROMPT": "0", "GIT_ALLOW_PROTOCOL": "file:git:http:https:ssh"}
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token and source.startswith("https://github.com/"):
         basic = base64.b64encode(("x-access-token:" + token).encode()).decode()
@@ -51,7 +55,7 @@ def latest_tag(source, cwd="."):
     """The highest version tag of a git source, or ''. FetchError when it cannot be reached."""
     source = address(source)
     try:
-        listing = git.run(["ls-remote", "--tags", source], cwd, _environment(source)).decode("utf-8", "replace")
+        listing = git.run(["ls-remote", "--tags", "--", source], cwd, _environment(source)).decode("utf-8", "replace")
     except git.GitError as why:
         raise _unreachable(source, str(why)) from why
     tags = sorted(((int(a), int(b), int(c)), tag) for tag, a, b, c in _TAG.findall(listing))
@@ -89,13 +93,20 @@ def fetch(source, ref, target):
 
 def _brand_in(folder, source):
     found = os.path.join(folder, project.FOLDER)
-    if not os.path.isdir(found) or not _listing(found):
+    within = os.path.realpath(found).startswith(os.path.join(os.path.realpath(folder), ""))  # .brand can itself be a link
+    if not within or not os.path.isdir(found) or not _listing(found):
         raise FetchError(NOT_A_BRAND, "no .brand folder with files in %s" % source)
     return found
 
 
 def _listing(folder):
     return sorted(os.path.relpath(os.path.join(at, name), folder) for at, _, names in os.walk(folder) for name in names if name != ".DS_Store")
+
+
+def _links(folder):
+    """Links to files and to folders; a walk lists the second kind as folders."""
+    return sorted(os.path.relpath(os.path.join(at, name), folder) for at, folders, names in os.walk(folder)
+                  for name in folders + names if os.path.islink(os.path.join(at, name)))
 
 
 def _refuse_other_folders(target):
@@ -109,18 +120,26 @@ def _place(source, target):
     """Copy every file; keep what the project commits; put away what the brand
     no longer has."""
     os.makedirs(target, exist_ok=True)
-    tracked, theirs, ours = set(), set(), set(_listing(source))
+    links = _links(source)
+    tracked, theirs, ours = set(), set(), set(_listing(source)) - set(links)
     in_git = git.ask(["rev-parse", "--is-inside-work-tree"], target) == "true"
     if in_git:
         tracked = set(git.paths(["ls-files", "-z"], target))
         theirs = set(git.paths(["ls-files", "-z", "--others", "--exclude-standard"], target))
+    home = os.path.realpath(target)
     for name in sorted(ours - tracked):
-        os.makedirs(os.path.dirname(os.path.join(target, name)) or ".", exist_ok=True)
-        shutil.copy2(os.path.join(source, name), os.path.join(target, name))
+        if os.path.commonpath([os.path.realpath(os.path.dirname(os.path.join(target, name))), home]) != home:
+            raise project.UsageError("%s leads out of the brand folder through a link, so nothing is fetched" % os.path.join(target, name))
+    for name in sorted(ours - tracked):
+        goal = os.path.join(target, name)
+        os.makedirs(os.path.dirname(goal), exist_ok=True)
+        if os.path.islink(goal):
+            os.unlink(goal)  # the link itself; what it points to stays
+        shutil.copy2(os.path.join(source, name), goal)
     # A leftover git ignores is fetched cache. One git would list as new is
     # somebody's work: it stays and is named.
     left = [n for n in _listing(target) if n not in ours and n not in tracked]
     stale = [n for n in left if n not in theirs]
     failed = {os.path.relpath(p, target) for p in files.trash([os.path.join(target, n) for n in stale])}
     return {"version": Brand(read_folder(target)).version or "unknown", "files": len(_listing(target)),
-            "kept": sorted(ours & tracked), "removed": sorted(set(stale) - failed), "left": sorted((set(left) - set(stale)) | failed)}
+            "kept": sorted(ours & tracked), "links": links, "removed": sorted(set(stale) - failed), "left": sorted((set(left) - set(stale)) | failed)}

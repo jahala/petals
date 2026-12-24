@@ -1,6 +1,5 @@
 # Dependabot configuration: version updates only.
-# petals ships bash, awk and Python standard-library scripts with no package
-# manifest, so the only dependencies to track are the workflow actions.
+# petals is Python on the standard library with no package manifest, so the only dependencies to track are the workflow actions.
 version: 2
 updates:
   - package-ecosystem: github-actions

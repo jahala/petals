@@ -240,6 +240,8 @@ def fetch(argv, about):
     except engine.FetchError as why:
         _say("petals fetch: %s" % why)
         return why.code
+    for name in done.pop("links"):
+        _say("petals fetch: %s is a link in the brand's repository, so it is not copied" % name)
     for name in done["left"]:
         _say("petals fetch: %s is not in the brand and stays: it is new work here, or could not be moved to the trash" % name)
     for name in done["kept"]:

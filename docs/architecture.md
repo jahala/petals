@@ -75,6 +75,7 @@ A new rule needs an entry in `findings.py`, a function in its dimension's module
 ## Security
 
 - petals reads pages and never runs them.
+- A brand source is data, because `.petalsrc` can come with somebody else's repository. It never reaches git as an option, git may use only the file, git, http, https and ssh transports, and links in a brand are named and left out. A fetch through a link in the project is refused. `tests/hostile-source.spec.sh` holds this.
 - `petals review` listens on 127.0.0.1 only.
 - A `GITHUB_TOKEN` for a private brand goes to git through its environment, so it appears on no command line and in no log.
 - Deleting means the trash. Only a run's own scratch folder is removed for good.
