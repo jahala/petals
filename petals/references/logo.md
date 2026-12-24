@@ -2,7 +2,7 @@
 
 Hand out the logo together with its rules. A file alone invites people to redraw it.
 
-1. If there is no `.brand/`, say `No brand configured. Run /petals init first.` and stop.
+1. If there is no `.brand/`, say `No brand configured. Run /petals init first.` and stop. A brand without a logo gets one the way step 6 of `references/invent.md` says, when the owner wants it.
 2. Find the file:
    - **default**: the product's mark when the project is a product (`.brand/products/<product>/assets/<product>-mark.svg`), else the umbrella's, the one `<name>-mark.svg` in `.brand/assets/`
    - **night**: the same name with `-night` before `.svg`, for dark surfaces
