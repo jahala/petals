@@ -35,7 +35,7 @@ h3 { font-size: var(--p-text-h3); line-height: var(--p-leading-h3); }
 .hero-text p { max-width: 65ch; }
 .fill { background: var(--p-primary); color: var(--p-on-primary); }
 .tint { background: var(--p-surface); }
-.split { display: grid; gap: var(--p-space-xl); }
+.split { display: grid; gap: var(--p-space-xl); align-items: start; }
 
 .btn { display: inline-block; font-family: var(--p-font-body); font-size: BUTTON; line-height: var(--p-leading-body); font-weight: STRONG; padding: var(--p-space-xs) var(--p-space-md); border-radius: var(--p-radius-sm); border: var(--p-stroke-hairline) solid var(--p-primary); background: var(--p-primary); color: var(--p-on-primary); }
 .btn-second { background: var(--p-bg); color: var(--p-text); border-color: var(--p-border); }
@@ -66,7 +66,7 @@ section { padding: var(--p-space-3xl) 0; }
 .chips { display: grid; grid-template-columns: 1fr 1fr; height: var(--p-space-3xl); border: var(--p-stroke-hairline) solid var(--p-border); border-radius: var(--p-radius-md); overflow: hidden; margin-bottom: var(--p-space-xs); }
 .notes { list-style: none; margin-top: var(--p-space-md); display: grid; gap: var(--p-space-xs); }
 @media (min-width: 640px) { .cards { grid-template-columns: repeat(3, 1fr); } .swatches { grid-template-columns: repeat(4, 1fr); } }
-@media (min-width: 1024px) { .split { grid-template-columns: 1.2fr 1fr; gap: var(--p-space-2xl); } .even { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .split { grid-template-columns: 1.2fr 1fr; gap: var(--p-space-2xl); } }
 """
 
 _BOARD = """<!doctype html>
@@ -118,7 +118,7 @@ def _form(words, name, wrong):
 
 def _in_use(words, theme):
     statuses = "".join('<p class="%s strong"><span class="mark"></span>%s</p>' % s for s in _STATUS)
-    return """<div class="theme"%s><div class="wrap"><h2>%s</h2><div class="split even cards-top">
+    return """<div class="theme"%s><div class="wrap"><h2>%s</h2><div class="split cards-top">
 <div class="stack">%s<div class="row">%s</div></div>
 <div class="card stack">%s%s</div>
 </div>%s</div></div>""" % (' data-theme="dark"' if theme == "dark" else "", "By night" if theme == "dark" else "By day", _states(words), statuses,
