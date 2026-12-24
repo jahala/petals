@@ -17,7 +17,7 @@ LAYERS = (
     ("brand", "page", "findings"),
     ("themes", "tokens", "project", "logo", "fonts"),
     ("rules",),
-    ("check", "marks", "new_brand", "overrides", "fetch", "vendor", "skill_lint", "fix_typography", "report", "accents", "spread"),
+    ("check", "marks", "new_brand", "overrides", "fetch", "vendor", "skill_lint", "fix_typography", "report", "accents", "spread", "controls"),
     ("gate", "drift", "review", "brand_writer"),
     ("specimen",),
     ("cli",),

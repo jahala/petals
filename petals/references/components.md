@@ -13,6 +13,17 @@ A contract says where a component is built, what it must show and which tokens i
 2. If one exists, use the component from a **Home** file, with that row's **Class**. When there are several homes, use the one made for your kind of page. Do not write a new one, even a small one.
 3. If none exists and the project will use the control more than once, write the contract first, then build the component at the home it names.
 
+## A first set
+
+A project with a brand and no controls yet can start from petals' own: button, input, textarea, select, checkbox, radio, toggle and link.
+
+```bash
+petals controls --write src/controls.css
+petals controls
+```
+
+The first command writes one stylesheet, built only from the brand's tokens, and a contract for each control that names it as the home. Neither may exist yet, and from then on both are the project's. Load `tokens.css` first, then the stylesheet. In a component framework, wrap each class in one component and add that file as a second home in the contract. The second command opens a page of every state, by day and by night, made from the stylesheet as it is now. It exits 1 and names any state a contract promises and no rule draws.
+
 ## Writing a contract
 
 - **Home** has one row per place the component is built: the file, the class a use carries, and the raw elements it replaces, as CSS selectors. Keep it to one unless different kinds of page need their own, such as a React component and a stylesheet class. The class of any home counts as a use.
