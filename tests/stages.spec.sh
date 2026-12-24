@@ -29,7 +29,7 @@ mock=$(cd "$P/proj" && "$PETALS" check docs/designs/page.html 2>&1)
 prod=$(cd "$P/proj" && "$PETALS" check public/page.html 2>&1)
 t "a placeholder in production is an error" 'ERROR \[content\] line 1: .*placeholder' "$prod"
 t "a dummy phone number in production is an error" 'ERROR \[content\] line 2: .*555-0142' "$prod"
-t "a dummy address in production is an error" 'ERROR \[content\] line 2: .*example\.com' "$prod"
+t "a dummy address in production is an error" 'ERROR \[content\] line 2: [^ ]*@example\.[a-z]+ is a dummy address\. ' "$prod"
 t "a dead link in production is an error" 'ERROR \[content\] line 3: .*href="#"' "$prod"
 t "the same placeholder under a mockup path is a note" 'NOTE \[content\] line 1: .*placeholder' "$mock"
 n "content findings under a mockup path are not errors" 'ERROR \[content\]' "$mock"

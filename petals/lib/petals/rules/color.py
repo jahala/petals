@@ -106,15 +106,16 @@ def _judge_pair(brand, fg, alpha, bg, large, line, tag):
     kind = brand.pairs.get((fg, bg)) or brand.pairs.get((bg, fg)) or ""
     seen = colour.blend(fg, alpha, bg) if alpha < 1 else fg
     ratio = colour.contrast(seen, bg)
+    reading, least = brand.floors["reading"], brand.floors["large"]
     shown = "%s%s on %s is %.2f:1" % (fg, " at %d%%" % round(alpha * 100) if alpha < 1 else "", bg, ratio)
     if kind == "decorative":
         yield error("color/contrast", line, "%s, a documented decorative-only pair (colors.md Contrast Pairings): never words.%s" % (shown, tag))
-    elif kind == "reading" and ratio < colour.READING:
-        yield error("color/contrast", line, "%s, below the 4.5:1 reading minimum (colors.md Contrast Pairings).%s" % (shown, tag))
-    elif ratio < colour.LARGE:
-        yield error("color/contrast", line, "%s, below the 3.0:1 minimum for any text (colors.md Contrast Pairings).%s" % (shown, tag))
-    elif ratio < colour.READING and kind != "large" and not large:
+    elif kind == "reading" and ratio < reading:
+        yield error("color/contrast", line, "%s, below the %.1f:1 reading minimum (colors.md Contrast Pairings).%s" % (shown, reading, tag))
+    elif ratio < least:
+        yield error("color/contrast", line, "%s, below the %.1f:1 minimum for any text (colors.md Contrast Pairings).%s" % (shown, least, tag))
+    elif ratio < reading and kind != "large" and not large:
         if large is False:
-            yield error("color/contrast", line, "%s, below the 4.5:1 minimum for text of this size (3.0:1 starts at 24px, or 18.66px bold).%s" % (shown, tag))
+            yield error("color/contrast", line, "%s, below the %.1f:1 minimum for text of this size (%.1f:1 starts at 24px, or 18.66px bold).%s" % (shown, reading, least, tag))
         else:
-            yield warning("color/contrast", line, "%s, enough for text from 24px, or 18.66px bold, only. Smaller text needs 4.5:1.%s" % (shown, tag))
+            yield warning("color/contrast", line, "%s, enough for text from 24px, or 18.66px bold, only. Smaller text needs %.1f:1.%s" % (shown, reading, tag))

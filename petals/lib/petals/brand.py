@@ -247,6 +247,13 @@ class Brand:
         return out
 
     @cached_property
+    def floors(self):
+        """{class: the least contrast} as colors.md's Classes line states it. A
+        brand may ask for more than WCAG AA, never for less."""
+        stated = dict(re.findall(r"\*\*(reading|large)\*\* at least ([0-9.]+):1", markdown.content(self.text("colors.md"))))
+        return {kind: max(least, float(stated.get(kind, 0))) for kind, least in (("reading", colour.READING), ("large", colour.LARGE))}
+
+    @cached_property
     def pairs(self):
         """{(foreground, background): class} from Contrast Pairings."""
         return {(p.foreground, p.background): p.kind for p in self.pairings}
@@ -360,9 +367,13 @@ class Brand:
 
     @cached_property
     def type_sizes(self):
-        """Every size the type scale lists, in px, the ends of a clamp() included."""
+        """Every size typography.md gives text, in px: the type scale, the ends of
+        a clamp() included, and what the responsive scale makes of it."""
         found = set()
-        for (value,) in self._rows("typography.md", "Type Scale", "size"):
+        stated = [value for (value,) in self._rows("typography.md", "Type Scale", "size")]
+        for row in self._rows("typography.md", "Responsive Scale", "body size", "h1 size"):
+            stated += row
+        for value in stated:
             inside = re.sub(r"^(?:clamp|min|max)\((.*)\)$", r"\1", value)
             found |= {size for size, _ in cssvalues.lengths(inside, self.root_px)}
         return sorted(found)
@@ -371,7 +382,7 @@ class Brand:
 
     @cached_property
     def forbidden_terms(self):
-        return [(term, use) for term, use in self._rows("voice.md", "Forbidden Terms", "term", "use instead") if term]
+        return [(term, "" if use == "undecided" else use) for term, use in self._rows("voice.md", "Forbidden Terms", "term", "use instead") if term]
 
     @cached_property
     def terminology(self):

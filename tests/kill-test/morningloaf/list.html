@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tomorrow’s list · Morningloaf</title>
+<meta name="description" content="How much of each bread to bake tomorrow, from what sold today and the weather.">
+<link rel="icon" type="image/svg+xml" href=".brand/assets/morningloaf-favicon.svg">
+<script>
+  if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark";
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@600&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&family=Atkinson+Hyperlegible+Mono:wght@400&display=swap">
+<link rel="stylesheet" href=".brand/tokens.css">
+<link rel="stylesheet" href="src/controls.css">
+<style>
+  :root { color-scheme: light; }
+  [data-theme="dark"] { color-scheme: dark; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--morningloaf-bg);
+    color: var(--morningloaf-text);
+    font-family: var(--morningloaf-font-body);
+    font-size: var(--morningloaf-text-body);
+    line-height: var(--morningloaf-leading-body);
+    font-synthesis: none;
+  }
+  h1, p, fieldset, legend { margin: 0; padding: 0; }
+  fieldset { border: 0; min-width: 0; }
+  [hidden] { display: none !important; }
+  .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* the bar */
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--morningloaf-space-sm);
+    max-width: var(--morningloaf-container-max);
+    margin: 0 auto;
+    padding: var(--morningloaf-space-sm) var(--morningloaf-gutter);
+  }
+  .logo { display: block; height: 27px; width: auto; }
+  .logo-night, [data-theme="dark"] .logo-day { display: none; }
+  [data-theme="dark"] .logo-night { display: block; }
+  .night { display: inline-flex; align-items: center; gap: var(--morningloaf-space-xs); min-height: var(--morningloaf-space-xl); font-size: var(--morningloaf-text-small); line-height: var(--morningloaf-leading-small); cursor: pointer; }
+
+  /* the page: one column, then the summary beside the list */
+  .page {
+    display: grid;
+    gap: var(--morningloaf-space-md);
+    max-width: var(--morningloaf-container-max);
+    margin: 0 auto;
+    padding: var(--morningloaf-space-xs) var(--morningloaf-gutter) var(--morningloaf-space-2xl);
+  }
+  .page > * { min-width: 0; }
+  .summary { display: grid; gap: var(--morningloaf-space-md); align-content: start; }
+  h1 { font-family: var(--morningloaf-font-heading); font-size: var(--morningloaf-text-h2); line-height: var(--morningloaf-leading-h1); font-weight: 600; text-wrap: balance; }
+  .day { margin-top: var(--morningloaf-space-2xs); }
+  .weather { display: flex; align-items: center; gap: var(--morningloaf-space-xs); color: var(--morningloaf-accent); font-size: var(--morningloaf-text-h3); line-height: var(--morningloaf-leading-h3); font-weight: 600; }
+  .weather .mark { width: 1em; height: 1em; }
+  .total { margin-top: var(--morningloaf-space-xs); }
+  .total strong { font-weight: 600; }
+  .mark { flex: none; width: 1.125em; height: 1.125em; fill: currentColor; }
+
+  /* the filter */
+  .filter legend { font-weight: 600; margin-bottom: var(--morningloaf-space-2xs); }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--morningloaf-space-sm); }
+  .choice { display: flex; align-items: center; gap: var(--morningloaf-space-xs); min-height: var(--morningloaf-space-xl); cursor: pointer; }
+  .choice-count { color: var(--morningloaf-text-soft); }
+
+  /* the list, on a phone: the number, then everything about that bread beside it */
+  .list, .list tbody { display: block; width: 100%; }
+  .list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .list tbody { border-top: var(--morningloaf-stroke-hairline) solid var(--morningloaf-border); }
+  .list tr { border-bottom: var(--morningloaf-stroke-hairline) solid var(--morningloaf-border); }
+  .list tbody tr:not(.editor) {
+    display: grid;
+    grid-template-columns: calc(var(--morningloaf-space-xl) + var(--morningloaf-space-xs)) minmax(0, 1fr) auto;
+    grid-template-areas: "bake bread bread" "bake sold sold" "bake status act";
+    column-gap: var(--morningloaf-space-xs);
+    align-items: center;
+    padding: var(--morningloaf-space-sm) 0;
+  }
+  .list td, .list th { padding: 0; text-align: left; font-weight: 400; }
+  .bake { grid-area: bake; align-self: start; }
+  .bread { grid-area: bread; }
+  .sold { grid-area: sold; font-size: var(--morningloaf-text-small); line-height: var(--morningloaf-leading-small); }
+  .status { grid-area: status; }
+  .act { grid-area: act; margin-top: var(--morningloaf-space-xs); }
+  .count, .delta, .name, .why { display: block; }
+  .list .bake { padding-right: var(--morningloaf-space-xs); text-align: right; }
+  .count { font-family: var(--morningloaf-font-heading); font-size: var(--morningloaf-text-h2); line-height: var(--morningloaf-leading-h2); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+  .delta { color: var(--morningloaf-text-soft); font-size: var(--morningloaf-text-caption); line-height: var(--morningloaf-leading-caption); white-space: nowrap; }
+  .name { font-weight: 600; }
+  .why { color: var(--morningloaf-text-soft); font-size: var(--morningloaf-text-small); line-height: var(--morningloaf-leading-small); text-wrap: pretty; }
+  .flag { display: inline-flex; vertical-align: middle; align-items: center; gap: var(--morningloaf-space-xs); font-size: var(--morningloaf-text-small); line-height: var(--morningloaf-leading-small); font-weight: 600; white-space: nowrap; }
+  [data-status="ready"] .flag { color: var(--morningloaf-success); }
+  [data-status="look"] .flag { color: var(--morningloaf-warning); }
+  [data-status="changed"] .flag { color: var(--morningloaf-info); }
+
+  /* changing a number, under its row */
+  .list tr.editor, .editor td { display: block; }
+  .list .editor td { padding: var(--morningloaf-space-sm); background: var(--morningloaf-surface); }
+  .editor form { display: grid; gap: var(--morningloaf-space-xs); justify-items: start; }
+  .editor label { font-weight: 600; }
+  .stepper, .answers { display: flex; flex-wrap: wrap; gap: var(--morningloaf-space-xs); }
+  .answers { margin-top: var(--morningloaf-space-xs); }
+  .stepper .input { width: 5em; text-align: center; font-variant-numeric: tabular-nums; }
+  .help { font-size: var(--morningloaf-text-small); line-height: var(--morningloaf-leading-small); color: var(--morningloaf-text-soft); }
+  .problem { font-size: var(--morningloaf-text-small); line-height: var(--morningloaf-leading-small); font-weight: 600; color: var(--morningloaf-error); }
+
+  .empty { display: grid; gap: var(--morningloaf-space-sm); justify-items: start; padding: var(--morningloaf-space-lg) 0; border-block: var(--morningloaf-stroke-hairline) solid var(--morningloaf-border); }
+  .when { margin-top: var(--morningloaf-space-sm); color: var(--morningloaf-text-soft); font-size: var(--morningloaf-text-caption); line-height: var(--morningloaf-leading-caption); }
+  .print .btn { width: 100%; }
+
+  @media (min-width: 640px) {
+    h1 { font-size: 2.1875rem; }
+    .choices { grid-template-columns: repeat(4, max-content); column-gap: var(--morningloaf-space-md); }
+    .print .btn { width: auto; }
+
+    /* room for real columns */
+    .list { display: table; border-collapse: collapse; }
+    .list thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: table-header-group; }
+    .list tbody { display: table-row-group; border-top: 0; }
+    .list tbody tr:not(.editor), .list tr.editor { display: table-row; }
+    .list td, .list th { display: table-cell; padding: var(--morningloaf-space-sm) var(--morningloaf-space-sm) var(--morningloaf-space-sm) 0; vertical-align: middle; }
+    .list thead th { padding-top: 0; padding-bottom: var(--morningloaf-space-xs); color: var(--morningloaf-text-soft); font-size: var(--morningloaf-text-caption); line-height: var(--morningloaf-leading-caption); white-space: nowrap; }
+    .list .bake { padding-right: var(--morningloaf-space-md); }
+    .list .act { padding-right: 0; text-align: right; }
+    .list .editor td { padding: var(--morningloaf-space-sm) var(--morningloaf-space-md); }
+    .bread { width: 100%; }
+    .sold { min-width: 11em; }
+    .sold-label { display: none; }
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: var(--morningloaf-text-h1); }
+    .page { grid-template-columns: 1fr 3fr; grid-template-rows: auto 1fr; column-gap: var(--morningloaf-space-2xl); padding-top: var(--morningloaf-space-lg); }
+    .breads { grid-column: 2; grid-row: 1 / span 2; }
+    .print { grid-column: 1; }
+    .choices { grid-template-columns: 1fr; }
+  }
+
+  /* on paper: every bread, no controls */
+  @media print {
+    .night, .filter, .print, .act, .editor, .empty, .list thead .act { display: none !important; }
+    .list { display: table !important; }
+    .list tr[data-status][hidden] { display: table-row !important; }
+    .page { display: block; }
+    .breads { margin-top: var(--morningloaf-space-md); }
+    .list tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" class="unseen" aria-hidden="true">
+  <symbol id="mark-ready" viewBox="0 0 16 16"><path d="M1.6 8.3 3.8 6.1 6.6 8.8 12.2 2.7 14.4 5 6.6 13.4Z"/></symbol>
+  <symbol id="mark-look" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1ZM6.9 4v5h2.2V4ZM6.9 10.2v2h2.2v-2Z"/></symbol>
+  <symbol id="mark-changed" viewBox="0 0 16 16"><path d="M1.5 14.5 2.6 10.4 10.8 2.2 13.8 5.2 5.6 13.4Z"/></symbol>
+  <symbol id="mark-rain" viewBox="0 0 16 16"><path d="M8 .8C9.8 4.6 13 7 13 10.4a5 5 0 0 1-10 0C3 7 6.2 4.6 8 .8Z"/></symbol>
+</svg>
+
+<header class="bar">
+  <div>
+    <img class="logo logo-day" src=".brand/assets/morningloaf-wordmark.svg" alt="Morningloaf" width="168" height="27">
+    <img class="logo logo-night" src=".brand/assets/morningloaf-wordmark-night.svg" alt="Morningloaf" width="168" height="27">
+  </div>
+  <label class="night"><input type="checkbox" role="switch" class="toggle" id="night"> Night colours</label>
+</header>
+
+<main class="page">
+  <div class="summary">
+    <div>
+      <h1>Tomorrow’s list</h1>
+      <p class="day">Wednesday 18 November</p>
+    </div>
+    <div>
+      <p class="weather"><svg class="mark" aria-hidden="true"><use href="#mark-rain"/></svg>6 °C, rain from 9:00</p>
+      <p class="total"><strong><span id="total">266</span> to bake</strong>, <span id="total-delta">26 fewer than today</span></p>
+    </div>
+    <fieldset class="filter">
+      <legend>Which breads do you want to see?</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" class="radio" name="show" value="all" checked> <span>All <span class="choice-count" data-count="all">10</span></span></label>
+        <label class="choice"><input type="radio" class="radio" name="show" value="look"> <span>Have a look <span class="choice-count" data-count="look">2</span></span></label>
+        <label class="choice"><input type="radio" class="radio" name="show" value="ready"> <span>Ready <span class="choice-count" data-count="ready">7</span></span></label>
+        <label class="choice"><input type="radio" class="radio" name="show" value="changed"> <span>Changed <span class="choice-count" data-count="changed">1</span></span></label>
+      </div>
+    </fieldset>
+  </div>
+
+  <section class="breads" aria-label="Breads to bake tomorrow">
+    <table class="list" role="table" aria-label="Breads to bake tomorrow">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col" class="bake">Bake</th>
+          <th role="columnheader" scope="col">Bread</th>
+          <th role="columnheader" scope="col">Sold today</th>
+          <th role="columnheader" scope="col">Status</th>
+          <th role="columnheader" scope="col" class="act"><span class="unseen">Change the number</span></th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+          <tr role="row" data-today="32" data-suggested="36" data-why="You checked this and kept our number." data-status="look">
+            <td role="cell" class="bake"><span class="count">36</span><span class="delta">4 more</span></td>
+            <th role="rowheader" scope="row" class="bread"><span class="name">White sourdough, 800 g</span><span class="why">Gone early, so we cannot tell how many more you would have sold.</span></th>
+            <td role="cell" class="sold"><span class="sold-label">Sold today: </span>All 32, gone by 10:40</td>
+            <td role="cell" class="status"><span class="flag"><svg class="mark" aria-hidden="true"><use href="#mark-look"/></svg><span class="flag-word">Have a look</span></span></td>
+            <td role="cell" class="act"><button type="button" class="btn btn-second"><span class="act-word">Check</span><span class="unseen"> White sourdough, 800 g</span></button></td>
+          </tr>
+          <tr role="row" data-today="48" data-suggested="30" data-why="You checked this and kept our number." data-status="look">
+            <td role="cell" class="bake"><span class="count">30</span><span class="delta">18 fewer</span></td>
+            <th role="rowheader" scope="row" class="bread"><span class="name">Cardamom buns</span><span class="why">17 left over, far more than on most days. Did something happen?</span></th>
+            <td role="cell" class="sold"><span class="sold-label">Sold today: </span>31 of 48</td>
+            <td role="cell" class="status"><span class="flag"><svg class="mark" aria-hidden="true"><use href="#mark-look"/></svg><span class="flag-word">Have a look</span></span></td>
+            <td role="cell" class="act"><button type="button" class="btn btn-second"><span class="act-word">Check</span><span class="unseen"> Cardamom buns</span></button></td>
+          </tr>
+          <tr role="row" data-today="14" data-suggested="14" data-why="Rain makes no difference to rye." data-status="ready">
+            <td role="cell" class="bake"><span class="count">14</span><span class="delta">same</span></td>
+            <th role="rowheader" scope="row" class="bread"><span class="name">Dark rye, 1 kg</span><span class="why">Rain makes no difference to rye.</span></th>
+            <td role="cell" class="sold"><span class="sold-label">Sold today: </span>13 of 14</td>
+            <td role="cell" class="status"><span class="flag"><svg class="mark" aria-hidden="true"><use href="#mark-ready"/></svg><span class="flag-word">Ready</span></span></td>
+            <td role="cell" class="act"><button type="button" class="btn btn-second"><span class="act-word">Change</span><span class="unseen"> Dark rye, 1 kg</span></button></td>
+          </tr>
+          <tr role="row" data-today="24" data-suggested="22" data-why="Two left over today." data-status="ready">
+            <td role="cell" class="bake"><span class="count">22</span><span class="delta">2 fewer</span></td>
+            <th role="rowheader" scope="row" class="bread"><span class="name">Wholemeal tin loaf, 750 g</span><span class="why">Two left over today.</span></th>
+            <td role="cell" class="sold"><span class="sold-label">Sold today: </span>22 of 24</td>
+            <td role="cell" class="status"><span class="flag"><svg class="mark" aria-hidden="true"><use href="#mark-ready"/></svg><span class="flag-word">Ready</span></span></td>
+            <td role="cell" class="act"><button type="button" class="btn btn-second"><span class="act-word">Change</span><span class="unseen"> Wholemeal tin loaf, 750 g</span></button></td>
+          </tr>
+          <tr role="row" data-today="40" data-suggested="32" data-why="Fewer people come in for lunch when it rains." data-status="ready">
+            <td role="cell" class="bake"><span class="count">32</span><span class="delta">8 fewer</span></td>
+            <th role="rowheader" scope="row" class="bread"><span class="name">Baguette</span><span class="why">Fewer people come in for lunch when it rains.</span></th>
+            <td role="cell" class="sold"><span class="sold-label">Sold today: </span>38 of 40</td>
+            <td role="cell" class="status"><span class="flag"><svg class="mark" aria-hidden="true"><use href="#mark-ready"/></svg><span class="flag-word">Ready</span></span></td>
+            <td role="cell" class="act"><button type="button" class="btn btn-second"><span class="act-word">Change</span><span class="unseen"> Baguette</span></button></td>
+          </tr>
+          <tr role="row" data-today="12" data-suggested="8" data-why="People buy it to eat outside." data-status="ready">
+            <td role="cell" class="bake"><span class="count">8</span><span class="delta">4 fewer</span></td>
+            <th role="rowheader" scope="row" class="bread"><span class="name">Focaccia, slab</span><span class="why">People buy it to eat outside.</span></th>
+            <td role="cell" class="sold"><span class="sold-label">Sold today: </span>11 of 12</td>
+            <td role="cell" class="status"><span class="flag"><svg class="mark" aria-hidden="true"><use href="#mark-ready"/></svg><span class="flag-word">Ready</span></span></td>
+            <td role="cell" class="act"><button type="button" class="btn btn-second"><span class="act-word">Change</span><span class="unseen"> Focaccia, slab</span></button></td>
+          </tr>
+          <tr role="row" data-today="16" data-suggested="14" data-why="Two left over today." data-status="ready">
+            <td role="cell" class="bake"><span class="count">14</span><span class="delta">2 fewer</span></td>
+            <th role="rowheader" scope="row" class="bread"><span class="name">Spelt loaf, 700 g</span><span class="why">Two left over today.</span></th>
+            <td role="cell" class="sold"><span class="sold-label">Sold today: </span>14 of 16</td>
+            <td role="cell" class="status"><span class="flag"><svg class="mark" aria-hidden="true"><use href="#mark-ready"/></svg><span class="flag-word">Ready</span></span></td>
+            <td role="cell" class="act"><button type="button" class="btn btn-second"><span class="act-word">Change</span><span class="unseen"> Spelt loaf, 700 g</span></button></td>
+          </tr>
+          <tr role="row" data-today="60" data-suggested="54" data-why="Fewer people walk past in the rain." data-status="ready">
+            <td role="cell" class="bake"><span class="count">54</span><span class="delta">6 fewer</span></td>
+            <th role="rowheader" scope="row" class="bread"><span class="name">Seeded rolls</span><span class="why">Fewer people walk past in the rain.</span></th>
+            <td role="cell" class="sold"><span class="sold-label">Sold today: </span>57 of 60</td>
+            <td role="cell" class="status"><span class="flag"><svg class="mark" aria-hidden="true"><use href="#mark-ready"/></svg><span class="flag-word">Ready</span></span></td>
+            <td role="cell" class="act"><button type="button" class="btn btn-second"><span class="act-word">Change</span><span class="unseen"> Seeded rolls</span></button></td>
+          </tr>
+          <tr role="row" data-today="10" data-suggested="12" data-why="It sold out before closing." data-status="ready">
+            <td role="cell" class="bake"><span class="count">12</span><span class="delta">2 more</span></td>
+            <th role="rowheader" scope="row" class="bread"><span class="name">Milk bread</span><span class="why">It sold out before closing.</span></th>
+            <td role="cell" class="sold"><span class="sold-label">Sold today: </span>All 10, gone by 14:20</td>
+            <td role="cell" class="status"><span class="flag"><svg class="mark" aria-hidden="true"><use href="#mark-ready"/></svg><span class="flag-word">Ready</span></span></td>
+            <td role="cell" class="act"><button type="button" class="btn btn-second"><span class="act-word">Change</span><span class="unseen"> Milk bread</span></button></td>
+          </tr>
+          <tr role="row" data-today="36" data-suggested="40" data-why="It sells well on wet days." data-status="changed">
+            <td role="cell" class="bake"><span class="count">44</span><span class="delta">8 more</span></td>
+            <th role="rowheader" scope="row" class="bread"><span class="name">Cinnamon buns</span><span class="why">You set this. We suggested 40.</span></th>
+            <td role="cell" class="sold"><span class="sold-label">Sold today: </span>35 of 36</td>
+            <td role="cell" class="status"><span class="flag"><svg class="mark" aria-hidden="true"><use href="#mark-changed"/></svg><span class="flag-word">Changed</span></span></td>
+            <td role="cell" class="act"><button type="button" class="btn btn-second"><span class="act-word">Change</span><span class="unseen"> Cinnamon buns</span></button></td>
+          </tr>
+      </tbody>
+    </table>
+    <div class="empty" id="empty" hidden>
+      <p id="empty-words"></p>
+      <button type="button" class="btn btn-second" id="show-all">Show all breads</button>
+    </div>
+    <p class="when">More and fewer are counted against what you baked today. Sales up to closing at 17:00, weather from 17:05.</p>
+  </section>
+
+  <div class="print"><button type="button" class="btn" id="print">Print tomorrow’s list</button></div>
+</main>
+
+<p class="unseen" role="status" id="said"></p>
+
+<template id="editor">
+  <tr class="editor" role="row"><td role="cell" colspan="5">
+    <form novalidate>
+      <label for="amount">How many to bake tomorrow?</label>
+      <div class="stepper">
+        <button type="button" class="btn btn-second" data-step="-1" aria-label="1 fewer">−1</button>
+        <input class="input" id="amount" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="amount-help amount-problem">
+        <button type="button" class="btn btn-second" data-step="1" aria-label="1 more">+1</button>
+      </div>
+      <p class="help" id="amount-help"></p>
+      <p class="problem" id="amount-problem" hidden>Write a whole number from 0 to 999.</p>
+      <div class="answers">
+        <button type="submit" class="btn btn-second" data-save>Save</button>
+        <button type="button" class="btn btn-second" data-cancel>Cancel</button>
+      </div>
+    </form>
+  </td></tr>
+</template>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const $ = (s, from = document) => from.querySelector(s);
+  const rows = [...document.querySelectorAll("tr[data-status]")];
+  const words = { look: "Have a look", ready: "Ready", changed: "Changed" };
+  const nothing = {
+    look: "Nothing left to look at. Every bread has its number.",
+    ready: "No bread is ready yet.",
+    changed: "You have not changed any numbers.",
+  };
+  const difference = (now, today) =>
+    now === today ? "same" : `${Math.abs(now - today)} ${now > today ? "more" : "fewer"}`;
+  const countOf = (row) => Number($(".count", row).textContent);
+  const nameOf = (row) => $(".name", row).textContent;
+  const sum = (numbers) => numbers.reduce((a, b) => a + b, 0);
+
+  /* night */
+  const night = $("#night");
+  const setNight = (on) => { if (on) root.dataset.theme = "dark"; else delete root.dataset.theme; };
+  night.checked = root.dataset.theme === "dark";
+  night.addEventListener("change", () => setNight(night.checked));
+
+  /* the filter, the counts and the total all come from the rows */
+  function refresh() {
+    const show = $("input[name=show]:checked").value;
+    for (const row of rows) row.hidden = show !== "all" && row.dataset.status !== show;
+    for (const el of document.querySelectorAll("[data-count]")) {
+      const kind = el.dataset.count;
+      el.textContent = rows.filter((r) => kind === "all" || r.dataset.status === kind).length;
+    }
+    const total = sum(rows.map(countOf));
+    const today = sum(rows.map((r) => Number(r.dataset.today)));
+    $("#total").textContent = total;
+    $("#total-delta").textContent = total === today ? "the same as today" : `${difference(total, today)} than today`;
+    const none = rows.every((r) => r.hidden);
+    $("#empty").hidden = !none;
+    $(".list").hidden = none;
+    if (none) $("#empty-words").textContent = nothing[show];
+  }
+
+  /* changing one number */
+  let close = () => {};
+  function open(row) {
+    close();
+    const button = $(".act button", row);
+    const editor = $("#editor").content.cloneNode(true).firstElementChild;
+    const input = $("#amount", editor);
+    const problem = $("#amount-problem", editor);
+    const suggested = Number(row.dataset.suggested);
+    input.value = countOf(row);
+    $("#amount-help", editor).textContent = `We suggest ${suggested}. You baked ${row.dataset.today} today.`;
+    const valid = () => /^\d{1,3}$/.test(input.value);
+    const label = () => { $("[data-save]", editor).textContent = valid() ? `Save ${Number(input.value)}` : "Save"; };
+    label();
+    const judge = (ok) => {
+      problem.hidden = ok;
+      if (ok) input.removeAttribute("aria-invalid"); else input.setAttribute("aria-invalid", "true");
+    };
+    close = () => { editor.remove(); button.setAttribute("aria-expanded", "false"); close = () => {}; };
+    const cancel = () => { close(); button.focus(); };
+
+    editor.addEventListener("click", (event) => {
+      const step = event.target.dataset.step;
+      if (step) {
+        input.value = Math.min(999, Math.max(0, (valid() ? Number(input.value) : countOf(row)) + Number(step)));
+        judge(true);
+        label();
+      }
+      if ("cancel" in event.target.dataset) cancel();
+    });
+    editor.addEventListener("keydown", (event) => { if (event.key === "Escape") cancel(); });
+    input.addEventListener("input", () => { if (valid()) judge(true); label(); });
+    $("form", editor).addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!valid()) { judge(false); input.focus(); return; }
+      const number = Number(input.value);
+      const status = number === suggested ? "ready" : "changed";
+      row.dataset.status = status;
+      $(".count", row).textContent = number;
+      $(".delta", row).textContent = difference(number, Number(row.dataset.today));
+      $(".why", row).textContent = status === "ready" ? row.dataset.why : `You set this. We suggested ${suggested}.`;
+      $(".flag-word", row).textContent = words[status];
+      $(".flag use", row).setAttribute("href", `#mark-${status}`);
+      $(".act-word", row).textContent = "Change";
+      close();
+      refresh();
+      $("#said").textContent = `${nameOf(row)}: ${number} tomorrow.`;
+      const next = row.hidden ? rows.find((r) => !r.hidden) : row;
+      (next ? $(".act button", next) : $("#show-all")).focus();
+    });
+
+    row.after(editor);
+    button.setAttribute("aria-expanded", "true");
+    input.focus();
+    input.select();
+  }
+  for (const row of rows) {
+    const button = $(".act button", row);
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", () => button.getAttribute("aria-expanded") === "true" ? close() : open(row));
+  }
+
+  for (const choice of document.querySelectorAll("input[name=show]")) choice.addEventListener("change", () => { close(); refresh(); });
+  $("#show-all").addEventListener("click", () => {
+    const all = $("input[name=show][value=all]");
+    all.checked = true;
+    refresh();
+    all.focus();
+  });
+
+  /* paper is always light */
+  $("#print").addEventListener("click", () => window.print());
+  addEventListener("beforeprint", () => setNight(false));
+  addEventListener("afterprint", () => setNight(night.checked));
+})();
+</script>
+</body>
+</html>

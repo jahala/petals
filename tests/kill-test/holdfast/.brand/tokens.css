@@ -1,0 +1,93 @@
+/* Holdfast design tokens, generated from .brand/*.md (canonical).
+   Regenerate via: petals tokens
+   Import this file and reference the variables; never hard-code brand values. */
+
+:root {
+  /* color */
+  --holdfast-primary: #3D5078;
+  --holdfast-accent: #816A3C;
+  --holdfast-text: #27201B;
+  --holdfast-text-soft: #584F47;
+  --holdfast-bg: #FEF9F5;
+  --holdfast-surface: #F5EFE9;
+  --holdfast-border: #DBD2CB;
+  --holdfast-on-primary: #FEF9F5;
+  --holdfast-error: #64262C;
+  --holdfast-success: #195C38;
+  --holdfast-warning: #5B3000;
+  --holdfast-info: #003E64;
+
+  /* type */
+  --holdfast-font-heading: 'Besley', Georgia, serif;
+  --holdfast-font-body: 'Radio Canada', system-ui, sans-serif;
+  --holdfast-font-code: 'Red Hat Mono', ui-monospace, monospace;
+  --holdfast-text-h1: 2.0625rem;
+  --holdfast-text-h2: 1.75rem;
+  --holdfast-text-h3: 1.4375rem;
+  --holdfast-text-body: 1rem;
+  --holdfast-text-small: 0.9375rem;
+  --holdfast-text-caption: 0.8125rem;
+  --holdfast-leading-h1: 1.15;
+  --holdfast-leading-h2: 1.2;
+  --holdfast-leading-h3: 1.2;
+  --holdfast-leading-body: 1.6;
+  --holdfast-leading-small: 1.55;
+  --holdfast-leading-caption: 1.5;
+
+  /* space */
+  --holdfast-space-2xs: 4px;
+  --holdfast-space-xs: 8px;
+  --holdfast-space-sm: 16px;
+  --holdfast-space-md: 24px;
+  --holdfast-space-lg: 32px;
+  --holdfast-space-xl: 48px;
+  --holdfast-space-2xl: 64px;
+  --holdfast-space-3xl: 96px;
+
+  /* layout */
+  --holdfast-container-max: 1200px;
+  --holdfast-gutter: 24px;
+  --holdfast-breakpoint-narrow: 640px;
+  --holdfast-breakpoint-wide: 1024px;
+
+  /* radius */
+  --holdfast-radius-xs: 0px;
+  --holdfast-radius-sm: 2px;
+  --holdfast-radius-md: 4px;
+  --holdfast-radius-lg: 6px;
+  --holdfast-radius-full: 999px;
+
+  /* stroke */
+  --holdfast-stroke-hairline: 1px;
+  --holdfast-stroke-emphasis: 2px;
+  --holdfast-stroke-rule: 3px;
+
+  /* shadow */
+  --holdfast-shadow-rest: 0 1px 2px rgba(39, 32, 27, 0.08);
+  --holdfast-shadow-lift: 0 4px 16px rgba(39, 32, 27, 0.12);
+  --holdfast-shadow-float: 0 12px 32px rgba(39, 32, 27, 0.16);
+
+  /* motion */
+  --holdfast-ease: cubic-bezier(0.2, 0, 0, 1);
+  --holdfast-dur-entrance: 0.3s;
+  --holdfast-dur-micro: 0.15s;
+  --holdfast-stagger-step: 0.05s;
+}
+
+[data-theme="dark"] {
+  --holdfast-primary: #94ABD8;
+  --holdfast-accent: #C0A878;
+  --holdfast-text: #F2E9E2;
+  --holdfast-text-soft: #BAAFA6;
+  --holdfast-bg: #14110E;
+  --holdfast-surface: #1F1B17;
+  --holdfast-border: #403933;
+  --holdfast-on-primary: #14110E;
+  --holdfast-error: #F9ADAF;
+  --holdfast-success: #7BBC92;
+  --holdfast-warning: #EFB788;
+  --holdfast-info: #91CBFB;
+  --holdfast-shadow-rest: 0 1px 2px rgba(12, 6, 2, 0.4);
+  --holdfast-shadow-lift: 0 4px 16px rgba(12, 6, 2, 0.5);
+  --holdfast-shadow-float: 0 12px 32px rgba(12, 6, 2, 0.6);
+}

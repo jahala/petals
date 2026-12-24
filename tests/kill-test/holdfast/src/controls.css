@@ -1,0 +1,103 @@
+/* The controls of Holdfast: button, input, textarea, select, checkbox,
+   radio, toggle, link. petals wrote this file once; it is yours now, so change
+   it here and nowhere else. Every value comes from tokens.css, which a page
+   loads first. Contracts: .brand/components/. See every state: petals controls */
+
+/* ---- button ---- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--holdfast-space-xs);
+  padding: var(--holdfast-space-xs) var(--holdfast-space-md);
+  border: var(--holdfast-stroke-hairline) solid var(--holdfast-primary);
+  border-radius: var(--holdfast-radius-sm);
+  background: var(--holdfast-primary);
+  color: var(--holdfast-on-primary);
+  font-family: var(--holdfast-font-body);
+  font-size: var(--holdfast-text-body);
+  font-weight: 600;
+  line-height: var(--holdfast-leading-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: box-shadow var(--holdfast-dur-micro) var(--holdfast-ease);
+}
+.btn:hover { box-shadow: var(--holdfast-shadow-lift); }
+.btn:active { box-shadow: none; transform: translateY(var(--holdfast-stroke-hairline)); }
+.btn:focus-visible { outline: var(--holdfast-stroke-emphasis) solid var(--holdfast-primary); outline-offset: var(--holdfast-stroke-emphasis); }
+.btn:disabled { background: var(--holdfast-surface); border-color: var(--holdfast-border); color: var(--holdfast-text-soft); box-shadow: none; transform: none; cursor: not-allowed; }
+
+.btn-second { background: var(--holdfast-bg); border-color: var(--holdfast-text-soft); color: var(--holdfast-text); font-size: var(--holdfast-text-body); }
+
+/* ---- input, textarea, select ---- */
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--holdfast-space-xs) var(--holdfast-space-sm);
+  border: var(--holdfast-stroke-hairline) solid var(--holdfast-text-soft);
+  border-radius: var(--holdfast-radius-sm);
+  background: var(--holdfast-bg);
+  color: var(--holdfast-text);
+  font-family: var(--holdfast-font-body);
+  font-size: var(--holdfast-text-body);
+  line-height: var(--holdfast-leading-body);
+}
+.input::placeholder { color: var(--holdfast-text-soft); opacity: 1; }
+.input:hover { border-color: var(--holdfast-text); }
+.input[aria-invalid="true"] { border-color: var(--holdfast-error); outline: var(--holdfast-stroke-hairline) solid var(--holdfast-error); }
+.input:focus-visible { outline: var(--holdfast-stroke-emphasis) solid var(--holdfast-primary); outline-offset: 0; border-color: var(--holdfast-primary); }
+.input:disabled { background-color: var(--holdfast-surface); border-color: var(--holdfast-border); color: var(--holdfast-text-soft); opacity: 1; cursor: not-allowed; }
+textarea.input { min-height: calc(var(--holdfast-space-xl) * 3); resize: vertical; }
+select.input {
+  appearance: none;
+  padding-right: calc(var(--holdfast-space-sm) * 2 + 0.75em);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right calc(var(--holdfast-space-sm) + 0.375em) center, right var(--holdfast-space-sm) center;
+  background-size: 0.375em 0.375em;
+  background-repeat: no-repeat;
+}
+
+/* ---- checkbox, radio, toggle ---- */
+
+.check, .radio, .toggle {
+  appearance: none;
+  flex: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-content: center;
+  width: 1.375em;
+  height: 1.375em;
+  margin: 0;
+  border: var(--holdfast-stroke-emphasis) solid var(--holdfast-text-soft);
+  background: var(--holdfast-bg);
+  font-size: var(--holdfast-text-body);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.check { border-radius: var(--holdfast-radius-xs); }
+.radio { border-radius: var(--holdfast-radius-full); }
+.check:hover, .radio:hover, .toggle:hover { border-color: var(--holdfast-text); }
+.check:active, .radio:active, .toggle:active { background: var(--holdfast-border); }
+.check:checked, .radio:checked, .toggle:checked { background: var(--holdfast-primary); border-color: var(--holdfast-primary); color: var(--holdfast-on-primary); }
+.check:focus-visible, .radio:focus-visible, .toggle:focus-visible { outline: var(--holdfast-stroke-emphasis) solid var(--holdfast-primary); outline-offset: var(--holdfast-stroke-emphasis); }
+.check:disabled, .radio:disabled, .toggle:disabled { background: var(--holdfast-surface); border-color: var(--holdfast-border); color: var(--holdfast-text-soft); cursor: not-allowed; }
+.check::before { content: ""; width: 0.75em; height: 0.75em; background: currentColor; clip-path: polygon(10% 52%, 24% 38%, 41% 55%, 76% 17%, 90% 31%, 41% 84%); visibility: hidden; }
+.radio::before { content: ""; width: 0.5em; height: 0.5em; border-radius: var(--holdfast-radius-full); background: currentColor; visibility: hidden; }
+.check:checked::before, .radio:checked::before { visibility: visible; }
+.toggle { width: 2.5em; border-radius: var(--holdfast-radius-full); justify-content: start; }
+.toggle::before { content: ""; width: 0.75em; height: 0.75em; margin: 0 0.1875em; border-radius: var(--holdfast-radius-full); background: var(--holdfast-text-soft); transition: transform var(--holdfast-dur-micro) var(--holdfast-ease); }
+.toggle:checked::before { background: currentColor; transform: translateX(1.125em); }
+
+/* ---- link ---- */
+
+.link, a:not([class]) { color: var(--holdfast-primary); text-decoration: underline; text-underline-offset: 0.15em; }
+.link:hover, a:not([class]):hover { text-decoration-thickness: var(--holdfast-stroke-emphasis); }
+.link:active, a:not([class]):active { color: var(--holdfast-text); }
+.link:focus-visible, a:not([class]):focus-visible { outline: var(--holdfast-stroke-emphasis) solid var(--holdfast-primary); outline-offset: var(--holdfast-stroke-emphasis); }
+
+/* ---- people who set their own colours, or want nothing to move ---- */
+
+@media (forced-colors: active) { .check, .radio, .toggle, select.input { appearance: auto; } .check::before, .radio::before, .toggle::before { display: none; } }
+@media (prefers-reduced-motion: reduce) { .btn, .toggle::before { transition: none; } }

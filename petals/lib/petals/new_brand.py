@@ -21,6 +21,10 @@ The request is one JSON object, every field required:
   density    compact | roomy             the spacing unit, line heights and motion durations
   faces      {"heading": <family>, "body": <family>, "code": <family>}: open-licensed families
              from data/fonts.tsv, so every weight the system asks for exists
+Two more may be given:
+  text       standard | large: body text of 16px or 18px, for readers who need it bigger
+  idea       one sentence: what this direction says the product is. The owner reads it beside
+             the page, and it opens DESIGN.md
 A bad request exits 2 with one line naming the field and why. A request whose rules cannot all
 hold (a role no shade of which reaches its floor) exits 1 naming the role.
 
@@ -85,6 +89,8 @@ ROUNDING = 0.005  # the chroma a six-digit hex may lose without it being a loss
 STEP = 0.002  # one step of the lightness walk, in OKLCH lightness
 
 FIELDS = ["name", "key", "loudness", "neutrals", "contrast", "shape", "density", "faces"]
+TEXT = {"standard": 16, "large": 18}  # body text in px
+OPTIONAL = ("text", "idea")
 CHOICES = {
     "loudness": ["quiet", "balanced", "loud"],
     "neutrals": ["warm", "neutral", "cool"],
@@ -214,8 +220,8 @@ def parse_request(text, known):
     if not isinstance(req, dict):
         raise RequestError("request", "must be a JSON object")
     for k in req:
-        if k not in FIELDS:
-            raise RequestError(k, "not a field of a direction request (fields: %s)" % ", ".join(FIELDS))
+        if k not in FIELDS and k not in OPTIONAL:
+            raise RequestError(k, "not a field of a direction request (fields: %s)" % ", ".join([*FIELDS, *OPTIONAL]))
     for k in FIELDS:
         if k not in req:
             raise RequestError(k, "missing")
@@ -271,6 +277,14 @@ def parse_request(text, known):
             raise RequestError("faces." + role, "%s is no open-licensed family petals knows (data/fonts.tsv)" % json.dumps(faces[role]))
         if known[faces[role].lower()].upright == "":
             raise RequestError("faces." + role, "%s ships no upright style" % faces[role])
+    if "text" in req:
+        if req["text"] not in TEXT:
+            raise RequestError("text", "must be %s (got %s)" % (" or ".join(TEXT), json.dumps(req["text"])))
+        out["text"] = req["text"]
+    if "idea" in req:
+        if not isinstance(req["idea"], str) or not re.fullmatch(r"[^|<>{}\x00-\x1f]{1,300}", req["idea"].strip()):
+            raise RequestError("idea", "must be one line of at most 300 characters, without | < > { or }")
+        out["idea"] = req["idea"].strip()
     out["faces"] = {role: known[faces[role].lower()]._asdict() for role in FACES}
     return out
 
@@ -498,8 +512,9 @@ def build(req):
     head_line = 1.15 if compact else 1.2
     levels = [("h1", 4, head_line - 0.05), ("h2", 3, head_line), ("h3", 2, head_line),
               ("body", 0, body_line), ("small", -0.5, body_line - 0.05), ("caption", -1, body_line - 0.1)]
-    type_scale = {"base": "16px", "ratio": ratio_t,
-                  "levels": [{"level": lv, "size": "%dpx" % math.floor(16 * ratio_t ** e + 0.5), "line": round(ln, 2)}
+    base = TEXT[req.get("text", "standard")]
+    type_scale = {"base": "%dpx" % base, "ratio": ratio_t,
+                  "levels": [{"level": lv, "size": "%dpx" % math.floor(base * ratio_t ** e + 0.5), "line": round(ln, 2)}
                              for lv, e, ln in levels]}
     unit = 4 if compact else 8
     steps = [1, 2, 3, 4, 6, 8, 12, 16] if compact else [0.5, 1, 2, 3, 4, 6, 8, 12]

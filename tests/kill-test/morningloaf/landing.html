@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morningloaf: how much of each bread to bake tomorrow</title>
+<meta name="description" content="Morningloaf tells small bakeries how much of each bread to bake tomorrow, from what sold today and tomorrow's weather.">
+<script>
+  // The brand's dark theme is data-theme="dark" on the root. Follow the device, before the first paint.
+  const night = matchMedia('(prefers-color-scheme: dark)');
+  const follow = () => { document.documentElement.dataset.theme = night.matches ? 'dark' : 'light'; };
+  follow();
+  night.addEventListener('change', follow);
+</script>
+<link rel="icon" type="image/svg+xml" href=".brand/assets/morningloaf-favicon.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href=".brand/assets/morningloaf-favicon-night.svg" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@600&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&family=Atkinson+Hyperlegible+Mono:wght@400&display=swap">
+<link rel="stylesheet" href=".brand/tokens.css">
+<link rel="stylesheet" href="src/controls.css">
+<style>
+  :root { color-scheme: light; }
+  [data-theme="dark"] { color-scheme: dark; }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--morningloaf-bg);
+    color: var(--morningloaf-text);
+    font-family: var(--morningloaf-font-body);
+    font-size: var(--morningloaf-text-body);
+    font-weight: 400;
+    line-height: var(--morningloaf-leading-body);
+    font-synthesis: none;
+  }
+  h1, h2, h3, p, ol, table { margin: 0; }
+  h1, h2, h3 { font-family: var(--morningloaf-font-heading); font-weight: 600; text-wrap: balance; }
+  h1 { font-size: var(--morningloaf-text-h2); line-height: var(--morningloaf-leading-h1); }
+  h2 { font-size: var(--morningloaf-text-h2); line-height: var(--morningloaf-leading-h2); }
+  h3 { font-size: var(--morningloaf-text-h3); line-height: var(--morningloaf-leading-h3); }
+  p { max-width: 65ch; }
+
+  /* One set of columns for the whole page, so the list and the steps share a left edge. */
+  .columns {
+    display: grid;
+    grid-template-columns:
+      [page-start] minmax(var(--morningloaf-gutter), 1fr)
+      [first-start second-start] minmax(0, var(--morningloaf-container-max)) [first-end second-end]
+      minmax(var(--morningloaf-gutter), 1fr) [page-end];
+  }
+  .first { grid-column: first; }
+  .second { grid-column: second; }
+
+  /* ---- logo ---- */
+  .logo { display: flex; align-items: center; gap: var(--morningloaf-space-sm); }
+  .logo img { display: block; width: auto; }
+  .logo .mark { height: var(--morningloaf-space-lg); }
+  .logo .name { height: 27px; }
+  .logo .by-night, [data-theme="dark"] .logo .by-day { display: none; }
+  [data-theme="dark"] .logo .by-night { display: block; }
+
+  /* ---- what it does ---- */
+  .pitch { padding-block: var(--morningloaf-space-md) var(--morningloaf-space-xl); }
+  .pitch h1 { margin-top: var(--morningloaf-space-xl); }
+  .pitch p { margin-top: var(--morningloaf-space-sm); }
+  .start { display: grid; margin-top: var(--morningloaf-space-lg); }
+
+  /* ---- tomorrow's list ---- */
+  .sheet {
+    grid-column: page;
+    display: grid;
+    grid-template-columns: subgrid;
+    background: var(--morningloaf-surface);
+    padding-block: var(--morningloaf-space-xl);
+  }
+  .sheet > div { grid-column: 2; }
+  .weather { margin-top: var(--morningloaf-space-xs); }
+  .list { width: 100%; margin-top: var(--morningloaf-space-md); border-collapse: collapse; }
+  .list th, .list td { padding: 0; text-align: left; vertical-align: middle; }
+  .list thead th { padding-bottom: var(--morningloaf-space-xs); font-size: var(--morningloaf-text-small); line-height: var(--morningloaf-leading-small); font-weight: 600; }
+  .list tbody tr { border-top: var(--morningloaf-stroke-hairline) solid var(--morningloaf-border); }
+  .list tbody th { padding-block: var(--morningloaf-space-sm); font-weight: 600; }
+  .list .bake { text-align: right; }
+  .list td.bake {
+    color: var(--morningloaf-accent);
+    font-family: var(--morningloaf-font-heading);
+    font-size: var(--morningloaf-text-h1);
+    font-weight: 600;
+    line-height: var(--morningloaf-leading-h1);
+  }
+  .sold { display: block; color: var(--morningloaf-text-soft); font-size: var(--morningloaf-text-small); line-height: var(--morningloaf-leading-small); font-weight: 400; }
+
+  /* A row of strokes, one for each loaf. --n is the number of loaves. */
+  .loaves {
+    --loaf: var(--morningloaf-space-2xs);
+    display: block;
+    width: calc(var(--n) * var(--loaf));
+    height: var(--morningloaf-space-xs);
+    margin-top: var(--morningloaf-space-2xs);
+    background: linear-gradient(90deg, currentColor 62.5%, transparent 62.5%) 0 0 / var(--loaf) 100%;
+  }
+  .today { color: var(--morningloaf-text-soft); }
+  .tomorrow { color: var(--morningloaf-accent); }
+  .key { margin-top: var(--morningloaf-space-sm); color: var(--morningloaf-text-soft); font-size: var(--morningloaf-text-small); line-height: var(--morningloaf-leading-small); }
+
+  /* ---- how it works, and for whom ---- */
+  .part { padding-block: var(--morningloaf-space-2xl); row-gap: var(--morningloaf-space-lg); }
+  .part + .part { padding-top: 0; }
+  .steps { padding: 0; list-style: none; }
+  .steps li + li { margin-top: var(--morningloaf-space-md); padding-top: var(--morningloaf-space-md); border-top: var(--morningloaf-stroke-hairline) solid var(--morningloaf-border); }
+  .steps p, .words p + p { margin-top: var(--morningloaf-space-xs); }
+  .words p + p { margin-top: var(--morningloaf-space-sm); }
+
+  @media (min-width: 640px) {
+    h1 { font-size: 2.1875rem; }
+    .start { justify-content: start; }
+    .loaves { --loaf: var(--morningloaf-space-xs); }
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: var(--morningloaf-text-h1); }
+    .columns {
+      grid-template-columns:
+        [page-start] minmax(var(--morningloaf-gutter), 1fr)
+        [first-start] minmax(0, calc((var(--morningloaf-container-max) - var(--morningloaf-space-3xl)) * 5 / 12)) [first-end]
+        var(--morningloaf-space-3xl)
+        [second-start] minmax(0, calc((var(--morningloaf-container-max) - var(--morningloaf-space-3xl)) * 7 / 12)) [second-end]
+        minmax(var(--morningloaf-gutter), 1fr) [page-end];
+    }
+    .pitch { display: grid; grid-template-rows: auto 1fr; padding-block: var(--morningloaf-space-lg) var(--morningloaf-space-3xl); }
+    .pitch h1 { margin-top: 0; }
+    .say { align-self: center; padding-top: var(--morningloaf-space-xl); }
+    .sheet { grid-column: second-start / page-end; margin-left: calc(-1 * var(--morningloaf-space-xl)); padding-left: var(--morningloaf-space-xl); padding-block: var(--morningloaf-space-2xl); }
+    .sheet > div { grid-column: 1; }
+    .part { padding-block: var(--morningloaf-space-3xl); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="columns">
+    <div class="first pitch">
+      <div class="logo">
+        <img class="mark by-day" src=".brand/assets/morningloaf-mark.svg" width="32" height="32" alt="">
+        <img class="mark by-night" src=".brand/assets/morningloaf-mark-night.svg" width="32" height="32" alt="">
+        <img class="name by-day" src=".brand/assets/morningloaf-wordmark.svg" width="168" height="27" alt="Morningloaf">
+        <img class="name by-night" src=".brand/assets/morningloaf-wordmark-night.svg" width="168" height="27" alt="Morningloaf">
+      </div>
+      <div class="say">
+      <h1>Know how much of each bread to bake tomorrow</h1>
+      <p>Morningloaf looks at what sold today and at tomorrow’s weather, then gives you one number for each bread. It is for small bakeries with two to six staff.</p>
+      <div class="start"><a class="btn" href="start">Make tomorrow’s list</a></div>
+      </div>
+    </div>
+
+    <section class="sheet" aria-labelledby="list-title">
+      <div>
+        <h2 id="list-title">Friday’s list</h2>
+        <p class="weather">Rain until noon, 9°C. Fewer people will walk in.</p>
+        <table class="list">
+          <thead>
+            <tr><th scope="col">Bread</th><th scope="col" class="bake">Bake tomorrow</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Sourdough <span class="sold">30 sold today</span>
+                <span class="loaves today" style="--n: 30" aria-hidden="true"></span><span class="loaves tomorrow" style="--n: 26" aria-hidden="true"></span></th>
+              <td class="bake">26</td>
+            </tr>
+            <tr>
+              <th scope="row">Baguette <span class="sold">40 sold today</span>
+                <span class="loaves today" style="--n: 40" aria-hidden="true"></span><span class="loaves tomorrow" style="--n: 32" aria-hidden="true"></span></th>
+              <td class="bake">32</td>
+            </tr>
+            <tr>
+              <th scope="row">Seeded loaf <span class="sold">18 sold today</span>
+                <span class="loaves today" style="--n: 18" aria-hidden="true"></span><span class="loaves tomorrow" style="--n: 16" aria-hidden="true"></span></th>
+              <td class="bake">16</td>
+            </tr>
+            <tr>
+              <th scope="row">Rye <span class="sold">12 sold today</span>
+                <span class="loaves today" style="--n: 12" aria-hidden="true"></span><span class="loaves tomorrow" style="--n: 12" aria-hidden="true"></span></th>
+              <td class="bake">12</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="key">This is an example. Each stroke is one loaf: sold today above, to bake tomorrow below.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="columns part" aria-labelledby="how-title">
+    <h2 class="first" id="how-title">From closing time to the first bake</h2>
+    <ol class="second steps" role="list">
+      <li>
+        <h3>When you close</h3>
+        <p>Put in how many of each bread you sold today.</p>
+      </li>
+      <li>
+        <h3>While you sleep</h3>
+        <p>Morningloaf reads tomorrow’s forecast and works out a number for each bread.</p>
+      </li>
+      <li>
+        <h3>Before you bake</h3>
+        <p>Open the list on your phone and start on the dough.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="columns part" aria-labelledby="who-title">
+    <h2 class="first" id="who-title">Made for a bakery the size of yours</h2>
+    <div class="second words">
+      <p>With two to six staff, the person who decides how much to bake is often the person who shapes the dough. Morningloaf does the counting, so you can get on with the bread.</p>
+      <p>The numbers are a place to start. You know about the wedding order on Saturday and Morningloaf does not, so the last word is yours.</p>
+      <p>All you need to begin is what you sold today. <a class="link" href="start">Make tomorrow’s list</a></p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

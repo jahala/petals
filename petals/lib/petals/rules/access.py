@@ -26,10 +26,13 @@ def _tags(page):
     names = [t.name.lower() if page.kind != "script" else t.name for t in tags]
     labelled = {t.get("for", "htmlFor") for t in tags}
     wraps = []  # one entry per open <label>: whether it labels what it wraps
+    held = 0  # how many <template>s are open: a script fills in what an HTML one holds
     for i, (tag, name) in enumerate(zip(tags, names)):
         line = page.line(tag.start)
         if name == "label" and tag.closing:
             wraps = wraps[:-1]
+        elif name == "template" and page.kind == "markup":
+            held += -1 if tag.closing else 1
         elif name == "label":
             wraps.append(tag.get("for", "htmlFor") is None)
         if tag.closing or tag.spread:
@@ -42,7 +45,7 @@ def _tags(page):
             if not (hidden or any(wraps) or _named(tag) or (tag.get("id") and tag.get("id") in labelled)):
                 yield error("access/unlabelled-field", line, "a form field without a label. A placeholder vanishes as people type; add a <label for>, "
                             "or aria-label.")
-        elif name == "button" and not tag.selfclosing and not _named(tag) and not _has_words(page, tags, names, i):
+        elif name == "button" and not held and not tag.selfclosing and not _named(tag) and not _has_words(page, tags, names, i):
             yield error("access/unnamed-button", line, "a button with no name. Screen readers say only \"button\"; add text, or aria-label.")
         elif name in ("div", "span") and tag.get("onclick", "onClick", "@click", "on:click", "v-on:click") is not None:
             if tag.get("role") is None or tag.get("tabindex", "tabIndex") is None:

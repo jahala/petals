@@ -49,7 +49,7 @@ Run the check on every file you made or changed:
 petals check <file>
 ```
 
-Fix every error. Exit 0 is clean or warnings only, and 1 is at least one error. Any other exit means nothing was judged, and the message says why; that is never a pass. The command cannot judge typography roles, tone, chart series order or a stale brand book. That part is yours, in `references/check.md`.
+Fix every error. Exit 0 is clean or warnings only, and 1 is at least one error. Any other exit judged nothing, so it is never a pass. The command cannot judge typography roles, tone, chart series order or a stale brand book. That is yours: `references/check.md`. So is a look in a browser, also 320 pixels wide: nothing scrolls sideways.
 
 ## Commands
 

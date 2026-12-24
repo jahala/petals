@@ -1,0 +1,93 @@
+/* Morningloaf design tokens, generated from .brand/*.md (canonical).
+   Regenerate via: petals tokens
+   Import this file and reference the variables; never hard-code brand values. */
+
+:root {
+  /* color */
+  --morningloaf-primary: #853B00;
+  --morningloaf-accent: #00769C;
+  --morningloaf-text: #27201B;
+  --morningloaf-text-soft: #584F47;
+  --morningloaf-bg: #FEF9F5;
+  --morningloaf-surface: #F5EFE9;
+  --morningloaf-border: #DBD2CB;
+  --morningloaf-on-primary: #FEF9F5;
+  --morningloaf-error: #741325;
+  --morningloaf-success: #0E5E12;
+  --morningloaf-warning: #4D3800;
+  --morningloaf-info: #21347F;
+
+  /* type */
+  --morningloaf-font-heading: 'Besley', Georgia, serif;
+  --morningloaf-font-body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --morningloaf-font-code: 'Atkinson Hyperlegible Mono', system-ui, sans-serif;
+  --morningloaf-text-h1: 2.4375rem;
+  --morningloaf-text-h2: 1.9375rem;
+  --morningloaf-text-h3: 1.5625rem;
+  --morningloaf-text-body: 1rem;
+  --morningloaf-text-small: 0.875rem;
+  --morningloaf-text-caption: 0.8125rem;
+  --morningloaf-leading-h1: 1.15;
+  --morningloaf-leading-h2: 1.2;
+  --morningloaf-leading-h3: 1.2;
+  --morningloaf-leading-body: 1.6;
+  --morningloaf-leading-small: 1.55;
+  --morningloaf-leading-caption: 1.5;
+
+  /* space */
+  --morningloaf-space-2xs: 4px;
+  --morningloaf-space-xs: 8px;
+  --morningloaf-space-sm: 16px;
+  --morningloaf-space-md: 24px;
+  --morningloaf-space-lg: 32px;
+  --morningloaf-space-xl: 48px;
+  --morningloaf-space-2xl: 64px;
+  --morningloaf-space-3xl: 96px;
+
+  /* layout */
+  --morningloaf-container-max: 1200px;
+  --morningloaf-gutter: 24px;
+  --morningloaf-breakpoint-narrow: 640px;
+  --morningloaf-breakpoint-wide: 1024px;
+
+  /* radius */
+  --morningloaf-radius-xs: 2px;
+  --morningloaf-radius-sm: 4px;
+  --morningloaf-radius-md: 8px;
+  --morningloaf-radius-lg: 12px;
+  --morningloaf-radius-full: 999px;
+
+  /* stroke */
+  --morningloaf-stroke-hairline: 1px;
+  --morningloaf-stroke-emphasis: 2px;
+  --morningloaf-stroke-rule: 3px;
+
+  /* shadow */
+  --morningloaf-shadow-rest: 0 1px 2px rgba(39, 32, 27, 0.08);
+  --morningloaf-shadow-lift: 0 4px 16px rgba(39, 32, 27, 0.12);
+  --morningloaf-shadow-float: 0 12px 32px rgba(39, 32, 27, 0.16);
+
+  /* motion */
+  --morningloaf-ease: cubic-bezier(0.2, 0, 0, 1);
+  --morningloaf-dur-entrance: 0.3s;
+  --morningloaf-dur-micro: 0.15s;
+  --morningloaf-stagger-step: 0.05s;
+}
+
+[data-theme="dark"] {
+  --morningloaf-primary: #E89364;
+  --morningloaf-accent: #49B9E7;
+  --morningloaf-text: #F2E9E2;
+  --morningloaf-text-soft: #BAAFA6;
+  --morningloaf-bg: #14110E;
+  --morningloaf-surface: #1F1B17;
+  --morningloaf-border: #403933;
+  --morningloaf-on-primary: #14110E;
+  --morningloaf-error: #FFAAAD;
+  --morningloaf-success: #76C074;
+  --morningloaf-warning: #EABD57;
+  --morningloaf-info: #ABC3FF;
+  --morningloaf-shadow-rest: 0 1px 2px rgba(12, 6, 2, 0.4);
+  --morningloaf-shadow-lift: 0 4px 16px rgba(12, 6, 2, 0.5);
+  --morningloaf-shadow-float: 0 12px 32px rgba(12, 6, 2, 0.6);
+}

@@ -25,7 +25,7 @@ def check(subject):
 def _terms(page, brand, at, text):
     for term, instead in brand.forbidden_terms:
         for m in _find(r"(?<![a-z])%s", term, text):
-            yield error("voice/forbidden-term", page.line(at + m.start()), "\"%s\" is a forbidden term. Use \"%s\" instead." % (term, instead), instead)
+            yield error("voice/forbidden-term", page.line(at + m.start()), "\"%s\" is a forbidden term.%s" % (term, " Use \"%s\" instead." % instead if instead else " Say it another way."), instead or None)
     for word, canonical in brand.terminology:
         # a whole word, and not the tail of a domain (plotplot.ai)
         for m in _find(r"(?<![a-z.])%s(?![a-z])", word, text):

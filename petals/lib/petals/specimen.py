@@ -83,6 +83,7 @@ h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
 h2 { font-size: 24px; line-height: 1.2; margin: 0; }
 p { margin: 0; color: #595959; max-width: 65ch; }
 .about { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; padding-top: 48px; }
+.about .idea { flex-basis: 100%%; color: #1a1a1a; }
 .about a { color: #1a1a1a; font-weight: 600; }
 iframe { display: block; width: 100%%; height: 820px; border: 0; border-top: 1px solid #1a1a1a; border-bottom: 1px solid #1a1a1a; }
 </style>
@@ -162,7 +163,7 @@ def page(system, brief, tokens):
     said = brief.get("sample", {})
     words = {"cards": said.get("cards", []), **{k: _e(said.get(k, other)) for k, other in
              (("action", "Save"), ("second", "Cancel"), ("field", "Name"), ("hint", ""), ("error", "This field is needed."))}}
-    line = _e(brief.get("job", system["name"]))
+    line = _e(said.get("headline") or brief.get("job", system["name"]))
     light = system["light"]
     on_fill = next(p["class"] for p in system["pairs"] if p["theme"] == "light" and p["fg"] == "on-primary")
     # a loud palette fills the opening with its colour, a balanced one tints it, a quiet one leaves the page alone
@@ -194,8 +195,8 @@ def board(name, systems):
     parts = []
     for label, system in systems.items():
         asked, faces = system["request"], system["faces"]
-        parts.append('<div class="about"><h2>%s</h2><p>Headings in %s, text in %s. A %s palette with %s greys, %s corners and a %s layout.</p><a href="%s.html">Open the whole page</a></div>\n<iframe src="%s.html" title="%s"></iframe>'
-                     % (_e(label), _e(faces["heading"]["family"]), _e(faces["body"]["family"]), asked["loudness"], asked["neutrals"], asked["shape"], asked["density"], _e(label), _e(label), _e(label)))
+        parts.append('<div class="about"><h2>%s</h2>%s<p>Headings in %s, text in %s. A %s palette with %s greys, %s corners and a %s layout.</p><a href="%s.html">Open the whole page</a></div>\n<iframe src="%s.html" title="%s"></iframe>'
+                     % (_e(label), "<p class=\"idea\">%s</p>" % _e(asked["idea"]) if "idea" in asked else "", _e(faces["heading"]["family"]), _e(faces["body"]["family"]), asked["loudness"], asked["neutrals"], asked["shape"], asked["density"], _e(label), _e(label), _e(label)))
     return _BOARD % {"name": _e(name), "directions": "\n".join(parts)}
 
 
