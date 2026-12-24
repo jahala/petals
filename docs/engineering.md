@@ -27,12 +27,13 @@ Write the failing test first. An issue's own example is the best test there is.
 
 ## Changes
 
-- Branch, open a pull request, merge when CI is green. CI runs every spec on Linux and macOS.
+- Branch, open a pull request, merge when CI is green. CI runs every spec on Linux, and then on macOS when the change touches something that runs.
 - The commit body says why.
 - A change that makes a doc wrong fixes the doc.
 - A decision that would be costly to reopen gets an entry in [decisions.md](decisions.md).
 - The map in `docs/tend2/` records what each capability is held to. Only `tend2 verify` marks a check as passed.
 - Until petals has users, replacing something means deleting the old one in the same pull request.
+- GitHub's [terms for Actions](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features) allow testing and publishing this repository's own code, and nothing else. So no workflow runs on a timer, answers issues or watches a site. Push finished work instead of every step, because each push starts a run. When a run hangs in GitHub's queue, cancel it; an empty commit only adds another.
 
 ## Releases
 
@@ -58,6 +59,7 @@ A release is a git tag `v<version>` plus the file `scripts/build-release.sh` mak
 | SKILL.md stays short, and every guide can be reached from it | `tests/skill-size.spec.sh` |
 | Shell files are clean, and specs share one set of helpers | `tests/shellcheck.spec.sh` |
 | Python has no unused or undefined names and no silent traps | `tests/lint.spec.sh` |
+| Workflows start on a change to the code only, have a time limit, and give way to a newer push | `tests/workflows.spec.sh` |
 | A release is the same bytes for the same commit | `tests/release.spec.sh` |
 | petals' own messages follow its brand's voice | `tests/own-voice.spec.sh` |
 | General rules only; comments; the merge questions | The person who reviews |

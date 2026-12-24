@@ -46,17 +46,26 @@ exit 2   # exit 2 shows stderr to the agent; the edit stands
     "$RUNNER_TEMP/petals/petals/bin/petals" gate --base "origin/$GITHUB_BASE_REF"
 ```
 
+Run the job on pull requests, and give it a `paths:` filter for your UI files and a `timeout-minutes:`. It tests the change in front of it, which is what GitHub's terms allow Actions for. Do not put petals on a timer there: to learn whether the brand moved on, run `petals drift` when you start work.
+
 The fetch is there because git ignores a fetched brand; leave it out when the project commits its `.brand/`. Exit 1 means at least one error, and 3 means there was no brand to judge by.
 
 ## Letting a finding through
 
-Add a trailer to the commit message:
+To allow one finding in a page, name its rule and the reason in a comment. On a line of its own the comment covers the next line; beside other code it covers its own line. CSS and JSX use `/* … */`.
+
+```html
+<!-- petals-allow color/off-palette: the partner's logo keeps its own red -->
+<path fill="#ff0000" d="…"/>
+```
+
+To allow a rule for a whole change, add a trailer to the commit message:
 
 ```
 Petals-allow: color/off-palette the partner's logo keeps its own red
 ```
 
-The finding stays in the log as a note with the reason. A trailer without a reason allows nothing, and `--strict` counts the finding again.
+Either way the finding stays in the log as a note with the reason, and without a reason nothing is allowed. `petals rules` lists the rule ids. For a trailer, `--strict` counts the finding again.
 
 ## Where a planted repository gets petals
 

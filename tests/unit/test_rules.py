@@ -173,6 +173,7 @@ class Allowances(unittest.TestCase):
         for page in ("<!-- petals-allow voice/forbidden-term: a quote -->\n" + self.PAGE, self.PAGE + " <!-- petals-allow voice/forbidden-term: a quote -->"):
             (found,) = findings("p.html", page, self.by)
             self.assertEqual((found.level, found.reason), ("note", "a quote"))
+        self.assertEqual(judge("p.jsx", "<b>\n{/* petals-allow color/off-palette: theirs */}\n<i style={{color: '#ff0000'}}>x</i></b>", by=self.by), ["note color/off-palette 3"])
 
     def test_a_marker_covers_one_rule_on_one_line(self):
         marked = "<!-- petals-allow voice/forbidden-term: a quote -->\n" + self.PAGE + "\n" + self.PAGE

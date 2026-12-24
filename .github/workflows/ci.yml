@@ -8,25 +8,49 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request makes the older run pointless. On master every
+# run finishes, because each one judges a different merge.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  linux:
     # A private copy of this repository would pay for these minutes.
     if: ${{ !github.event.repository.private }}
-    strategy:
-      fail-fast: false
-      matrix:
-        # macOS brings bash 3.2 for the specs and the python3 a Mac user has
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      code: ${{ steps.changed.outputs.code }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v6
         with:
           # garden.json pins an earlier commit, and its spec checks the pin exists
           fetch-depth: 0
+      - name: does the change touch anything that runs
+        id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          files=$(git diff --name-only "$BASE" HEAD -- petals tests test scripts .github/workflows)
+          echo "code=$([ -n "$files" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - name: ruff
         run: pipx install ruff==0.17.8
-      - name: shellcheck on macOS
-        if: runner.os == 'macOS'
-        run: brew install shellcheck
+      - name: every spec suite, as TAP
+        run: bash tests/run-all.sh
+
+  # macOS brings bash 3.2 for the specs and the python3 a Mac user has. It is
+  # the scarcer machine, so it starts only for a change that runs, once Linux passed.
+  macos:
+    needs: linux
+    if: ${{ needs.linux.outputs.code == 'true' }}
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: ruff and shellcheck
+        run: pipx install ruff==0.17.8 && brew install shellcheck
       - name: every spec suite, as TAP
         run: bash tests/run-all.sh
