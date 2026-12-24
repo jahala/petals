@@ -32,8 +32,9 @@ A module may import from the rows above it, never from its own row or below. `te
 | Readers | `brand`\*, `page`, `findings` | What a brand states; what a page contains; the rule list |
 | Combined | `themes`, `tokens`, `project`\* | Light and dark values; derived tokens; `.petalsrc` and product choice |
 | Rules | `rules/` | One module for each dimension |
-| Work | `check`, `report`, `marks`\*, `new_brand`, `overrides`, `fetch`\*, `vendor`\*, `skill_lint`\*, `fix_typography`, `accents` | One job each |
+| Work | `check`, `report`, `marks`\*, `new_brand`, `overrides`, `fetch`\*, `vendor`\*, `skill_lint`\*, `fix_typography`, `accents`, `spread` | One job each |
 | Flows | `gate`\*, `drift`, `review`\*, `brand_writer` | Jobs that use other jobs |
+| Pages | `specimen` | The pages an owner chooses a direction by |
 | Edge | `cli`\* | Arguments in, text and exit codes out |
 
 A new rule needs an entry in `findings.py`, a function in its dimension's module, and a violation on the control page (`test/fixtures/control/`), which has to trip every rule.
@@ -69,7 +70,8 @@ A new rule needs an entry in `findings.py`, a function in its dimension's module
 | `*-mark-night.svg` | Night marks derived from the day marks | A day mark changes | `petals marks` writes them again; `--check` fails when they differ |
 | `<repo>/petals/` with `VERSION` | A vendored copy | The next `petals vendor` | `petals vendor` replaces it whole |
 | The release cache | The unpacked release, in `<repo>/.plotplot/cache/petals/` or `~/.cache/petals/` | A new version runs | That run puts older copies in the trash |
-| `.petals-review/` | The index, the server's state and its log | The review ends | `petals review --stop` |
+| `.petals-review/` | The index, the three directions on show, the server's state and its log | The review ends | `petals review --stop` |
+| `~/.local/state/petals/directions.json` | The look of the last twenty projects petals wrote a brand for, on this machine only | A twenty-first is written | That write drops the oldest |
 | Scratch folders | One run's working files | The run ends | The run itself, also when it fails |
 
 ## Security
@@ -84,4 +86,4 @@ A new rule needs an entry in `findings.py`, a function in its dimension's module
 
 petals checks what the source of a file shows. It does not open a browser, so contrast over a picture, text that overflows and layouts that break stay with a person or a rendered check. Whether a heading has the right face, and whether the tone is right, stay with the agent.
 
-Inventing a brand is being built: `petals system` does the arithmetic and, with `--write`, writes the whole brand folder; choosing between directions, logos and the interview are planned in [this plan](plans/2026-11-11-invent-a-brand.md) and tracked in issue #5.
+Inventing a brand is being built: `petals system` does the arithmetic and, with `--write`, writes the whole brand folder; `petals directions` shows the owner three to choose from. Logos and the interview are planned in [this plan](plans/2026-11-11-invent-a-brand.md) and tracked in issue #5.

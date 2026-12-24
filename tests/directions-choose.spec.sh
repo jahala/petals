@@ -29,7 +29,7 @@ for d in lantern contour dusk; do
   t "$d shows its own day and night" 'data-theme="dark"' "$page"
   "$PETALS" system "$P/req/$d.json" --write "$P/$d.brand" >/dev/null 2>&1
   out=$("$PETALS" check "$P/$d.html" --brand "$P/$d.brand" 2>&1); is "$d passes the check of the brand it shows" "$?" 0
-  t "$d gives the check nothing to warn about" '^Result: PASS$' "$out"
+  t "$d gives the check nothing to warn about" '^Result: PASS \(0 warning' "$out"
 done
 absent "the index takes no side: it wears none of the three" 'fernway-|fonts\.googleapis' "$index"
 is "the project gets no brand before the owner picks" "$([ -e "$R/.brand" ] && echo yes || echo no)" no
