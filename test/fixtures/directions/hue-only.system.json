@@ -10,7 +10,27 @@
     "neutrals": "cool",
     "contrast": "standard",
     "shape": "soft",
-    "density": "compact"
+    "density": "compact",
+    "faces": {
+      "heading": {
+        "name": "Newsreader",
+        "category": "Serif",
+        "upright": "200..800",
+        "italic": "200..800"
+      },
+      "body": {
+        "name": "Public Sans",
+        "category": "Sans Serif",
+        "upright": "100..900",
+        "italic": "100..900"
+      },
+      "code": {
+        "name": "Spline Sans Mono",
+        "category": "Monospace",
+        "upright": "300..700",
+        "italic": "300..700"
+      }
+    }
   },
   "floors": {
     "reading": 4.5,
@@ -406,11 +426,64 @@
     "radius-lg": "12px",
     "radius-full": "999px"
   },
+  "stroke": {
+    "stroke-hairline": "1px",
+    "stroke-emphasis": "2px",
+    "stroke-rule": "3px"
+  },
+  "shadow": {
+    "light": {
+      "shadow-rest": "0 1px 2px rgba(30, 34, 41, 0.08)",
+      "shadow-lift": "0 4px 16px rgba(30, 34, 41, 0.12)",
+      "shadow-float": "0 12px 32px rgba(30, 34, 41, 0.16)"
+    },
+    "dark": {
+      "shadow-rest": "0 1px 2px rgba(4, 7, 15, 0.4)",
+      "shadow-lift": "0 4px 16px rgba(4, 7, 15, 0.5)",
+      "shadow-float": "0 12px 32px rgba(4, 7, 15, 0.6)"
+    }
+  },
+  "layout": {
+    "container": "1120px",
+    "gutter": "16px",
+    "measure": "65ch",
+    "breakpoints": {
+      "narrow": "640px",
+      "wide": "1024px"
+    }
+  },
   "motion": {
     "ease": "cubic-bezier(0.2, 0, 0, 1)",
     "dur-micro": "0.1s",
     "dur-entrance": "0.2s",
     "stagger-step": "0.03s"
+  },
+  "faces": {
+    "heading": {
+      "family": "Newsreader",
+      "weights": [
+        500
+      ],
+      "italic": false,
+      "fallback": "Georgia, serif"
+    },
+    "body": {
+      "family": "Public Sans",
+      "weights": [
+        400,
+        600
+      ],
+      "italic": true,
+      "fallback": "system-ui, sans-serif"
+    },
+    "code": {
+      "family": "Spline Sans Mono",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "fallback": "ui-monospace, monospace"
+    }
   },
   "receipt": [
     {

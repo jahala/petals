@@ -10,12 +10,12 @@
 **Goal.** When a project has no brand, petals invents one: a short interview, three directions generated from the brief for the owner to choose from, a mark and a wordmark, then normal .brand/ files with every generated value marked. From then on it is the brand like any other. Phase 5 of the roadmap.
 
 ## Tests
-- [ ] (code) /petals init --new asks at most three questions a round and records an unanswered one as undecided (issue #5) · tests/init-new.spec.sh
-- [x] (code) Every generated direction passes the contrast pairs in both light and dark (issue #5) · tests/directions.spec.sh @8aa8794ec03f15 · by cli
-- [x] (code) Three directions too alike, or too close to a recent project in the history file, are refused with the reason (issue #5) · tests/directions.spec.sh @0b4390eec03f15 · by cli
-- [x] (code) An exact seed comes back unchanged and a seed too light for words gets a primary-text shade named in the receipt; a bounded seed moves no further than its stated distance; every two roles a person may take for one colour are listed for a look (docs/research/telling-colours-apart.md); the same request prints the same bytes (issue #5) · tests/directions.spec.sh @5f5d57fec03f15 · by cli
-- [x] (code) The generator's contrast and colour-distance answers equal petals check's on every generated direction, so no brand is written that its own check fails (issue #5) · tests/directions.spec.sh @c2725d7ec03f15 · by cli
-- [ ] (code) A generated brand writes the same .brand/ files as an extracted one with every generated value marked, and the check runs on it unchanged (issue #5) · tests/init-new.spec.sh
+- [ ] (code) /petals init --new asks at most three questions a round and records an unanswered one as undecided (issue #5) · tests/invent-recipe.spec.sh
+- [x] (code) Every generated direction passes the contrast pairs in both light and dark (issue #5) · tests/directions.spec.sh @8aa879403a067d · by cli
+- [ ] (code) Three directions too alike, or too close to a recent project in the history file, are refused with the reason (issue #5) · tests/directions-choose.spec.sh
+- [x] (code) An exact seed comes back unchanged and a seed too light for words gets a primary-text shade named in the receipt; a bounded seed moves no further than its stated distance; every two roles a person may take for one colour are listed for a look (docs/research/telling-colours-apart.md); the same request prints the same bytes (issue #5) · tests/directions.spec.sh @5f5d57f03a067d · by cli
+- [x] (code) The generator's contrast and colour-distance answers equal petals check's on every generated direction, so no brand is written that its own check fails (issue #5) · tests/directions.spec.sh @c2725d703a067d · by cli
+- [x] (code) A generated brand writes the same .brand/ files as an extracted one with every generated value marked, and the check runs on it unchanged (issue #5) · tests/init-new.spec.sh @7eedb7e60a9eea · by cli
 - [ ] (code) The review page offers the three directions, and choosing one writes it as the project's .brand/ (issue #5) · tests/directions-choose.spec.sh
 - [ ] (code) A mark candidate off the palette, unreadable at 16 pixels, under 3:1 on either background, or not a clean SVG fails; each that passes gets its night version and favicon tile derived (issue #5) · tests/logo.spec.sh
 - [ ] (human) Shown the three directions for a real project, the owner would ship one of them
@@ -32,5 +32,7 @@
 - 2026-11-11 cli: planned in docs/plans/2026-11-11-invent-a-brand.md. The agent judges (the brief, tone, explaining options); one script does the exact parts once (bend a preset around the seeds, contrast and distance floors, specimens, the deal, writing .brand/). Step 0 found the templates and the scripts disagree on the brand format (#35), so it lands first
 - 2026-11-11 cli: owner's rulings: no presets (directions are generated from the brief, and a spread rule with a history keeps projects apart), and petals helps make the logo (a mark and a wordmark with no style rules; a generalised marks.py checks only palette, size, contrast and a clean SVG, and the chosen mark's construction is written down after)
 - 2026-11-11 cli: step 2 landed: new-brand.py system turns a direction request into light and dark palettes, documented pairs, scales and a receipt, with check.sh's contrast answers (proven on 444 pairs). Review added the accent to the colours each status colour must stand apart from, so a highlight is never read as an error or a notice: 204 requests in a sweep, none refused
+- 2026-12-24 cli: the check on directions too alike was stamped against directions.spec.sh, which holds no such rule, so the pass was false. It is open again and waits for directions-choose.spec.sh. The interview check now names its own spec, because init-new.spec.sh only proves what the command writes
+- 2026-12-24 cli: step 3 landed: petals system --write fills the brand forms from a direction and a brief. Reading whole brands found what the first spec missed (empty spacing and breakpoint tables, marks lost on inserted lines, a seed marked as petals' choice), and each is now an assertion
 </script>
 <script src="loop.js"></script>

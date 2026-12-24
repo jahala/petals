@@ -1,1 +1,1 @@
-{"name": "fernway", "key": {"hue": 160}, "loudness": "quiet", "neutrals": "cool", "contrast": "standard", "shape": "soft", "density": "compact"}
+{"name": "fernway", "key": {"hue": 160}, "loudness": "quiet", "neutrals": "cool", "contrast": "standard", "shape": "soft", "density": "compact", "faces": {"heading": "Newsreader", "body": "Public Sans", "code": "Spline Sans Mono"}}
