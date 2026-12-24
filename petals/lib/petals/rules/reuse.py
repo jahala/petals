@@ -14,8 +14,8 @@ def check(subject):
     # one with an attribute first, then the longer one.
     selectors = sorted(covering, key=lambda s: ("[" not in s, -len(s)))
     for tag in page.live_tags:
-        if tag.closing:
-            continue
+        if tag.closing or (tag.name == "input" and (tag.get("type") or "").lower() == "hidden"):
+            continue  # nobody sees a hidden field, so there is nothing to rebuild
         selector = next((s for s in selectors if _match(s, tag)), None)
         if selector is None:
             continue

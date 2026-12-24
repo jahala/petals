@@ -185,6 +185,13 @@ class Reuse(unittest.TestCase):
         self.assertEqual(len(said), 1)
         self.assertIn("Use Checkbox from src/Checkbox.tsx", said[0])
 
+    def test_a_hidden_field_has_no_look_to_rebuild(self):  # 120
+        by = brand(files={"components/input.md": self.contract("src/Input.tsx", "Input", "input")})
+        for page in ("p.html", "p.jsx"):
+            self.assertEqual(judge(page, '<form><input type="hidden" name="id" value="1" /></form>', by=by), [], page)
+            self.assertEqual(judge(page, '<form><input type="HIDDEN" name="id" value="1" /></form>', by=by), [], page)
+            self.assertEqual(judge(page, '<form><input type="text" aria-label="Name" /></form>', by=by), ["error reuse/rebuilt-component 1"], page)
+
     def test_a_component_with_parts(self):  # 71
         by = brand(files={"components/dialog.md": self.contract("src/Dialog.tsx", "Dialog, DialogContent", "dialog")})
         self.assertEqual(judge("p.jsx", '<Dialog><DialogContent>hi</DialogContent></Dialog>', by=by), [])
