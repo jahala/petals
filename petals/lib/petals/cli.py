@@ -9,6 +9,7 @@ fetch and drift have their own codes, listed in their --help.
 import argparse
 import json
 import os
+import re
 import sys
 import webbrowser
 
@@ -173,6 +174,26 @@ def tokens(argv, about):
     for name, text in (("tokens.css", engine.css_text(brand, derived)), ("tokens.json", engine.json_text(brand, derived))):
         _write(os.path.join(folder, name), text)
         print("wrote " + _shown(os.path.join(folder, name)))
+    from . import accents as family
+
+    alike = family.alike(brand)
+    if alike:
+        _say("LOOK %d pair(s) of product accents may look like one colour; petals accents names them" % len(alike))
+    return 0
+
+
+def accents(argv, about):
+    p = _parser("accents", about)
+    p.add_argument("brand", nargs="?", metavar="<brand-dir>", help="default: the project's .brand")
+    p.add_argument("--hue", metavar="<from-to>", default="0-359", help="the part of the colour wheel to search, in degrees: 0 red, 120 green, 240 blue; 330-30 passes through red")
+    a = p.parse_args(argv)
+    hues = re.fullmatch(r"(\d{1,3})-(\d{1,3})", a.hue)
+    if not hues or max(int(h) for h in hues.groups()) > 360:
+        raise project.UsageError("--hue takes two whole degrees from 0 to 360, such as 200-260")
+    first, last = (int(h) for h in hues.groups())
+    from . import accents as engine
+
+    print(engine.text(Brand(read_folder(_brand_folder(a.brand))), range(first, last + 1 if last >= first else last + 361, 5)))
     return 0
 
 
@@ -389,6 +410,7 @@ COMMANDS = (
     ("guard", guard, "Refuse a commit that breaks the brand; what a git hook calls."),
     ("review", review, "Show pages to the owner in their browser, behind an index."),
     ("tokens", tokens, "Write tokens.css and tokens.json from the brand's markdown."),
+    ("accents", accents, "Name the product accents that may look alike, and the colours still free."),
     ("marks", marks, "Hold the marks to the drawing rules and derive their night files."),
     ("system", system, "Turn one direction request into a full design system, as JSON."),
     ("fetch", fetch, "Copy the brand from its own repository into this project."),

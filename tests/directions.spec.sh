@@ -7,7 +7,7 @@
 #   - an exact seed comes back unchanged, and a seed too light for words gets
 #     a primary-text shade and an on-primary colour, named in the receipt;
 #   - a bounded seed moves no further than its stated CIEDE2000 distance;
-#   - roles a person must tell apart stay DISTANCE apart in both themes;
+#   - every two roles a person may take for one colour are listed under look;
 #   - the same request prints the same bytes;
 #   - a bad request exits 2 with one line naming the field;
 #   - the contrast answers are petals check's own: petals check passes every
@@ -16,9 +16,9 @@
 cd "$(dirname "$0")/.." || exit 1
 . tests/lib/tap.sh
 FX=test/fixtures/directions
-# The role distance is a dial (see the docstring of petals system). The spec
-# holds the script to this value, so a change to the dial changes both.
-DISTANCE=12
+# Under this distance people start to call two colours the same
+# (docs/research/telling-colours-apart.md). The spec holds the script to it.
+ALIKE=20
 
 P=$(mktemp -d); trap 'rm -rf "$P"' EXIT
 
@@ -36,9 +36,9 @@ for req in "$FX"/*.request.json; do
 done
 
 # 2. the rules, judged on what the script prints now for each known request
-python3 -I -B - "$PWD/petals/lib" "$FX" "$DISTANCE" "$P" <<'PY'
+python3 -I -B - "$PWD/petals/lib" "$FX" "$ALIKE" "$P" <<'PY'
 import glob, json, os, re, sys
-lib, fx, distance, out = sys.argv[1], sys.argv[2], float(sys.argv[3]), sys.argv[4]
+lib, fx, alike, out = sys.argv[1], sys.argv[2], float(sys.argv[3]), sys.argv[4]
 fails = 0
 
 def ok(cond, msg, detail=()):
@@ -133,19 +133,15 @@ for rpath in sorted(glob.glob(os.path.join(fx, "*.request.json"))):
         gaps = [t for t in themes if not has(t, "primary-text", "bg", ("reading",))]
         ok(not gaps, "%s: primary-text is a reading pair on bg in both themes" % base, gaps)
 
-    # roles a person must tell apart stay apart
-    ok(sysm.get("distance") == distance, "%s: the system states the role distance, %s" % (base, distance))
+    # two roles a person may take for one colour are named, and only those
     apart = [("primary", "accent")] + [(a, b) for i, a in enumerate(STATUS) for b in STATUS[i + 1:]] \
         + [(s, "primary") for s in STATUS]
     if "primary-text" in sysm["light"]:
         apart += [("primary-text", "accent")] + [(s, "primary-text") for s in STATUS]
-    close = []
-    for t in themes:
-        for a, b in apart:
-            de = colour.delta_e(sysm[t][a], sysm[t][b])
-            if de < distance:
-                close.append("%s %s %s and %s %s: %.2f" % (t, a, sysm[t][a], b, sysm[t][b], de))
-    ok(not close, "%s: primary and accent, the four status colours, and each status and the primary are at least %s apart in both themes" % (base, distance), close)
+    apart += [(s, "accent") for s in STATUS]
+    close = {(t, frozenset((a, b))) for t in themes for a, b in apart if colour.apart(sysm[t][a], sysm[t][b]) < alike}
+    named = {(e["theme"], frozenset(e["roles"])) for e in sysm.get("look", [("missing",)])}
+    ok(close == named, "%s: look lists every two roles closer than %s, and no others" % (base, alike), [str(x) for x in close ^ named])
 
     # the seed and its hold
     key = req["key"]

@@ -32,7 +32,7 @@ A module may import from the rows above it, never from its own row or below. `te
 | Readers | `brand`\*, `page`, `findings` | What a brand states; what a page contains; the rule list |
 | Combined | `themes`, `tokens`, `project`\* | Light and dark values; derived tokens; `.petalsrc` and product choice |
 | Rules | `rules/` | One module for each dimension |
-| Work | `check`, `report`, `marks`\*, `new_brand`, `overrides`, `fetch`\*, `vendor`\*, `skill_lint`\*, `fix_typography` | One job each |
+| Work | `check`, `report`, `marks`\*, `new_brand`, `overrides`, `fetch`\*, `vendor`\*, `skill_lint`\*, `fix_typography`, `accents` | One job each |
 | Flows | `gate`\*, `drift`, `review`\* | Jobs that use other jobs |
 | Edge | `cli`\* | Arguments in, text and exit codes out |
 

@@ -7,6 +7,7 @@ values out.
 import math
 import re
 from collections import namedtuple
+from functools import lru_cache
 
 # hex is "#RRGGBB", or None when the colour lies outside sRGB. alpha is 0 to 1.
 Colour = namedtuple("Colour", "hex alpha")
@@ -312,3 +313,59 @@ def ciede2000(lab1, lab2):
 
 def delta_e(h1, h2):
     return ciede2000(_hex_to_lab(h1), _hex_to_lab(h2))
+
+
+# ---- telling colours apart ------------------------------------------------------------------------
+
+# Under this, people start to call two colours the same: docs/research/telling-colours-apart.md.
+# It finds pairs to look at. A pair above it is not proven distinct.
+ALIKE = 20.0
+
+_XYZ = ((0.4124564, 0.3575761, 0.1804375), (0.2126729, 0.7151522, 0.0721750), (0.0193339, 0.1191920, 0.9503041))
+_CONES = ((0.401288, 0.650173, -0.051461), (-0.250268, 1.204414, 0.045854), (-0.002079, 0.048952, 0.953127))
+# CIECAM16's viewing conditions for a screen: sRGB's 64 lux, a mid-grey background, an average surround
+_ADAPTING = 64 / math.pi * 0.2
+_GREY = 0.2
+
+
+def _times(rows, v):
+    return [sum(a * b for a, b in zip(row, v)) for row in rows]
+
+
+def _cam16_setting():
+    k = 1 / (5 * _ADAPTING + 1)
+    fl = k ** 4 * _ADAPTING + 0.1 * (1 - k ** 4) ** 2 * (5 * _ADAPTING) ** (1 / 3)
+    d = 1 - math.exp((-_ADAPTING - 42) / 92) / 3.6
+    return fl, [d * 100 / w + 1 - d for w in _times(_CONES, [100 * sum(row) for row in _XYZ])]
+
+
+_FL, _GAIN = _cam16_setting()
+
+
+def _cam16_response(xyz):
+    out = []
+    for gain, cone in zip(_GAIN, _times(_CONES, xyz)):
+        t = (_FL * abs(gain * cone) / 100) ** 0.42
+        out.append(math.copysign(400 * t / (t + 27.13), cone))
+    return out
+
+
+_WHITE = _cam16_response([100 * sum(row) for row in _XYZ])
+
+
+@lru_cache(maxsize=4096)
+def cam16_ucs(h):
+    """A hex as (J', a', b') in CAM16-UCS (Li and others, 2017)."""
+    r, g, b = _cam16_response([100 * v for v in _times(_XYZ, [to_linear(c / 255) for c in rgb(h)])])
+    red, yellow = r - 12 * g / 11 + b / 11, (r + g - 2 * b) / 9
+    hue = math.atan2(yellow, red)
+    j = 100 * ((2 * r + g + b / 20) / (2 * _WHITE[0] + _WHITE[1] + _WHITE[2] / 20)) ** (0.69 * (1.48 + math.sqrt(_GREY)))
+    t = 50000 / 13 * 0.725 * _GREY ** -0.2 * 0.25 * (math.cos(hue + 2) + 3.8) * math.hypot(red, yellow) / (r + g + 21 * b / 20 + 0.305)
+    colourfulness = t ** 0.9 * math.sqrt(j / 100) * (1.64 - 0.29 ** _GREY) ** 0.73 * _FL ** 0.25
+    size = math.log(1 + 0.0228 * colourfulness) / 0.0228
+    return 1.7 * j / (1 + 0.007 * j), size * math.cos(hue), size * math.sin(hue)
+
+
+def apart(h1, h2):
+    """How different two colours look: their distance in CAM16-UCS."""
+    return math.dist(cam16_ucs(h1), cam16_ucs(h2))

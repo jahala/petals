@@ -60,6 +60,7 @@ Fix every error. Exit 0 is clean or warnings only, and 1 is at least one error. 
 | `/petals voice <text>` | Check copy against `.brand/voice.md` | `references/voice-guide.md` |
 | `/petals color <name>` | Look up a colour in `.brand/colors.md` | `.brand/colors.md` |
 | `/petals tokens` | Write `tokens.css` and `tokens.json` with `petals tokens`; `--check` lists every token the files and the markdown disagree on | `references/extraction-guide.md` |
+| `/petals accents` | Name product accents that may look alike, and the colours still free, with `petals accents` | `references/brand-architecture.md` |
 | `/petals update` | Sync `.brand/` with the central brand, keeping project overrides | `references/update.md` |
 | `/petals logo [variant]` | Give the path of the right logo file | `references/logo.md` |
 | `/petals book` | Render `.brand/` as one self-contained brand book page | `references/book-guide.md` |
