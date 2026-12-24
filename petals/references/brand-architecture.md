@@ -9,4 +9,10 @@ A brand is one flat `.brand/`, or a family: an umbrella brand whose products eac
 
 **Product accents.** The umbrella's Product Accents table in `colors.md` gives each product its colour. Using another product's accent is a warning that names its owner. Two products may share one accent, and then either may use it.
 
+**A colour for a new product.** Colour never tells products apart alone: show the mark or the name with it. Twelve accents is the most an owner has accepted from a sheet of bare swatches so far.
+
+1. Run `petals accents` in the umbrella's folder. It names the accents that measure close to each other, then lists the colours that stay furthest from every accent and status colour. `--hue 200-260` keeps to one part of the colour wheel, where 0 is red, 120 green and 240 blue.
+2. Render the best three as tiles beside all the accents the brand has, in light and dark, and look before you show anyone. The measure finds look-alikes. It cannot promise that two colours are distinct.
+3. Add the chosen one to the Product Accents table with its night value, then run `petals tokens`.
+
 **The mark** of a product is `products/<product>/assets/<product>-mark.svg`. `petals marks` holds every mark to the drawing rules in `DESIGN.md` and derives the night files.

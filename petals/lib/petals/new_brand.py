@@ -20,7 +20,7 @@ The request is one JSON object, every field required:
   shape      sharp | soft | round        the radius scale
   density    compact | roomy             the spacing unit, line heights and motion durations
 A bad request exits 2 with one line naming the field and why. A request whose rules cannot all
-hold (roles that cannot be kept apart) exits 1 naming the roles.
+hold (a role no shade of which reaches its floor) exits 1 naming the role.
 
 The rules the arithmetic holds:
   contrast   WCAG 2.x, from colour.py, which the check uses too. Floors by class:
@@ -39,18 +39,16 @@ The rules the arithmetic holds:
              no further than "within" from the seed; when that cannot reach the floor it stays
              the seed and takes primary-text as an exact seed does. flexible: the seed is where
              the lightness walk starts.
-  distance   roles a person must tell apart are at least DISTANCE apart in CIEDE2000, in both
-             themes: primary and accent, the four status colours with each other, and each
-             status colour and the primary (and primary-text when there is one) and the
-             accent, so a highlight is never read as an error or a notice. DISTANCE is a
-             dial, set to 12: issue #14's family keeps its blooms 12.9 apart and 12 from its
-             other inks. Measured on 384 requests (every 15 degrees of hue at each loudness and
-             contrast, and 60 random seeds held exact and flexible): 12 holds for all; 14
-             refuses 5, 16 refuses 28, 20 refuses 163. A status colour starts at the hue its
-             meaning carries (error red, warning amber, success green, info blue) and turns up
-             to 30 degrees from it, or moves up to 0.12 further from the background in
-             lightness, the smallest move first, to clear the distance; the receipt says how
-             far. The accent starts opposite the primary and turns up to 60 degrees.
+  apart      primary, accent and the four status colours should look different in both themes. Each
+             is placed ALIKE from the ones before it (colour.py; the measure and the limit come from
+             the owner's verdicts in docs/research/telling-colours-apart.md), or as far as it goes.
+             A pair that ends up closer is listed under "look": people may take the two for one
+             colour, so look at it, and always give a status an icon or a word too. A status colour
+             starts at the hue its meaning carries (error red, warning amber, success green, info
+             blue) and turns no more than 12 degrees from it, or moves up to 0.08 further from the
+             background in lightness: larger moves got more pairs past ALIKE, but turned error peach
+             and info purple. The receipt says how far. The accent starts opposite the primary and
+             turns up to 60 degrees.
   determinism  the same request prints the same bytes: no clock, no randomness, a fixed walk.
 
 How a colour is found: OKLCH (a perceptual lightness, chroma, hue space) gives each role a start;
@@ -65,7 +63,7 @@ the check's spacing rule wants; the radius scale by shape; motion durations by d
 easing that settles and never overshoots. Fonts are not this script's: the type scale has sizes
 and no faces.
 
-The output: name, prefix, the request, floors, distance, light and dark palettes (the roles
+The output: name, prefix, the request, floors, look, light and dark palettes (the roles
 colors.md names, plus on-primary and, when needed, primary-text), pairs as
 {fg, bg, theme, class, ratio} with role names, the type, space, radius and motion scales, and a
 receipt of every seed, hold and value a rule moved, with why.
@@ -74,10 +72,9 @@ import json
 import math
 import re
 
-from .colour import contrast, delta_e, fit, hex_to_oklch, luminance, wheel_to_oklch_hue
+from .colour import ALIKE, apart, contrast, delta_e, fit, hex_to_oklch, luminance, wheel_to_oklch_hue
 
 FLOORS = {"standard": {"reading": 4.5, "large": 3.0}, "high": {"reading": 7.0, "large": 4.5}}
-DISTANCE = 12.0
 ROUNDING = 0.005  # the chroma a six-digit hex may lose without it being a loss
 STEP = 0.002  # one step of the lightness walk, in OKLCH lightness
 
@@ -108,7 +105,7 @@ STATUS_CHROMA = {"quiet": 0.09, "balanced": 0.13, "loud": 0.16}
 # The hue each status meaning carries, on the familiar wheel.
 STATUS_HUE = {"error": 0, "warning": 40, "success": 130, "info": 210}
 STATUS = ["error", "warning", "success", "info"]
-STATUS_TURN = 30  # how far a status hue may turn from its meaning, in OKLCH degrees
+STATUS_TURN = 12  # how far a status hue may turn from its meaning, in OKLCH degrees
 ACCENT_TURN = 180  # the accent sits opposite the primary on the wheel
 
 TYPE_RATIO = {"quiet": 1.2, "balanced": 1.25, "loud": 1.333}
@@ -157,6 +154,12 @@ def _hex(L, C, h):
 
 def floor_ok(floor, *bgs):
     return lambda hx: all(contrast(hx, b) >= floor for b in bgs)
+
+
+def _clear(cand, pal, others):
+    """How far a candidate, one hex for each theme, stays from the nearest of
+    these roles. 0 when a theme has no candidate."""
+    return min(apart(cand[t], pal[t][o]) if cand[t] else 0 for t in THEMES for o in others)
 
 
 def fmt(r):
@@ -352,46 +355,55 @@ def build(req):
 
     # the accent: opposite the primary, walked to the large floor, turned until it stands apart
     achroma = CHROMA[req["loudness"]]
-    placed = False
+    tried = []
     for turn in [ACCENT_TURN + d for d in (0, 15, -15, 30, -30, 45, -45, 60, -60)]:
         cand = {}
         for t in THEMES:
             cand[t] = walk((COLOUR_START[t], achroma, (ph + turn) % 360), t, floor_ok(large, pal[t]["bg"], pal[t]["surface"]))
-        if all(cand[t] and all(delta_e(cand[t], pal[t][f]) >= DISTANCE for f in family) for t in THEMES):
-            for t in THEMES:
-                pal[t]["accent"] = cand[t]
-                note("accent", t, None, cand[t], "%s degrees round from the primary at %s chroma; meets the %s:1 large floor on bg and surface (%s on bg, %.2f from the primary)"
-                     % (turn, req["loudness"], large, fmt(contrast(cand[t], pal[t]["bg"])), delta_e(cand[t], pal[t]["primary"])), achroma)
-            placed = True
+        tried.append((_clear(cand, pal, family), cand, turn))
+        if tried[-1][0] >= ALIKE:
             break
-    if not placed:
-        raise RuleError("the accent cannot stand %s from the primary in both themes" % DISTANCE)
+    clear, cand, turn = max(tried, key=lambda x: x[0])
+    if not clear:
+        raise RuleError("no accent reaches %s:1 in both themes" % large)
+    for t in THEMES:
+        pal[t]["accent"] = cand[t]
+        note("accent", t, None, cand[t], "%s degrees round from the primary at %s chroma; meets the %s:1 large floor on bg and surface (%s on bg, %.2f from the primary)"
+             % (turn, req["loudness"], large, fmt(contrast(cand[t], pal[t]["bg"])), apart(cand[t], pal[t]["primary"])), achroma)
 
-    # status colours: the hue of their meaning, turned or stepped only as far as the distance needs
+    # status colours: the hue of their meaning, turned or stepped a little to stand clear of the others
     schroma = STATUS_CHROMA[req["loudness"]]
     turns = [0]
     for d in range(6, STATUS_TURN + 1, 6):
         turns += [d, -d]
-    tries = sorted(((abs(tn) / 6 + ex / 20, i, tn, ex) for i, tn in enumerate(turns) for ex in (0, 20, 40, 60)))
+    tries = sorted(((abs(tn) / 6 + ex / 20, i, tn, ex) for i, tn in enumerate(turns) for ex in (0, 20, 40)))
     for s in STATUS:
         anchor = wheel_to_oklch_hue(STATUS_HUE[s])
         others = family + ["accent"] + [x for x in STATUS if x in pal["light"]]
+        tried = []
         for _, _, tn, ex in tries:
             cand = {}
             for t in THEMES:
                 cand[t] = walk((COLOUR_START[t], schroma, (anchor + tn) % 360), t, words[t], extra=ex)
-            if all(cand[t] and all(delta_e(cand[t], pal[t][o]) >= DISTANCE for o in others) for t in THEMES):
+            tried.append((_clear(cand, pal, others), cand, tn, ex))
+            if tried[-1][0] >= ALIKE:
                 break
-        else:
-            raise RuleError("%s cannot stand %s from %s in both themes" % (s, DISTANCE, ", ".join(others)))
+        clear, cand, tn, ex = max(tried, key=lambda x: x[0])
+        if not clear:
+            raise RuleError("no shade of %s reaches %s:1 in both themes" % (s, reading))
         for t in THEMES:
             pal[t][s] = cand[t]
-            near = min(others, key=lambda o: delta_e(cand[t], pal[t][o]))
+            near = min(others, key=lambda o: apart(cand[t], pal[t][o]))
             how = "at the hue of its meaning" if tn == 0 else "turned %+d degrees from the hue of its meaning" % tn
             if ex:
                 how += ", %.2f further from the background in lightness" % (ex * STEP)
             note(s, t, None, cand[t], "%s; meets the %s:1 reading floor on bg and surface (%s on bg); nearest role %s at %.2f"
-                 % (how, reading, fmt(contrast(cand[t], pal[t]["bg"])), near, delta_e(cand[t], pal[t][near])), schroma)
+                 % (how, reading, fmt(contrast(cand[t], pal[t]["bg"])), near, apart(cand[t], pal[t][near])), schroma)
+
+    # what the numbers cannot settle: two of these a person may take for one colour
+    roles = family + ["accent"] + STATUS
+    look = [{"theme": t, "roles": [a, b], "apart": round(apart(pal[t][a], pal[t][b]), 1)} for t in THEMES
+            for i, a in enumerate(roles) for b in roles[i + 1:] if {a, b} != {"primary", "primary-text"} and apart(pal[t][a], pal[t][b]) < ALIKE]
 
     # the documented pairs
     pairs = []
@@ -455,7 +467,7 @@ def build(req):
         "prefix": "--%s-" % req["name"],
         "request": req,
         "floors": floors,
-        "distance": DISTANCE,
+        "look": look,
         "light": palettes["light"],
         "dark": palettes["dark"],
         "pairs": pairs,

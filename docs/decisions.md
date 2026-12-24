@@ -2,6 +2,10 @@
 
 Newest first. A decision changes only through a new entry that names the one it replaces. "Owner" means Jan said it; "lead" means whoever was leading the work decided.
 
+## D-14 · petals finds look-alike colours and never promises distinct ones · accepted (lead, 2026-12-24)
+
+petals called two colours distinct when they were 12 apart in CIEDE2000, and the owner rejected four palettes that passed. Tested against the owner's own verdicts, no measure met the mark set beforehand, so the claim is gone. CAM16-UCS is good at the opposite question: every pair the owner called close measures under 20. petals now names those pairs and asks for a look. The generator keeps each status colour near the hue of its meaning, even when a larger move would score better. The study is in `docs/research/telling-colours-apart.md`.
+
 ## D-13 · The lead decides releases · accepted (owner, 2026-12-24)
 
 The owner: "you are the guy who decides releases ... you are the tech lead". Until then each release waited for the owner's yes, which held up a fix for a crash in 0.3.0. The lead now releases when master is green and the built file has judged every file of real projects (`scripts/sweep.sh`). 0.3.0 crashed on JSX because the comparison on real pages was not run again after the last change.

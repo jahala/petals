@@ -1,4 +1,5 @@
 """Colour maths, held to references written out here rather than to itself."""
+import itertools
 import math
 import random
 import unittest
@@ -47,6 +48,28 @@ class Oklch(unittest.TestCase):
         self.assertTrue(vivid.clipped)
         self.assertAlmostEqual(vivid.chroma, colour.max_chroma(0.48, 204), places=3)
         self.assertFalse(colour.fit(0.48, 0.05, 204).clipped)
+
+
+class Apart(unittest.TestCase):
+    """The owner's verdicts of 2026-11-11: docs/research/telling-colours-apart.md."""
+    CLOSE = ("#FA9074 #FA88AD", "#FA9074 #EB9F2C", "#B7376B #BC3D17", "#C799F6 #FAB2F2", "#E95AB4 #B1257C", "#3FC7CB #319ECD", "#541026 #793620", "#5C136F #541026")
+    ACCEPTED = ("#185ACD", "#309BC8", "#F56F8C", "#46DBCD", "#B8A6F6", "#94208F")
+
+    def test_the_published_values(self):
+        """J, M and h from colorjs.io's own tests (test/conversions.js, CAM16 JMh)."""
+        for name, h, j, m, hue in (("white", "#FFFFFF", 100.0, 2.236898, 209.5333), ("red", "#FF0000", 46.0257, 81.25425, 27.39326),
+                                   ("lime", "#00FF00", 79.10135, 78.21552, 142.2234), ("blue", "#0000FF", 25.06626, 62.44153, 282.7545),
+                                   ("cyan", "#00FFFF", 85.06114, 42.65358, 196.5924), ("magenta", "#FF00FF", 54.86332, 77.19869, 334.5684),
+                                   ("yellow", "#FFFF00", 94.68236, 54.50008, 111.1473), ("black", "#000000", 0.0, 0.0, 0.0)):
+            size, angle = math.log(1 + 0.0228 * m) / 0.0228, math.radians(hue)
+            for got, want in zip(colour.cam16_ucs(h), (1.7 * j / (1 + 0.007 * j), size * math.cos(angle), size * math.sin(angle))):
+                self.assertAlmostEqual(got, want, delta=0.02, msg=name)
+
+    def test_the_owners_verdicts(self):
+        for pair in self.CLOSE:
+            self.assertLess(colour.apart(*pair.split()), colour.ALIKE, pair)
+        for a, b in itertools.combinations(self.ACCEPTED, 2):
+            self.assertGreater(colour.apart(a, b), colour.ALIKE, (a, b))
 
 
 class Hsl(unittest.TestCase):
