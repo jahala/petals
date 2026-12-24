@@ -5,7 +5,7 @@ from the change, so a change cannot loosen its own rules.
 """
 import os
 import re
-from collections import namedtuple
+from collections import Counter, namedtuple
 
 from . import check, git, project, report
 from .brand import Brand, is_brand_file, read_folder
@@ -42,8 +42,10 @@ def judge_change(cwd, base="", staged=False, message="", strict=False):
     brand = Brand(files, product)
     warnings += check.brand_warnings(brand)
 
+    known = _passes_known(rc)
+    start = git.ask(["merge-base", base, "HEAD"], root) if base else ref  # the commit the change started from
     judged = []
-    for path in _changed(root, base, ref, staged):
+    for path, before in sorted(_changed(root, base, ref, staged).items()):
         if not path.endswith(ENDINGS + SCRIPTS) or re.search(r"(?:^|/)(?:\.brand|node_modules)/", path) or project.matches(path, project.patterns(rc, "gate", "exclude")):
             continue
         text = git.show("", path, root) if staged else _read(os.path.join(root, path))
@@ -52,6 +54,10 @@ def judge_change(cwd, base="", staged=False, message="", strict=False):
         stage = project.stage_of(path, rc)
         findings, complaints = check.judge(path, text, brand, stage, path)
         warnings += ["%s %s" % (path, c) for c in complaints]
+        if known and before:
+            was = git.show(start, before, root)
+            had = check.judge(before, was, brand, project.stage_of(before, rc), before)[0] if was is not None else []
+            findings = _less_known(findings, text, had, was or "")
         judged.append((path, [_allowed(f, allowed, strict) for f in findings], stage))
     return Verdict(judged, project.describe(brand, where, source), brand, warnings)
 
@@ -90,13 +96,44 @@ def _brand_files(root, ref):
 
 
 def _changed(root, base, ref, staged):
-    only = ["-z", "--name-only", "--diff-filter=ACMR"]
+    """{path: the path the file had before the change, None when it is new}."""
     if staged:
-        return sorted(git.paths(["diff", "--cached"] + only, root))
+        return git.changed(["--cached"], root)
     if base:
-        return sorted(git.paths(["diff"] + only + ["%s...HEAD" % base], root))
-    here = git.paths(["diff"] + only + ["HEAD"], root) if ref else git.paths(["ls-files", "-z"], root)
-    return sorted(set(here + git.paths(["ls-files", "-z", "--others", "--exclude-standard"], root)))
+        return git.changed(["%s...HEAD" % base], root)
+    here = git.changed(["HEAD"], root) if ref else dict.fromkeys(git.paths(["ls-files", "-z"], root))
+    return dict(dict.fromkeys(git.paths(["ls-files", "-z", "--others", "--exclude-standard"], root)), **here)
+
+
+# ---- findings from before the change --------------------------------------------------------------
+
+def _passes_known(rc):
+    """Whether the project lets through what a page already had: "gate: known: pass"."""
+    said = project.setting(rc, "gate", "known") or "block"
+    if said not in ("pass", "block"):
+        raise project.UsageError("%s: gate: known: takes pass or block, not %s" % (project.RC, said))
+    return said == "pass"
+
+
+def _less_known(findings, text, had, was):
+    """The findings, with each error the page already had turned into a note.
+    One counts as known once for every time the page had it, on whatever line
+    it sits now; those on a line that did not change are matched first."""
+    def on(finding, lines):
+        return finding.rule, finding.message, lines[finding.line - 1].strip() if finding.line else ""
+
+    now, then = text.split("\n"), was.split("\n")
+    exact = Counter(on(f, then) for f in had if f.level == "error")
+    left = Counter(f[:2] for f in exact.elements())
+    known = set()
+    for same_line in (True, False):
+        for i, f in enumerate(findings):
+            if f.level != "error" or i in known or not left[f.rule, f.message] or (same_line and not exact[on(f, now)]):
+                continue
+            known.add(i)
+            left[f.rule, f.message] -= 1
+            exact[on(f, now)] -= same_line
+    return [f._replace(level="note", reason="there before this change", reason_in_source=False) if i in known else f for i, f in enumerate(findings)]
 
 
 # ---- Petals-allow trailers ------------------------------------------------------------------------

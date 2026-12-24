@@ -102,7 +102,7 @@ right face, and tone.
 | Command | Does |
 |---------|------|
 | `petals check <file>` | judges one file against the brand and prints each finding, or one SARIF log |
-| `petals gate [--base <ref>]` | judges the files a change touches, with the brand and rules the base carries, so a change cannot loosen its own rules |
+| `petals gate [--base <ref>]` | judges the files a change touches, with the brand and rules the base carries, so a change cannot loosen its own rules; in a project with old findings, only for what it adds |
 | `petals guard pre-commit` | judges what is staged when a commit is made, and refuses the commit over an error |
 | `petals review <page>` | opens pages in your browser behind an index, and leaves nothing behind |
 
@@ -188,4 +188,4 @@ MIT
 
 ---
 
-Version 0.4.0 · part of the plotplot garden.
+Version 0.5.0 · part of the plotplot garden.
