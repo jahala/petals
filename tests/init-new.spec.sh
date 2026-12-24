@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.." || exit 1
 . tests/lib/tap.sh
 FX=test/fixtures/directions
 P=$(mktemp -d); trap 'rm -rf "$P"' EXIT
+export XDG_STATE_HOME="$P/state"
 
 for req in "$FX"/*.request.json; do
   base=$(basename "$req" .request.json); D="$P/$base"; mkdir "$D"

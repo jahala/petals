@@ -9,7 +9,7 @@ themes: every value comes from the request and the rules below.
   petals system <request.json>   print the system as JSON on stdout
 
 The request is one JSON object, every field required:
-  name       lowercase letters and digits, starting with a letter; the token prefix is --<name>-
+  name       as its owner writes it; the token prefix is its letters and digits in lowercase ASCII
   key        {"hex": "#RRGGBB", "hold": "exact" | "bounded" | "flexible", "within": <distance>}
              the owner's colour; "within" (a CIEDE2000 distance) is given for a bounded hold only.
              Or {"hue": <0 to 360>} when the owner gave no colour: the hue of the familiar colour
@@ -75,6 +75,7 @@ a rule moved, with why.
 import json
 import math
 import re
+import unicodedata
 from collections import namedtuple
 
 from .colour import ALIKE, apart, contrast, delta_e, fit, hex_to_oklch, luminance, rgb, wheel_to_oklch_hue
@@ -180,6 +181,12 @@ def fmt(r):
 
 # ---- the request ----------------------------------------------------------------------------------
 
+def _letters(name):
+    """What a CSS variable can hold of a name: "Blåbær Øl" gives "blabaerol"."""
+    plain = unicodedata.normalize("NFKD", name.lower().replace("ø", "o").replace("æ", "ae"))
+    return re.sub(r"[^a-z0-9]", "", plain)
+
+
 def is_number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
@@ -213,8 +220,10 @@ def parse_request(text, known):
         if k not in req:
             raise RequestError(k, "missing")
     name = req["name"]
-    if not isinstance(name, str) or not re.fullmatch(r"[a-z][a-z0-9]*", name):
-        raise RequestError("name", "must be lowercase letters and digits, starting with a letter")
+    if not isinstance(name, str) or name != name.strip() or not re.fullmatch(r"[^|<>{}\x00-\x1f]{1,60}", name):
+        raise RequestError("name", "must be one line of at most 60 characters, without | < > { or }")
+    if not _letters(name):
+        raise RequestError("name", "needs a letter from a to z or a digit in it, to start the design tokens with")
     for k, allowed in CHOICES.items():
         if req[k] not in allowed:
             raise RequestError(k, "must be %s or %s (got %s)" % (", ".join(allowed[:-1]), allowed[-1], json.dumps(req[k])))
@@ -514,7 +523,7 @@ def build(req):
                                "why": "no colour given; the primary comes from wheel hue %s" % key["hue"]}]
     return {
         "name": req["name"],
-        "prefix": "--%s-" % req["name"],
+        "prefix": "--%s-" % _letters(req["name"]),
         "request": req,
         "floors": floors,
         "look": look,

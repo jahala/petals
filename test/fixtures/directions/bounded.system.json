@@ -1,8 +1,8 @@
 {
-  "name": "cove",
+  "name": "Cove",
   "prefix": "--cove-",
   "request": {
-    "name": "cove",
+    "name": "Cove",
     "key": {
       "hex": "#2F86C4",
       "hold": "bounded",

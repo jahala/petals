@@ -17,8 +17,9 @@ LAYERS = (
     ("brand", "page", "findings"),
     ("themes", "tokens", "project"),
     ("rules",),
-    ("check", "marks", "new_brand", "overrides", "fetch", "vendor", "skill_lint", "fix_typography", "report", "accents"),
+    ("check", "marks", "new_brand", "overrides", "fetch", "vendor", "skill_lint", "fix_typography", "report", "accents", "spread"),
     ("gate", "drift", "review", "brand_writer"),
+    ("specimen",),
     ("cli",),
 )
 # Modules that read or write files, run programs or open sockets. Everything
@@ -84,6 +85,6 @@ class Layers(unittest.TestCase):
 
     def test_nothing_outside_the_standard_library(self):
         known = {"argparse", "ast", "base64", "bisect", "collections", "fnmatch", "functools", "hashlib", "html", "io", "itertools", "json", "math", "os", "re",
-                 "shutil", "signal", "socket", "subprocess", "sys", "tarfile", "tempfile", "time", "webbrowser"}
+                 "shutil", "signal", "socket", "subprocess", "sys", "tarfile", "tempfile", "time", "unicodedata", "webbrowser"}
         for inside, tree in modules():
             self.assertLessEqual(imports(tree, inside)[1], known, inside)

@@ -229,39 +229,122 @@ def marks(argv, about):
     return 1 if found else 0
 
 
+def _system(path, families, called=""):
+    """The system one direction file asks for. called leads a refusal, where
+    the command reads more than one file."""
+    from . import new_brand
+
+    try:
+        return new_brand.build(new_brand.parse_request(_read(path), families))
+    except new_brand.RequestError as why:
+        raise project.UsageError(called + str(why)) from why
+
+
+def _brief(path):
+    from . import brand_writer, new_brand
+
+    try:
+        return brand_writer.parse_brief(_read(path)) if path else {}
+    except new_brand.RequestError as why:
+        raise project.UsageError(str(why)) from why
+
+
+def _families():
+    from . import new_brand
+
+    return new_brand.families(_read(os.path.join(_ROOT, "data", "fonts.tsv")))
+
+
+def _whole_brand(made, brief):
+    """Every file of the brand a system becomes, tokens and all."""
+    from . import brand_writer, tokens as engine
+
+    written = brand_writer.write(made, brief, {name: _read(os.path.join(_ROOT, "templates", name)) for name in brand_writer.FORMS})
+    brand = Brand(written)
+    derived = engine.derive(brand)
+    written.update({"tokens.css": engine.css_text(brand, derived), "tokens.json": engine.json_text(brand, derived)})
+    return written
+
+
+def _history():
+    """(where the last directions are kept, what is kept there)."""
+    from . import spread
+
+    path = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "petals", "directions.json")
+    try:
+        return path, spread.parse_history(_read(path)) if os.path.exists(path) else []
+    except spread.HistoryError as why:
+        raise project.CannotJudge("%s: %s. Move it away to start a new history." % (path, why)) from why
+
+
+def directions(argv, about):
+    p = _parser("directions", about)
+    p.add_argument("request", nargs=3, metavar="<request.json>", help="one direction each, named by what the owner will call it")
+    p.add_argument("--brief", metavar="<brief.json>", help="the owner's answers, and sample words for the pages")
+    p.add_argument("--no-open", action="store_true", help="print the address and open no browser")
+    a = p.parse_args(argv)
+    from . import git, new_brand, review as shown, specimen, spread
+
+    labels = [os.path.splitext(os.path.basename(path))[0] for path in a.request]
+    if len(set(labels)) < len(labels) or not all(re.fullmatch(r"(?!index$)[\w-]+", x) for x in labels):
+        raise project.UsageError("name each file with a word of its own (letters, digits, hyphens); the owner picks by that name")
+    root = git.ask(["rev-parse", "--show-toplevel"], ".") or os.getcwd()
+    if os.path.isdir(os.path.join(root, project.FOLDER)):
+        raise project.UsageError("%s has a brand already, and petals only reads a brand that exists" % root)
+    brief, families, (_, history) = _brief(a.brief), _families(), _history()
+    try:
+        made = {label: _system(path, families, label + ": ") for label, path in zip(labels, a.request)}
+    except new_brand.RuleError as why:
+        _say("petals directions: %s" % why)
+        return 1
+    if len({x["name"] for x in made.values()}) > 1:
+        raise project.UsageError("the three directions are for one project, so they carry one name")
+    refused = spread.refusals(made, history, brief.get("fixed_face", ""))
+    if refused:
+        print("\n".join("REFUSED " + line for line in refused))
+        return 1
+    pages = {label + ".html": specimen.page(x, brief, _whole_brand(x, brief)["tokens.css"]) for label, x in made.items()}
+    name = next(iter(made.values()))["name"]
+    url = shown.show(root, "directions", dict(pages, **{"index.html": specimen.board(name, made)}))
+    print("directions: %s\nstop:       petals review --stop\nWhen the owner has picked one:" % url)
+    for path in a.request:
+        print("  petals system %s%s --write %s" % (_shown(path), " --brief " + _shown(a.brief) if a.brief else "", _shown(os.path.join(root, project.FOLDER))))
+    if not a.no_open:
+        webbrowser.open(url)
+    return 0
+
+
 def system(argv, about):
     p = _parser("system", about)
     p.add_argument("request", metavar="<request.json>", help="the direction; its fields are listed in lib/petals/new_brand.py")
     p.add_argument("--write", metavar="<brand-dir>", help="write a whole brand folder instead of printing JSON; the folder must not exist yet")
     p.add_argument("--brief", metavar="<brief.json>", help="with --write: the owner's answers (job, audience, tone, ...)")
     a = p.parse_args(argv)
-    from . import brand_writer, new_brand
+    from . import new_brand, spread
 
     if a.write and os.path.lexists(a.write):
         raise project.UsageError("%s already exists, and petals never writes over a brand" % a.write)
     if a.brief and not a.write:
         raise project.UsageError("--brief goes with --write")
+    brief = _brief(a.brief)
     try:
-        request = new_brand.parse_request(_read(a.request), new_brand.families(_read(os.path.join(_ROOT, "data", "fonts.tsv"))))
-        brief = brand_writer.parse_brief(_read(a.brief)) if a.brief else {}
-        made = new_brand.build(request)
-    except new_brand.RequestError as why:
-        raise project.UsageError(str(why)) from why
+        made = _system(a.request, _families())
     except new_brand.RuleError as why:
         _say("petals system: %s" % why)
         return 1
     if not a.write:
         print(json.dumps(made, indent=2, ensure_ascii=False))
         return 0
-    from . import tokens as engine
-
-    written = brand_writer.write(made, brief, {name: _read(os.path.join(_ROOT, "templates", name)) for name in brand_writer.FORMS})
-    brand = Brand(written)
-    derived = engine.derive(brand)
-    written.update({"tokens.css": engine.css_text(brand, derived), "tokens.json": engine.json_text(brand, derived)})
+    path, history = _history()
+    written = _whole_brand(made, brief)
     os.makedirs(a.write)
     for name, text in written.items():
         _write(os.path.join(a.write, name), text)
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        _write(path, json.dumps(spread.remember(history, made), indent=1) + "\n")
+    except OSError as why:
+        _say("petals system: the brand is whole, but the history of directions could not be kept: %s" % why)
     print("wrote %s: %d files" % (_shown(a.write), len(written)))
     for x in made["look"]:
         print("LOOK %s and %s (%s) may be taken for one colour: %.1f" % (*x["roles"], x["theme"], x["apart"]))
@@ -352,7 +435,7 @@ def review(argv, about):
             raise project.UsageError("unknown option %s\nusage: %s" % (word, usage))
         else:
             pages.append((os.path.abspath(word), ""))
-    root = project.find_root(".")
+    root = engine.home(".") if stopping else project.find_root(".")
     if root is None:
         raise project.CannotJudge("no project here: no .petalsrc or .brand above %s" % os.getcwd())
     if stopping:
@@ -436,7 +519,8 @@ COMMANDS = (
     ("tokens", tokens, "Write tokens.css and tokens.json from the brand's markdown."),
     ("accents", accents, "Name the product accents that may look alike, and the colours still free."),
     ("marks", marks, "Hold the marks to the drawing rules and derive their night files."),
-    ("system", system, "Turn one direction request into a full design system, as JSON."),
+    ("directions", directions, "Show the owner three directions for a project that has no brand."),
+    ("system", system, "Turn one direction into a full design system, as JSON or as a brand folder."),
     ("fetch", fetch, "Copy the brand from its own repository into this project."),
     ("drift", drift, "Compare the brand version this project pins with the brand's own."),
     ("overrides", overrides, "Apply .petalsrc's overrides to the fetched brand."),

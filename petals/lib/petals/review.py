@@ -101,6 +101,29 @@ def _serve(root, folder):
     raise project.CannotJudge("the review server did not start; see %s" % os.path.join(folder, "server.log"))
 
 
+def home(start):
+    """The folder whose review is open here: the nearest one, walking up, that
+    holds .petals-review/; else the project's root, or None."""
+    here = os.path.abspath(start)
+    while not os.path.isdir(os.path.join(here, FOLDER)):
+        above = os.path.dirname(here)
+        if above == here:
+            return project.find_root(start)
+        here = above
+    return here
+
+
+def show(root, name, written):
+    """Serve pages petals made itself, {file name: text}, as the folder name of
+    the review; the URL of their index. The project may have no brand."""
+    folder = _open(root)
+    os.makedirs(os.path.join(folder, name), exist_ok=True)
+    for page, text in written.items():
+        with open(os.path.join(folder, name, page), "w", encoding="utf-8") as f:
+            f.write(text)
+    return "%s/%s/index.html" % (_served(root, folder, _load(folder)), name)
+
+
 def start(root, brand, pages):
     """Add pages, as (absolute path, note), to the review; the index's URL."""
     entries = []
@@ -111,19 +134,29 @@ def start(root, brand, pages):
         if rel.startswith(".."):
             raise project.UsageError("%s is outside the project %s" % (path, root))
         entries.append([rel, note])
-    folder = os.path.join(root, FOLDER)
-    os.makedirs(folder, exist_ok=True)
-    _keep_out_of_commits(root)
+    folder = _open(root)
     state = _load(folder)
     listed = [e[0] for e in state["entries"]]
     state["entries"] += [e for e in entries if e[0] not in listed]
     with open(os.path.join(folder, "index.html"), "w", encoding="utf-8") as f:
         f.write(index(os.path.basename(root), brand, state["entries"]))
+    return _served(root, folder, state) + "/index.html"
+
+
+def _open(root):
+    folder = os.path.join(root, FOLDER)
+    os.makedirs(folder, exist_ok=True)
+    _keep_out_of_commits(root)
+    return folder
+
+
+def _served(root, folder, state):
+    """The review folder's URL, from the server that runs or a new one."""
     if not _alive(state):
         state["pid"], state["port"] = _serve(root, folder)
     with open(os.path.join(folder, "state.json"), "w", encoding="utf-8") as f:
         json.dump(state, f)
-    return "http://127.0.0.1:%d/%s/index.html" % (state["port"], FOLDER)
+    return "http://127.0.0.1:%d/%s" % (state["port"], FOLDER)
 
 
 def _keep_out_of_commits(root):

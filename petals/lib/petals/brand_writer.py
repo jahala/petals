@@ -23,6 +23,10 @@ MARK = "\0"  # becomes the comment once the form's own comments are gone
 CSS_MARK = " /* generated */"
 WEIGHTS = {300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold"}
 BRIEF = {"job": str, "audience": str, "industry": str, "tagline": str, "website": str, "story": str, "tone": list, "avoid": list}
+# What a brief may add for the page the owner judges by; it is in no brand file.
+# sample: words from the product, drafted by whoever draws the directions.
+FOR_THE_CHOICE = {"fixed_face": str, "sample": dict}
+SAMPLE = {"action": str, "second": str, "field": str, "hint": str, "error": str, "cards": list}
 
 _BLANK = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
 _NUMBER = re.compile(r"_(\d+)$")
@@ -38,16 +42,23 @@ def parse_brief(text):
         raise RequestError("brief", "not valid JSON (%s)" % why) from why
     if not isinstance(brief, dict):
         raise RequestError("brief", "must be a JSON object")
-    for key, value in brief.items():
-        if key not in BRIEF:
-            raise RequestError("brief." + key, "not a field of a brief (fields: %s)" % ", ".join(BRIEF))
-        if not isinstance(value, BRIEF[key]) or not value:
-            raise RequestError("brief." + key, "must be %s that is not empty; leave it out when nobody decided it" % ("a list" if BRIEF[key] is list else "text"))
+    _typed("brief", brief, dict(BRIEF, **FOR_THE_CHOICE))
+    _typed("brief.sample", brief.get("sample", {}), SAMPLE)
+    if any(not isinstance(c, dict) or set(c) != {"title", "text"} for c in brief.get("sample", {}).get("cards", [])):
+        raise RequestError("brief.sample.cards", "must be a list of {title, text}")
     if any(not isinstance(t, str) for t in brief.get("tone", [])):
         raise RequestError("brief.tone", "must be a list of words")
     if any(not isinstance(a, dict) or set(a) != {"term", "reason", "use_instead"} for a in brief.get("avoid", [])):
         raise RequestError("brief.avoid", "must be a list of {term, reason, use_instead}")
     return brief
+
+
+def _typed(where, given, fields):
+    for key, value in given.items():
+        if key not in fields:
+            raise RequestError("%s.%s" % (where, key), "not a field of a brief (fields: %s)" % ", ".join(fields))
+        if not isinstance(value, fields[key]) or not value:
+            raise RequestError("%s.%s" % (where, key), "must be %s that is not empty; leave it out when nobody decided it" % {str: "text", list: "a list", dict: "an object"}[fields[key]])
 
 
 def write(system, brief, forms):

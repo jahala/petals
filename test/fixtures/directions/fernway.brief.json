@@ -1,6 +1,37 @@
 {
   "job": "Plan a long walk so that the day fits the light, the weather and the legs.",
   "audience": "People who walk alone in the hills",
-  "tone": ["calm", "plain", "never in a hurry"],
-  "avoid": [{"term": "conquer", "reason": "The hill is not an opponent", "use_instead": "walk"}]
+  "tone": [
+    "calm",
+    "plain",
+    "never in a hurry"
+  ],
+  "avoid": [
+    {
+      "term": "conquer",
+      "reason": "The hill is not an opponent",
+      "use_instead": "walk"
+    }
+  ],
+  "sample": {
+    "action": "Plan a walk",
+    "second": "See the route",
+    "field": "Where do you start?",
+    "hint": "A village, a station or a map reference.",
+    "error": "No path reaches that point. Pick a place on a path.",
+    "cards": [
+      {
+        "title": "Six hours of light",
+        "text": "Sunrise 08:51, sunset 15:12. Turn back by 12:30."
+      },
+      {
+        "title": "Wind from the west",
+        "text": "Gusts to 40 km/h on the ridge after noon."
+      },
+      {
+        "title": "Eighteen kilometres",
+        "text": "640 metres up. Your last three walks were shorter."
+      }
+    ]
+  }
 }
