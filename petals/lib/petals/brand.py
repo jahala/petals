@@ -17,7 +17,9 @@ Recipe = namedtuple("Recipe", "name value night")
 Face = namedtuple("Face", "role family weights styles synthesis")
 # One contrast pair as its row states it; kind is reading, large, decorative or "".
 Pairing = namedtuple("Pairing", "foreground background kind stated")
-Contract = namedtuple("Contract", "path home names covers")
+# A component may be built in more than one place: homes has one Home for each.
+Contract = namedtuple("Contract", "path homes")
+Home = namedtuple("Home", "file names covers")
 
 _LIGHT_ROOT = re.compile(r":root|html|:host|\.light|(?:html|:root)?\[data-theme=[\"']?light[\"']?\]")
 _SYSTEM_FACE = re.compile(r"(inherit|initial|unset|revert|serif|sans-serif|monospace|cursive|fantasy|emoji|math"
@@ -375,13 +377,13 @@ class Brand:
 
     @cached_property
     def contracts(self):
+        """The contracts that cover an element."""
         out = []
         for path in sorted(p for p in self.files if p.startswith("components/")):
-            for table in markdown.tables_under(self.text(path), "Home"):
-                for home, names, covers in table.pairs("file", "class", "covers"):
-                    if home and covers:
-                        out.append(Contract(path, home, [n.strip() for n in names.split(",") if n.strip()],
-                                            [c for c in css.split_list(covers) if c]))
+            homes = [Home(file, [n.strip() for n in names.split(",") if n.strip()], [c for c in css.split_list(covers) if c])
+                     for table in markdown.tables_under(self.text(path), "Home") for file, names, covers in table.pairs("file", "class", "covers") if file]
+            if any(h.covers for h in homes):
+                out.append(Contract(path, homes))
         return out
 
     @cached_property
