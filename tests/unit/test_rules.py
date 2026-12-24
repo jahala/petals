@@ -127,7 +127,7 @@ class Tokens(unittest.TestCase):
     def test_a_name_defined_nowhere(self):  # 21
         by = brand(files=self.TOKENS)
         self.assertEqual(judge("p.html", "<style>.dot{background:var(--larch-nowhere)}</style>", by=by), ["error tokens/undefined 1"])
-        self.assertEqual(judge("p.html", "<style>.dot{background:var(--larch-nowhere, red)}</style>", by=by), [])
+        self.assertEqual(judge("p.html", "<style>.dot{background:var(--larch-nowhere, #1F2A24)}</style>", by=by), [])
         self.assertEqual(judge("p.html", "<style>:root{--dot:#1F2A24}.dot{background:var(--dot)}</style>", by=by), [])
 
     def test_an_inlined_token_keeps_its_value(self):  # 47
@@ -186,6 +186,14 @@ class Allowances(unittest.TestCase):
 
 
 class Voice(unittest.TestCase):
+    def test_copy_in_attributes(self):
+        by = brand([("voice.md", "- **Em dashes:** ", "- **Em dashes:** never use em dashes. ")])
+        for tag in ('<meta name="description" content="Plans — kept">', '<meta property="og:title" content="Plans — kept">', '<img src="a.png" alt="A plan — kept">',
+                    '<input aria-label="Plan — week" placeholder="x">', '<input aria-label="x" placeholder="Plan — week">', '<p title="Plans — kept">Plans</p>'):
+            self.assertIn("error voice/em-dash 1", judge("p.html", tag, by=by), tag)
+        for tag in ('<meta name="viewport" content="a — b">', '<a href="/a—b">Plans</a>', '<p data-x="a — b">Plans</p>'):
+            self.assertNotIn("error voice/em-dash 1", judge("p.html", tag, by=by), tag)
+
     def test_quoted_output_is_not_copy(self):  # 15
         by = brand(files={"voice.md": "# v\n\n## Forbidden Terms\n\n| Term | Reason | Use Instead |\n|---|---|---|\n| magic | vague | method |\n"})
         for quoted in ("<pre>magic</pre>", "<code>magic</code>", "<kbd>magic</kbd>", '<p class="cmd"><span>weeder</span> magic</p>'):

@@ -13,7 +13,7 @@ _GAP = r"[ \t\r\n]+"  # a phrase may wrap onto the next line
 
 def check(subject):
     page, brand = subject.page, subject.brand
-    texts = [(0, page.words, False)] + [(at, text, True) for at, text in page.comments if "petals-allow" not in text]
+    texts = [(0, page.words, False)] + [(at, text, False) for at, text in page.spoken_attributes] + [(at, text, True) for at, text in page.comments if "petals-allow" not in text]
     for at, text, comment in texts:
         for finding in _terms(page, brand, at, text):
             if not _QUOTES_THE_RULE.search(_MARKER.sub("", page.line_text(finding.line))):

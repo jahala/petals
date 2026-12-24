@@ -45,6 +45,12 @@ _ADDRESS = re.compile(r"(?:\bhash\s*=+\s*|\b(?:querySelector(?:All)?|closest|mat
                       r"(?:\"[^\"\n]*\"|'[^'\n]*'|`[^`]*`)|\b(?:from|import|require\()\s*(?:\"[^\"\n]*\"|'[^'\n]*')")
 _URL = re.compile(r"url\((?:\"[^\"]*\"|'[^']*'|[^)]*)\)|data:[^\"'()\s]*", re.I)
 _LITERAL = re.compile(r"(?<![\w&-])" + colour.HEX.pattern + r"(?![\w-])|(?<![\w-])" + colour.FUNCTION.pattern, re.I)
+# A word is a colour only where CSS takes one: "tan" is also a font and "red" a class.
+_NAMED = re.compile(r"(?<![\w-])(?:%s)(?![\w(-])" % "|".join(colour.NAMED), re.I)
+_PAINTED = re.compile(r"color|fill|stroke|(?:[\w-]+-)?color|background(?:-image)?|border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?"
+                      r"|outline|column-rule|(?:box|text)-shadow|text-decoration|text-emphasis")
+_PAINTED_ATTRIBUTE = re.compile(r"fill|stroke|stop-?color|flood-?color|lighting-?color", re.I)
+_STRING = re.compile(r"\"[^\"]*\"|'[^']*'")
 _VAR = re.compile(r"var\(\s*(--[\w-]+)\s*(,)?")
 
 
@@ -207,11 +213,13 @@ class Page:
     def colours(self):
         """Every colour written in the file, custom property values among them."""
         out = [Literal(m.group(0), d.value_start + m.start(), d.name)
-               for d, _ in self.declarations for m in _LITERAL.finditer(_blank_urls(d.value))]
+               for d, _ in self.declarations for m in (*_LITERAL.finditer(_blank_urls(d.value)), *_named(d))]
         for tag in self.tags:
             for name, a in tag.attributes.items():
                 if name != "style" and a.value and not _NAMING.fullmatch(name) and not (self.kind == "script" and a.braced):
                     out += [Literal(m.group(0), a.start + m.start(), name) for m in _LITERAL.finditer(_blank_urls(a.value))]
+                    if _PAINTED_ATTRIBUTE.fullmatch(name) and a.value.strip().lower() in colour.NAMED:
+                        out.append(Literal(a.value.strip(), a.start + a.value.index(a.value.strip()), name))
         if self.kind in ("script", "component"):
             out += self._script_colours()
         elif self.kind in ("markdown", "text"):
@@ -349,8 +357,29 @@ class Page:
         """The attribute values a person reads or follows, as (offset, text)."""
         return [(a.start, a.value) for t in self.live_tags for n, a in t.attributes.items() if n in _READ and a.value and not a.braced]
 
+    @cached_property
+    def spoken_attributes(self):
+        """The copy among them: what a screen reader, a tooltip, an empty field
+        or a search result says, as (offset, text)."""
+        out = []
+        for tag in self.live_tags:
+            described = tag.name.lower() == "meta" and re.search(r"(?:^|:)(?:description|title|image:alt)$", tag.get("name", "property") or "", re.I)
+            out += [(a.start, a.value) for n, a in tag.attributes.items()
+                    if a.value and not a.braced and (n in ("alt", "title", "placeholder", "aria-label") or (described and n == "content"))]
+        return out
+
 
 # ---- parsing helpers ------------------------------------------------------------------------------
+
+def _named(d):
+    """The colour words in a declaration. A custom property can hold any word,
+    so there the word has to be the whole value."""
+    if d.name.startswith("--"):
+        return [m for m in _NAMED.finditer(d.value) if m.group(0) == d.value.strip()]
+    if not _PAINTED.fullmatch(d.name):
+        return []
+    return _NAMED.finditer(_STRING.sub(lambda m: css.blank(m.group(0)), _blank_urls(d.value)))
+
 
 def _blank_urls(text):
     return _URL.sub(lambda m: css.blank(m.group(0)), text)

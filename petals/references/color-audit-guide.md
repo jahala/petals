@@ -4,7 +4,7 @@
 
 ## What counts as a palette colour
 
-- Every colour `.brand/colors.md` states is in the palette, in any notation: hex, `rgb()`, `hsl()`, `oklch()`, `oklab()`. Each is compared as its sRGB hex. Transparency does not change which colour it is.
+- Every colour `.brand/colors.md` states is in the palette, in any notation: hex, `rgb()`, `hsl()`, `oklch()`, `oklab()` or a CSS name such as `white`. Each is compared as its sRGB hex. Transparency does not change which colour it is.
 - A shadow may also use a colour that Shadow Recipes in `components.md` names.
 - A colour in a theme file, a Tailwind class (`bg-red-500`, `bg-[#ff0000]`) or an inline style counts like one in CSS.
 - Colours in quoted output (`<pre>`, `<code>`, markdown code), data URIs, links and ids are not judged.
