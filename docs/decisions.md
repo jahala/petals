@@ -2,6 +2,12 @@
 
 Newest first. A decision changes only through a new entry that names the one it replaces. "Owner" means Jan said it; "lead" means whoever was leading the work decided.
 
+## D-15 · A logo is measured, and its name is outlines · accepted (lead, 2026-12-24)
+
+The owner ruled that petals has no style rules for a logo, so it checks only what readers lose: a colour off the palette, a line or gap thinner than a pixel in a browser tab, contrast under 3:1, or a file that needs something else to show. Colours are flat, because each one needs a token to know its colour by night. A tip may run thin for 2.5 pixels: of eleven icons already drawn for 16 pixels, that refuses one, and so does any value up to 4. The wordmark is drawn from the heading face's own outlines and kerning, read with the standard library. Over 38 faces it set 371 of 380 words as HarfBuzz does; the rest were letters the face lacks, or two faces with their own rule for a space. The request for the font never carries the project's name.
+
+The rules for the chosen mark live in `identity.md` under Marks, where `/petals logo` already looks, and not in `DESIGN.md` as the plan said.
+
 ## D-14 · petals finds look-alike colours and never promises distinct ones · accepted (lead, 2026-12-24)
 
 petals called two colours distinct when they were 12 apart in CIEDE2000, and the owner rejected four palettes that passed. Tested against the owner's own verdicts, no measure met the mark set beforehand, so the claim is gone. CAM16-UCS is good at the opposite question: every pair the owner called close measures under 20. petals now names those pairs and asks for a look. The generator keeps each status colour near the hue of its meaning, even when a larger move would score better. The study is in `docs/research/telling-colours-apart.md`.

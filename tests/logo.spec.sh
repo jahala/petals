@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Spec: petals marks measures the logos an agent draws for a brand that has
+# none, shows the owner three, and makes the chosen one the brand's: the mark,
+# its night version, its browser-tab tile, the name as outlines, and the rules
+# in identity.md (#5). It refuses only what lets readers down. Prints TAP.
+cd "$(dirname "$0")/.." || exit 1
+. tests/lib/tap.sh
+FX="$PWD/test/fixtures/logo"
+P=$(mktemp -d); R="$P/proj"; B="$R/.brand"; mkdir -p "$R" "$P/fakebin" "$P/d"
+printf '#!/bin/sh\nfor a in "$@"; do mv "$a" "%s/.t-$(basename "$a")"; done\n' "$P" > "$P/fakebin/trash"; chmod +x "$P/fakebin/trash"
+export PATH="$P/fakebin:$PATH" XDG_STATE_HOME="$P/state"
+cleanup() { (cd "$R" && "$PETALS" review --stop >/dev/null 2>&1); rm -rf "$P"; }
+trap cleanup EXIT
+git -C "$R" init -q -b main
+"$PETALS" system test/fixtures/directions/set/lantern.json --brief test/fixtures/directions/fernway.brief.json --write "$B" >/dev/null 2>&1
+before=$(LC_ALL=C ls -R "$B")
+marks() { (cd "$R" && "$PETALS" marks "$@" 2>&1); }
+# one drawing on a 24-unit square, beside two that pass
+one() { printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">%s</svg>\n' "$1" > "$P/d/bad.svg"; marks --use "$P/d/bad.svg" --font "$FX/heading.ttf"; }
+refused() { # <what> <pattern> <drawing>
+  local out; out=$(one "$3"); is "$1 is refused" "$?" 1; t "$1: the report says so" "^REFUSED bad: .*$2" "$out"; }
+line() { printf '<path d="M4 6h16M4 18L20 9" fill="none" stroke="%s" stroke-width="%s"/>' "$1" "$2"; }
+
+# ---- what lets readers down ----
+refused "a colour off the palette" '#FF0000 is not a colour of the brand' "$(line '#FF0000' 3)"
+refused "a line too thin for a tab" '#8C6700 around .* thinner than a pixel' "$(line '#8C6700' 1.4)"
+refused "a gap too thin for a tab" 'a gap around .* thinner than a pixel' '<path d="M3 3h8.4v18H3zM12.6 3H21v18h-8.4z" fill="#8C6700"/>'
+refused "a gap between two lines on the mark's own ground" '#8C6700 around .* thinner' '<rect width="24" height="24" fill="#8C6700"/><path d="M6 6h5.5v12H6zM12.5 6H18v12h-5.5z" fill="#FEF9F5"/>'
+refused "a mark too faint by day" 'is 1\.[0-9]:1 against the page by day' "$(line '#F5EFE9' 3)"
+refused "a faint shape inside a strong one" '#3D6AD3 .* is 1\.[0-9]:1 against #8C6700 by day' '<rect x="2" y="2" width="20" height="20" fill="#8C6700"/><circle cx="12" cy="12" r="5" fill="#3D6AD3"/>'
+refused "a drawing that runs out of its square" 'outside its square of 24' '<circle cx="20" cy="12" r="6" fill="#8C6700"/>'
+refused "an embedded picture" 'it holds <image>' '<image href="data:image/png;base64,AAAA" width="24" height="24"/>'
+refused "text that needs a font" 'it holds <text>' '<text x="2" y="20" fill="#8C6700">F</text>'
+refused "a file from outside" 'it holds <use>' '<use href="other.svg#a"/>'
+refused "a style sheet" 'it holds <style>' '<style>path{fill:red}</style>'
+refused "a script on a shape" 'has onclick' '<circle cx="12" cy="12" r="8" fill="#8C6700" onclick="x()"/>'
+refused "an empty drawing" 'draws nothing' ''
+is "a refused drawing leaves the brand as it was" "$(LC_ALL=C ls -R "$B")" "$before"
+# a colour the brand's night turns faint
+cp -R "$B" "$P/dim"; subst "$P/dim/tokens.css" '--fernway-primary: #D7A100' '--fernway-primary: #3A2E10'
+out=$(marks --use "$FX/waymark.svg" --brand "$P/dim" --font "$FX/heading.ttf"); is "a mark too faint by night is refused" "$?" 1
+t "too faint by night: the report says so" 'against the page by night' "$out"
+# style is the agent's and the owner's: thick, thin enough, sharp and round all pass
+i=0
+for good in "$(line '#8C6700' 2)" "$(line '#27201B' 6)" '<path d="M12 2l10 20H2z" fill="#3D6AD3"/>' '<circle cx="12" cy="12" r="12" fill="#8C6700"/>'; do
+  i=$((i+1)); cp -R "$B" "$P/style$i"; printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">%s</svg>\n' "$good" > "$P/d/good.svg"
+  marks --use "$P/d/good.svg" --brand "$P/style$i" --font "$FX/heading.ttf" >/dev/null; is "a sound drawing passes whatever its style ($i)" "$?" 0
+done
+
+# ---- the owner chooses ----
+three=("$FX/waymark.svg" "$FX/fern.svg" "$FX/stamp.svg")
+marks "${three[@]:0:2}" --no-open >/dev/null; is "two drawings are no choice of three" "$?" 2
+out=$(marks "${three[@]}" --font "$FX/heading.ttf" --no-open); is "three sound drawings are shown" "$?" 0
+url=$(printf '%s' "$out" | grep -oE 'http://127\.0\.0\.1:[0-9]+/[^ ]*' | head -1)
+t "it says how to keep the one the owner picks" 'petals marks --use .*fern\.svg' "$out"
+board=$(curl -fsS "$url"); printf '%s' "$board" > "$P/board.html"
+for m in waymark fern stamp; do
+  for px in 16 32 64 128; do t "$m is shown at $px pixels" "src=\"$m-mark\\.svg\" width=\"$px\"" "$board"; done
+  t "$m is shown by night" "src=\"$m-mark-night\\.svg\"" "$board"
+  t "$m is shown in a browser tab" "class=\"tab\"><img src=\"$m-favicon\\.svg\" width=\"16\"" "$board"
+done
+t "each comes with its idea" 'A signpost: one post' "$board"
+missing=""; for f in $(grep -oE 'src="[^"]+"' <<< "$board" | sort -u | cut -d'"' -f2); do curl -fsS "${url%/*}/$f" >/dev/null 2>&1 || missing="$missing $f"; done
+is "every picture on the board is there" "$missing" ""
+out=$("$PETALS" check "$P/board.html" --brand "$B" 2>&1); is "the board passes the brand's own check" "$?" 0
+is "nothing is written before the owner picks" "$(LC_ALL=C ls -R "$B")" "$before"
+(cd "$R" && "$PETALS" review --stop >/dev/null 2>&1)
+
+# ---- the chosen one becomes the brand's ----
+out=$(marks --use "$FX/fern.svg" --font "$FX/heading.ttf"); is "the chosen mark is kept" "$?" 0
+A="$B/assets"
+is "with every file that follows from it" "$(LC_ALL=C ls "$A" | tr '\n' ' ')" "fernway-favicon-night.svg fernway-favicon.svg fernway-mark-night.svg fernway-mark.svg fernway-wordmark-night.svg fernway-wordmark.svg "
+holds "the mark is the drawing, untouched" cmp -s "$FX/fern.svg" "$A/fernway-mark.svg"
+night=$(cat "$A/fernway-mark-night.svg")
+t "by night the primary is the night primary" '#D7A100' "$night"; t "by night the accent is the night accent" '#80A9FF' "$night"
+absent "and no day colour is left" '#8C6700|#3D6AD3' "$night"
+t "the tile stands on the page's colour" '<rect [^>]*fill="#FEF9F5"' "$(cat "$A/fernway-favicon.svg")"
+word=$(cat "$A/fernway-wordmark.svg")
+t "the name is outlines in the text colour" '<path fill="#27201B" d="M' "$word"; absent "and needs no font" '<text|font-family' "$word"
+t "a reader of the page hears the name" 'aria-label="fernway"' "$word"
+id=$(cat "$B/identity.md")
+t "identity.md says how small the mark may be" 'assets/fernway-mark\.svg .*16px' "$id"
+t "how it is built" 'square of 32 units, in .--fernway-primary. and .--fernway-accent.' "$id"
+t "what it shows" 'The idea: A frond' "$id"
+t "what not to do with it" 'Never stretch' "$id"
+t "and marks what petals chose" 'Never stretch.*<!-- generated -->' "$id"
+"$PETALS" tokens "$B" --check >/dev/null 2>&1; is "the brand still agrees with itself" "$?" 0
+marks --check >/dev/null; is "petals marks --check holds the files it made" "$?" 0
+subst "$A/fernway-favicon-night.svg" '#D7A100' '#D7A101'
+out=$(marks --check); is "a derived file edited by hand fails" "$?" 1
+t "and is named" 'fernway-favicon-night\.svg is not derived' "$out"
+marks >/dev/null; marks --check >/dev/null; is "petals marks makes it right again" "$?" 0
+out=$(marks --use "$FX/stamp.svg" --font "$FX/heading.ttf"); is "a brand with a mark gets no second one" "$?" 2
+holds "and its mark stays" cmp -s "$FX/fern.svg" "$A/fernway-mark.svg"
+finish

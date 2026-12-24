@@ -342,6 +342,23 @@ class Brand:
         return seen
 
     @cached_property
+    def font_links(self):
+        """The <link> elements typography.md loads the fonts with."""
+        return [m.group(0) for body in markdown.fences(self.text("typography.md")) for m in re.finditer(r"<link\s[^>]*>", body)]
+
+    @cached_property
+    def heading(self):
+        """(the heading family, the weight of the largest heading, the least
+        size a heading is set at, in px)."""
+        face = next((f for f in self.faces if "heading" in f.role.lower()), None) or next(iter(self.faces), None)
+        if face is None:
+            raise BrandError("typography.md names no font family")
+        rows = [(size, weight) for level, size, weight in self._rows("typography.md", "Type Scale", "level", "size", "weight") if re.match(r"h\d", level.lower())]
+        sizes = [px for size, _ in rows for px, _ in cssvalues.lengths(size, self.root_px)]
+        weight = re.search(r"\d+", (rows[0][1] if rows else "") or face.weights)
+        return face.family, int(weight.group(0)) if weight else 400, min(sizes, default=self.root_px)
+
+    @cached_property
     def type_sizes(self):
         """Every size the type scale lists, in px, the ends of a clamp() included."""
         found = set()

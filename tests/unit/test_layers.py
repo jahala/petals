@@ -11,11 +11,11 @@ HERE = os.path.dirname(petals.__file__)
 # From the ground up. A module imports from layers below its own, never from
 # its own layer or above.
 LAYERS = (
-    ("colour", "markdown", "files", "git"),
+    ("colour", "markdown", "files", "git", "drawing", "outlines"),
     ("css",),
     ("cssvalues", "utilities", "templates"),
     ("brand", "page", "findings"),
-    ("themes", "tokens", "project"),
+    ("themes", "tokens", "project", "logo", "fonts"),
     ("rules",),
     ("check", "marks", "new_brand", "overrides", "fetch", "vendor", "skill_lint", "fix_typography", "report", "accents", "spread"),
     ("gate", "drift", "review", "brand_writer"),
@@ -24,8 +24,8 @@ LAYERS = (
 )
 # Modules that read or write files, run programs or open sockets. Everything
 # else turns values into values.
-EFFECTS = {"brand", "files", "git", "project", "marks", "review", "fetch", "vendor", "skill_lint", "gate", "cli"}
-IO_MODULES = {"os", "subprocess", "shutil", "socket", "tempfile", "tarfile", "webbrowser", "signal"}
+EFFECTS = {"brand", "files", "git", "project", "marks", "review", "fetch", "vendor", "skill_lint", "gate", "fonts", "cli"}
+IO_MODULES = {"os", "subprocess", "shutil", "socket", "tempfile", "tarfile", "webbrowser", "signal", "urllib"}
 
 
 def modules():
@@ -84,7 +84,7 @@ class Layers(unittest.TestCase):
                 self.assertEqual({x for x in names if names.count(x) > 1}, set(), inside)
 
     def test_nothing_outside_the_standard_library(self):
-        known = {"argparse", "ast", "base64", "bisect", "collections", "fnmatch", "functools", "hashlib", "html", "io", "itertools", "json", "math", "os", "re",
+        known = {"argparse", "ast", "base64", "bisect", "collections", "fnmatch", "functools", "hashlib", "html", "io", "itertools", "json", "math", "os", "re", "struct", "urllib", "xml",
                  "shutil", "signal", "socket", "subprocess", "sys", "tarfile", "tempfile", "time", "unicodedata", "webbrowser"}
         for inside, tree in modules():
             self.assertLessEqual(imports(tree, inside)[1], known, inside)

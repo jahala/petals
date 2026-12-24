@@ -15,4 +15,4 @@ A brand is one flat `.brand/`, or a family: an umbrella brand whose products eac
 2. Render the best three as tiles beside all the accents the brand has, in light and dark, and look before you show anyone. The measure finds look-alikes. It cannot promise that two colours are distinct.
 3. Add the chosen one to the Product Accents table with its night value, then run `petals tokens`.
 
-**The mark** of a product is `products/<product>/assets/<product>-mark.svg`. `petals marks` holds every mark to the drawing rules in `DESIGN.md` and derives the night files.
+**The mark** of a product is `products/<product>/assets/<product>-mark.svg`. `petals marks` holds every mark to the drawing rules in `DESIGN.md` and derives the night files. A brand that states no such rules has its marks held to what every logo owes its readers: palette, size, contrast and a clean file.

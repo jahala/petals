@@ -201,17 +201,27 @@ def accents(argv, about):
 
 def marks(argv, about):
     p = _parser("marks", about)
+    p.add_argument("drawing", nargs="*", metavar="<drawing.svg>", help="three candidates for a brand that has no mark: measure them and show them to the owner")
     p.add_argument("--brand", metavar="<dir>", help="default: the project's .brand")
-    p.add_argument("--check", action="store_true", help="write nothing; exit 1 when a night file is not derived from its paper file")
+    p.add_argument("--use", metavar="<drawing.svg>", help="make the one the owner picked the brand's mark, with its wordmark, night files and browser-tab tile")
+    p.add_argument("--font", metavar="<file.ttf>", help="the heading face for the wordmark (default: fetched from the stylesheet typography.md names)")
+    p.add_argument("--no-open", action="store_true", help="with three drawings: print the address and open no browser")
+    p.add_argument("--check", action="store_true", help="write nothing; exit 1 when a derived file does not match the drawing it comes from")
     p.add_argument("--tile", metavar="<name>", help="print one mark on its tile, for a favicon")
     p.add_argument("--night", action="store_true", help="with --tile: the night tile")
     a = p.parse_args(argv)
     if a.night and not a.tile:
         raise project.UsageError("--night goes with --tile <name>")
+    if sum(map(bool, (a.drawing, a.use, a.check, a.tile))) > 1:
+        raise project.UsageError("show three drawings, --use one, --check or --tile: one at a time")
+    if (a.font and not (a.drawing or a.use)) or (a.no_open and not a.drawing):
+        raise project.UsageError("--font goes with new drawings, --no-open with three to show")
     from . import marks as engine
 
     folder = _brand_folder(a.brand)
     brand = Brand(read_folder(folder))
+    if a.drawing or a.use:
+        return _new_mark(folder, brand, a)
     if a.tile:
         mark = next((m for m in engine.read_marks(folder, brand) if m.name == a.tile), None)
         if mark is None:
@@ -225,8 +235,70 @@ def marks(argv, about):
     for line in found:
         print(line)
     if not found:
-        print("marks: %d beds, rules hold%s" % (count, ", night files derived" if brand.dark_selectors else "; the brand has no dark theme, so no night files"))
+        print("marks: %d checked, rules hold%s" % (count, ", night files derived" if brand.dark_selectors else "; the brand has no dark theme, so no night files"))
     return 1 if found else 0
+
+
+def _new_mark(folder, brand, a):
+    """Measure drawings for a brand without a mark, then show three or keep one."""
+    from . import fonts, logo, outlines, review as shown, specimen
+
+    assets = os.path.join(folder, "assets")
+    have = [n for n in (os.listdir(assets) if os.path.isdir(assets) else []) if n.endswith("-mark.svg")]
+    if have or re.search(r"^## Marks\b", brand.text("identity.md"), re.M):
+        raise project.UsageError("this brand has a mark already (%s), and petals never draws over one" % (have[0] if have else "identity.md, Marks"))
+    given = [a.use] if a.use else a.drawing
+    labels = [os.path.splitext(os.path.basename(path))[0] for path in given]
+    if not a.use and len(set(labels)) != 3:
+        raise project.UsageError("give three drawings, each file named with a word of its own; the owner picks by that name")
+    colours, drawings, wrong = logo.palette(brand), {}, 0
+    for label, path in zip(labels, given):
+        drawings[label] = _read(path)
+        for problem in logo.problems(drawings[label], colours):
+            print("REFUSED %s: %s" % (label, problem))
+            wrong = 1
+    if wrong:
+        return 1
+    if a.font and not os.path.isfile(a.font):
+        raise project.CannotJudge("no such file: %s" % a.font)
+    if a.font:
+        with open(a.font, "rb") as f:
+            font = f.read()
+    else:
+        font = fonts.heading(brand)
+    try:
+        word = outlines.word(font, brand.name)
+    except outlines.CannotSet as why:
+        raise BrandError("cannot set the name in %s: %s" % (brand.heading[0], why)) from why
+    name = logo.wordmark(word, colours, brand, brand.name)
+    if a.use:
+        slug = brand.prefix.strip("-")
+        svg = next(iter(drawings.values()))
+        files = {"assets/%s-mark.svg" % slug: svg, "assets/%s-wordmark.svg" % slug: name}
+        for path, text in list(files.items()):
+            files.update(logo.derived(path, text, colours))
+        least = -(-word.height * brand.heading[2] // word.em)
+        files["identity.md"] = logo.with_section(brand.text("identity.md"), logo.section(slug, svg, colours, least))
+        os.makedirs(assets, exist_ok=True)
+        for path, text in files.items():
+            _write(os.path.join(folder, path), text)
+            print("wrote " + path)
+        return 0
+    pages = {"wordmark.svg": name, **logo.derived("wordmark.svg", name, colours)}
+    for label, svg in drawings.items():
+        pages[label + "-mark.svg"] = svg
+        pages.update(logo.derived(label + "-mark.svg", svg, colours))
+    size = 48 / word.em
+    pages["index.html"] = specimen.logos(brand, brand.name, brand.font_links, {n: (logo.idea(svg), colours.dark) for n, svg in drawings.items()},
+                                         (round(word.width * size), round(word.height * size)))
+    root = os.path.dirname(os.path.abspath(folder))
+    url = shown.show(root, "marks", pages)
+    print("marks: %s\nstop:  petals review --stop\nWhen the owner has picked one:" % url)
+    for path in given:
+        print("  petals marks --use %s%s" % (_shown(path), " --brand " + _shown(folder) if a.brand else ""))
+    if not a.no_open:
+        webbrowser.open(url)
+    return 0
 
 
 def _system(path, families, called=""):
@@ -518,7 +590,7 @@ COMMANDS = (
     ("review", review, "Show pages to the owner in their browser, behind an index."),
     ("tokens", tokens, "Write tokens.css and tokens.json from the brand's markdown."),
     ("accents", accents, "Name the product accents that may look alike, and the colours still free."),
-    ("marks", marks, "Hold the marks to the drawing rules and derive their night files."),
+    ("marks", marks, "Show three marks for a brand that has none, keep one, or hold a brand's marks to its rules."),
     ("directions", directions, "Show the owner three directions for a project that has no brand."),
     ("system", system, "Turn one direction into a full design system, as JSON or as a brand folder."),
     ("fetch", fetch, "Copy the brand from its own repository into this project."),

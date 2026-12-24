@@ -9,7 +9,7 @@ P=$(mktemp -d); trap 'rm -rf "$P"' EXIT
 fresh() { rm -rf "$P/b"; cp -R test/fixtures/brand-plotplot-v1.9.0/.brand "$P/b"; }
 fresh
 out=$("$PETALS" marks --brand "$P/b" --check 2>&1); rc=$?
-[ "$rc" -eq 0 ] && [ "$out" = "$(cat "$EXP/check.txt")" ]; ok "--check at v1.9.0 prints plotplot's message exactly" "(rc $rc): $out"
+[ "$rc" -eq 0 ] && [ "$out" = "$(cat "$EXP/check.txt")" ]; ok "--check at v1.9.0 finds nothing wrong at all" "(rc $rc): $out"
 for b in plotplot copeca tend umbel; do
   for n in "" "-night"; do
     flag=""; [ -n "$n" ] && flag="--night"
@@ -37,7 +37,7 @@ t "a third colour in a tiled mark is named" '^tend: inks outside the tile and it
 # the beds come from the brand, not a list in the script
 fresh; rm -rf "$P/b/products/well"
 out=$("$PETALS" marks --brand "$P/b" --check 2>&1)
-t "the bed count follows the brand's product layers" 'marks: 13 beds, rules hold' "$out"
+t "the bed count follows the brand's product layers" 'marks: 13 checked, rules hold' "$out"
 # the line weight comes from DESIGN.md section 7
 fresh; subst "$P/b/DESIGN.md" 'Lines are 2 units' 'Lines are 3 units'
 out=$("$PETALS" marks --brand "$P/b" --check 2>&1)
