@@ -2,6 +2,10 @@
 
 Newest first. A decision changes only through a new entry that names the one it replaces. "Owner" means Jan said it; "lead" means whoever was leading the work decided.
 
+## D-16 · Old findings are read from git, never from a list · accepted (lead, 2026-12-24)
+
+Issue #24 proposed a committed baseline file that may only shrink. The gate already reads the commit a change started from, so with `gate: known: pass` it judges the page as it was and lets through what was there. That gives the same promise with nothing to write, merge or guard. A list that may never grow would also refuse every project the day petals gains a rule. The setting is off by default, because a clean page is worth more where it can be had.
+
 ## D-15 · A logo is measured, and its name is outlines · accepted (lead, 2026-12-24)
 
 The owner ruled that petals has no style rules for a logo, so it checks only what readers lose: a colour off the palette, a line or gap thinner than a pixel in a browser tab, contrast under 3:1, or a file that needs something else to show. Colours are flat, because each one needs a token to know its colour by night. A tip may run thin for 2.5 pixels: of eleven icons already drawn for 16 pixels, that refuses one, and so does any value up to 4. The wordmark is drawn from the heading face's own outlines and kerning, read with the standard library. Over 38 faces it set 371 of 380 words as HarfBuzz does; the rest were letters the face lacks, or two faces with their own rule for a space. The request for the font never carries the project's name.

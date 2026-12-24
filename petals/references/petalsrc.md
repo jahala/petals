@@ -42,6 +42,19 @@ Content-truth findings (placeholder copy, 555 numbers, `example.com` addresses, 
 
 A value wins over the brand at every update. `null` records that you thought about the key and take the brand's value.
 
+## A project that already has findings
+
+When petals comes to a project with pages of its own, a page touched for the first time would have to answer for everything already wrong in it. This lets a change through as long as it adds nothing:
+
+```yaml
+gate:
+  known: pass
+```
+
+`petals gate` and the git hooks then judge the page as it was before the change too. An error it already had is a note, with the reason "there before this change". One more of the same is an error, and what was fixed cannot come back. A page that only moved keeps its record; a mockup that becomes a real page does not. There is no list to keep.
+
+The default is `block`: whoever touches a page leaves it clean. Go back to it once the old findings are gone. `petals check <file>` always shows everything.
+
 ## Paths the gate skips
 
 `petals gate` and the git hooks skip paths listed here:

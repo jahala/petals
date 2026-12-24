@@ -31,6 +31,16 @@ def paths(args, cwd):
     return [p.decode("utf-8", "surrogateescape") for p in run(args, cwd).split(b"\0") if p]
 
 
+def changed(args, cwd):
+    """What git diff says was added or changed, as {path: the path it had
+    before}. None stands for a file that is new."""
+    said, out = iter(paths(["diff", "-z", "--name-status", "--find-renames", "--diff-filter=AMR"] + list(args), cwd)), {}
+    for status in said:
+        before = next(said)
+        out[next(said) if status[0] == "R" else before] = None if status == "A" else before
+    return out
+
+
 def show(ref, path, cwd):
     """A file's text at a ref ("" is the index), or None when it is not there."""
     try:
