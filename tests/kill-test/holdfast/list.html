@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watches this week, Holdfast</title>
+<link rel="icon" href=".brand/assets/holdfast-favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500&family=Radio+Canada:ital,wght@0,400;0,600;1,400&family=Red+Hat+Mono:wght@400&display=swap">
+<link rel="stylesheet" href=".brand/tokens.css">
+<link rel="stylesheet" href="src/controls.css">
+<script>
+  // Runs before the first paint, so a night reader never gets a white flash.
+  (() => {
+    let saved = null;
+    try { saved = localStorage.getItem("holdfast-theme"); } catch { /* storage is blocked: follow the device */ }
+    const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
+<style>
+  :root { color-scheme: light; }
+  [data-theme="dark"] { color-scheme: dark; }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    background: var(--holdfast-bg);
+    color: var(--holdfast-text);
+    font-family: var(--holdfast-font-body);
+    font-size: var(--holdfast-text-body);
+    font-weight: 400;
+    line-height: var(--holdfast-leading-body);
+    font-synthesis: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .wrap { max-width: var(--holdfast-container-max); margin: 0 auto; padding: 0 var(--holdfast-gutter); }
+  .soft { color: var(--holdfast-text-soft); font-size: var(--holdfast-text-small); line-height: var(--holdfast-leading-small); }
+  .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---- top bar ---- */
+  .bar { border-bottom: var(--holdfast-stroke-hairline) solid var(--holdfast-border); }
+  .bar .wrap {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--holdfast-space-xs) var(--holdfast-space-md);
+    padding-block: var(--holdfast-space-sm);
+  }
+  .logo { display: block; height: 24px; width: auto; }
+  .logo-night, [data-theme="dark"] .logo-day { display: none; }
+  [data-theme="dark"] .logo-night { display: block; }
+  .who { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  .night { display: flex; align-items: center; gap: var(--holdfast-space-xs); min-height: 44px; cursor: pointer; }
+
+  /* ---- the answer, then the filter ---- */
+  .top { padding-block: var(--holdfast-space-lg) var(--holdfast-space-md); }
+  h1 {
+    margin: 0 0 var(--holdfast-space-xs);
+    font-family: var(--holdfast-font-heading);
+    font-size: 1.625rem;
+    font-weight: 500;
+    line-height: var(--holdfast-leading-h1);
+  }
+  .rule { margin: 0; max-width: 65ch; }
+  .filter { margin: var(--holdfast-space-md) 0 0; padding: 0; border: 0; min-width: 0; }
+  .filter legend { padding: 0; font-weight: 600; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--holdfast-space-sm); }
+  .choices label { display: flex; align-items: center; gap: var(--holdfast-space-xs); min-height: 44px; cursor: pointer; }
+  .count { color: var(--holdfast-text-soft); }
+
+  /* ---- the list: blocks on a phone, day beside night on a tablet, a table on a desk ---- */
+  .list { display: block; width: 100%; margin-bottom: var(--holdfast-space-2xl); }
+  .list thead { display: none; }
+  .list th { font-weight: 400; text-align: left; }
+  .list th, .list td { padding: 0; }
+  .day { display: grid; column-gap: var(--holdfast-space-lg); border-top: var(--holdfast-stroke-emphasis) solid var(--holdfast-text); padding-top: var(--holdfast-space-sm); margin-bottom: var(--holdfast-space-md); }
+  .day-row, .day-row th { display: block; }
+  .day-row { grid-column: 1 / -1; }
+  .day-name {
+    display: block;
+    font-family: var(--holdfast-font-heading);
+    font-size: var(--holdfast-text-h3);
+    font-weight: 500;
+    line-height: var(--holdfast-leading-h3);
+  }
+  .day-date { display: block; }
+
+  .watch { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: var(--holdfast-space-sm); padding-block: var(--holdfast-space-sm); }
+  .watch + .watch { border-top: var(--holdfast-stroke-hairline) solid var(--holdfast-border); }
+  .shift { display: block; font-weight: 600; }
+  .hours { display: block; white-space: nowrap; }
+  .now { display: flex; align-items: center; gap: var(--holdfast-space-xs); }
+  .now::before { content: ""; width: 12px; height: 12px; background: var(--holdfast-accent); }
+
+  .state { display: flex; gap: var(--holdfast-space-xs); font-weight: 600; }
+  .state svg { flex: none; width: 1.25em; height: 1.6em; }
+  .state-ok { color: var(--holdfast-success); }
+  .state-gap { color: var(--holdfast-warning); }
+
+  .seat { grid-column: 1 / -1; display: grid; grid-template-columns: 96px 1fr; align-items: baseline; }
+  .seat + .seat { margin-top: calc(var(--holdfast-space-xs) * -1); }
+  .hole { display: flex; justify-content: space-between; align-items: baseline; gap: var(--holdfast-space-xs); }
+  .seat-you .name { font-weight: 600; }
+  .seat-gap .hole {
+    /* Drawn outside the words, so an empty seat lines up with the names around it. */
+    outline: var(--holdfast-stroke-hairline) dashed var(--holdfast-warning);
+    outline-offset: var(--holdfast-space-2xs);
+    color: var(--holdfast-warning);
+  }
+  .seat-gap .mins { color: inherit; }
+
+  .act { grid-column: 1 / -1; }
+  .act .btn { width: 100%; }
+  .act[data-none] { display: none; }
+  .asked { margin: 0; color: var(--holdfast-info); }
+  .asked:focus-visible { outline: var(--holdfast-stroke-emphasis) solid var(--holdfast-primary); outline-offset: var(--holdfast-stroke-emphasis); }
+
+  .none { padding-block: var(--holdfast-space-lg) var(--holdfast-space-2xl); border-top: var(--holdfast-stroke-emphasis) solid var(--holdfast-text); }
+  .none p { margin: 0 0 var(--holdfast-space-sm); }
+
+  @media (min-width: 640px) {
+    h1 { font-size: 1.875rem; }
+    .bar .wrap { grid-template-columns: auto 1fr auto; }
+    .who { grid-column: 2; grid-row: 1; }
+    .choices { display: flex; flex-wrap: wrap; column-gap: var(--holdfast-space-lg); }
+    .day { grid-template-columns: 1fr 1fr; }
+    .watch + .watch { border-top: 0; }
+    .act .btn { width: auto; }
+  }
+
+  @media (min-width: 1024px) {
+    html { scroll-padding-top: var(--holdfast-space-2xl); } /* the list's heads stay in view; keep a focused button clear of them */
+    .list { --cols: 144px 120px 136px repeat(4, minmax(0, 1fr)) 176px; }
+    h1 { font-size: var(--holdfast-text-h1); }
+    .list thead { display: block; position: sticky; top: 0; z-index: 1; background: var(--holdfast-bg); }
+    .list thead tr, .day { display: grid; grid-template-columns: var(--cols); column-gap: var(--holdfast-space-sm); }
+    .list thead tr { padding-block: var(--holdfast-space-xs); border-bottom: var(--holdfast-stroke-emphasis) solid var(--holdfast-text); }
+    .list thead th { font-weight: 600; }
+    .day { border-top: 0; border-bottom: var(--holdfast-stroke-hairline) solid var(--holdfast-text-soft); margin: 0; padding: 0; }
+    .day-row { grid-column: 1; grid-row: 1 / span 2; padding-block: var(--holdfast-space-sm); }
+    .watch { grid-column: 2 / -1; grid-template-columns: subgrid; gap: 0 var(--holdfast-space-sm); align-items: start; }
+    .watch + .watch:not(.first) { border-top: var(--holdfast-stroke-hairline) solid var(--holdfast-border); }
+    .seat, .hole, .name, .mins { display: block; }
+    .seat { grid-column: auto; overflow-wrap: break-word; }
+    .seat + .seat { margin-top: 0; }
+    .seat-role { display: none; }
+    .act { grid-column: auto; }
+    .act[data-none] { display: block; }
+    .act .btn { width: 100%; padding-inline: var(--holdfast-space-xs); }
+  }
+</style>
+</head>
+<body>
+
+<svg hidden aria-hidden="true">
+  <symbol id="ok" viewBox="0 0 20 20"><path fill="currentColor" d="M1 11L4 8L8 12L16 3L19 6L8 18Z"/></symbol>
+  <symbol id="gap" viewBox="0 0 20 20"><path fill="currentColor" fill-rule="evenodd" d="M10 1L20 19H0ZM9 7V13H11V7ZM9 15V17H11V15Z"/></symbol>
+</svg>
+
+<header class="bar">
+  <div class="wrap">
+    <div>
+      <img class="logo logo-day" src=".brand/assets/holdfast-wordmark.svg" alt="Holdfast" width="126" height="24">
+      <img class="logo logo-night" src=".brand/assets/holdfast-wordmark-night.svg" alt="Holdfast" width="126" height="24">
+    </div>
+    <p class="who soft">Porthgarrow station. Signed in as Nadia Brook, crew.</p>
+    <label class="night"><input class="toggle" type="checkbox" role="switch" id="night"> Night colours</label>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="top">
+    <h1 id="title">Watches this week</h1>
+    <p class="rule">Each watch needs a helm, a mechanic and two crew who can reach the boat within 10 minutes. Minutes count from work by day and from home by night.</p>
+
+    <fieldset class="filter" id="filter">
+      <legend>Show</legend>
+      <div class="choices">
+        <label><input class="radio" type="radio" name="show" value="all" checked> <span>All <span class="count" data-count="all"></span></span></label>
+        <label><input class="radio" type="radio" name="show" value="gaps"> <span>Gaps <span class="count" data-count="gaps"></span></span></label>
+        <label><input class="radio" type="radio" name="show" value="open"> <span>You can take <span class="count" data-count="open"></span></span></label>
+        <label><input class="radio" type="radio" name="show" value="mine"> <span>Yours <span class="count" data-count="mine"></span></span></label>
+      </div>
+    </fieldset>
+  </div>
+
+  <table class="list" id="list" role="table" aria-labelledby="title">
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col">Day</th>
+        <th role="columnheader" scope="col">Watch</th>
+        <th role="columnheader" scope="col">Status</th>
+        <th role="columnheader" scope="col">Helm</th>
+        <th role="columnheader" scope="col">Mechanic</th>
+        <th role="columnheader" scope="col">Crew</th>
+        <th role="columnheader" scope="col">Crew</th>
+        <th role="columnheader" scope="col"><span class="unseen">What you can do</span></th>
+      </tr>
+    </thead>
+  </table>
+
+  <div class="none" id="none" hidden>
+    <p id="none-words"></p>
+    <button class="btn btn-second" type="button" id="show-all">Show all watches</button>
+  </div>
+
+  <noscript><p>This list needs JavaScript. Turn it on, then load the page again.</p></noscript>
+  <p class="unseen" role="status" id="said"></p>
+</main>
+
+<template id="day-template">
+  <tbody class="day" role="rowgroup">
+    <tr class="day-row" role="row">
+      <th role="rowheader" scope="rowgroup"><span class="day-name"></span> <span class="day-date soft"></span></th>
+    </tr>
+  </tbody>
+</template>
+
+<template id="watch-template">
+  <tr class="watch" role="row">
+    <th class="when" role="rowheader" scope="row"><span class="shift"></span> <span class="hours soft"></span> <span class="now soft" hidden>On now</span></th>
+    <td class="status" role="cell"></td>
+    <td class="act" role="cell">
+      <button class="btn btn-second" type="button"><span class="verb">Take this watch</span><span class="unseen"></span></button>
+      <p class="asked" tabindex="-1" hidden></p>
+    </td>
+  </tr>
+</template>
+
+<template id="seat-template">
+  <td class="seat" role="cell"><span class="seat-role soft"></span><span class="hole"><span class="name"></span> <span class="mins soft"></span></span></td>
+</template>
+
+<template id="state-template">
+  <span class="state"><svg aria-hidden="true"><use></use></svg><span class="state-words"></span></span>
+</template>
+
+<script>
+  const LIMIT = 10; // minutes to the boat
+  const ME = "nadia";
+  const SEATS = ["helm", "mechanic", "crew", "crew"];
+  const ROLE = { helm: "Helm", mechanic: "Mechanic", crew: "Crew" };
+  const ASK = { helm: "Ask the helms", mechanic: "Ask mechanics", crew: "Ask the crew" };
+  const PLURAL = { helm: ["helm", "helms"], mechanic: ["mechanic", "mechanics"], crew: ["crew member", "crew members"] };
+
+  // Minutes to the boat, from home and from work.
+  const person = (name, role, home, work) => ({ name, role, home, work });
+  const people = {
+    ines: person("Ines Calder", "helm", 4, 7),
+    rob: person("Rob Tennant", "helm", 7, 8),
+    sian: person("Siân Prosser", "helm", 9, 6),
+    duncan: person("Duncan Meikle", "helm", 5, 14),
+    pat: person("Pat Okoro", "mechanic", 3, 5),
+    gwen: person("Gwen Hale", "mechanic", 8, 4),
+    lewis: person("Lewis Strand", "mechanic", 6, 9),
+    nadia: person("Nadia Brook", "crew", 6, 9),
+    tom: person("Tom Reyes", "crew", 5, 10),
+    ailsa: person("Ailsa Kerr", "crew", 9, 3),
+    jory: person("Jory Penrose", "crew", 2, 2),
+    mei: person("Mei Lam", "crew", 7, 8),
+    callum: person("Callum Firth", "crew", 8, 6),
+    bea: person("Bea Holloway", "crew", 10, 7),
+    oskar: person("Oskar Lind", "crew", 5, 9),
+    ruth: person("Ruth Adeyemi", "crew", 4, 10),
+    harry: person("Harry Voss", "crew", 9, 5),
+  };
+
+  const week = [
+    { name: "Monday", date: "11 January, today", day: ["ines", "pat", "jory", "ailsa"], night: ["rob", "gwen", "oskar", null], now: "day" },
+    { name: "Tuesday", date: "12 January", day: ["sian", "lewis", "callum", "mei"], night: ["ines", "pat", "tom", "ruth"] },
+    { name: "Wednesday", date: "13 January", day: ["duncan", "gwen", "harry", "jory"], night: ["rob", "lewis", "nadia", "bea"] },
+    { name: "Thursday", date: "14 January", day: ["ines", "pat", "callum", "ailsa"], night: ["sian", null, "oskar", "mei"] },
+    { name: "Friday", date: "15 January", day: ["rob", "gwen", "nadia", "harry"], night: ["duncan", "pat", "ruth", "jory"] },
+    { name: "Saturday", date: "16 January", day: ["sian", "lewis", null, null], night: ["ines", "gwen", "tom", "callum"] },
+    { name: "Sunday", date: "17 January", day: ["rob", "pat", "nadia", "bea"], night: [null, "lewis", "ailsa", "oskar"] },
+  ];
+
+  const watches = week.flatMap((d) => ["day", "night"].map((shift) => ({
+    dayName: d.name, shift, now: d.now === shift, seats: d[shift], asked: 0,
+  })));
+
+  /* ---- what is true of a watch ---- */
+  const minutes = (id, watch) => people[id][watch.shift === "day" ? "work" : "home"];
+  const inTime = (id, watch) => minutes(id, watch) <= LIMIT;
+  const isMine = (watch) => watch.seats.includes(ME);
+
+  function gapsIn(watch) {
+    const words = [];
+    for (const role of ["helm", "mechanic"]) {
+      const id = watch.seats[SEATS.indexOf(role)];
+      if (!id) words.push({ role, words: `No ${role}` });
+      else if (!inTime(id, watch)) words.push({ role, words: `${ROLE[role]} too far` });
+    }
+    const short = watch.seats.filter((id, i) => SEATS[i] === "crew" && !(id && inTime(id, watch))).length;
+    if (short) words.push({ role: "crew", words: `${short} crew short` });
+    return words;
+  }
+
+  const canTake = (watch) =>
+    !isMine(watch) && inTime(ME, watch) && watch.seats.some((id, i) => !id && SEATS[i] === people[ME].role);
+
+  const toAsk = (watch, role) =>
+    Object.keys(people).filter((id) => people[id].role === role && !watch.seats.includes(id) && inTime(id, watch));
+
+  function actionFor(watch) {
+    if (isMine(watch)) return { kind: "leave", words: "I can’t make it" };
+    if (canTake(watch)) return { kind: "take", words: "Take this watch" };
+    const [gap] = gapsIn(watch);
+    return gap ? { kind: "ask", role: gap.role, words: ASK[gap.role] } : null;
+  }
+
+  const FILTERS = {
+    all: () => true,
+    gaps: (watch) => gapsIn(watch).length > 0,
+    open: canTake,
+    mine: isMine,
+  };
+  const NOTHING = {
+    all: "No watches are planned this week.",
+    gaps: "Every watch this week is covered.",
+    open: "There is no gap you can take this week.",
+    mine: "You have no watches this week.",
+  };
+
+  /* ---- drawing ---- */
+  const $ = (id) => document.getElementById(id);
+  const copy = (id) => $(id).content.firstElementChild.cloneNode(true);
+  const put = (root, selector, words) => { root.querySelector(selector).textContent = words; };
+
+  function drawState(kind, words) {
+    const el = copy("state-template");
+    el.classList.add(kind === "ok" ? "state-ok" : "state-gap");
+    el.querySelector("use").setAttribute("href", `#${kind}`);
+    put(el, ".state-words", words);
+    return el;
+  }
+
+  function drawSeat(watch, id, role) {
+    const el = copy("seat-template");
+    const late = id && !inTime(id, watch);
+    el.classList.toggle("seat-gap", !id || late);
+    el.classList.toggle("seat-you", id === ME);
+    put(el, ".seat-role", ROLE[role]);
+    put(el, ".name", !id ? "Empty" : id === ME ? "You" : people[id].name);
+    put(el, ".mins", !id ? "" : `${minutes(id, watch)} min`);
+    return el;
+  }
+
+  // Redraws a row in place, so the button that was pressed keeps the focus.
+  function drawWatch(watch) {
+    const { row } = watch;
+    const gaps = gapsIn(watch);
+    row.querySelector(".status").replaceChildren(
+      ...(gaps.length ? gaps.map((gap) => drawState("gap", gap.words)) : [drawState("ok", "Covered")]));
+    row.querySelectorAll(".seat").forEach((seat) => seat.remove());
+    row.querySelector(".act").before(...watch.seats.map((id, i) => drawSeat(watch, id, SEATS[i])));
+
+    const action = actionFor(watch);
+    const asked = action?.kind === "ask" && watch.asked > 0;
+    const button = row.querySelector(".btn");
+    button.hidden = !action || asked;
+    if (action) {
+      put(button, ".verb", action.words);
+      put(button, ".unseen", `, ${watch.dayName} ${watch.shift}`);
+    }
+    const note = row.querySelector(".asked");
+    note.hidden = !asked;
+    if (asked) note.textContent = `${watch.asked} ${PLURAL[action.role][watch.asked === 1 ? 0 : 1]} asked`;
+    row.querySelector(".act").toggleAttribute("data-none", !action);
+  }
+
+  function drawTotals() {
+    const gaps = watches.filter(FILTERS.gaps).length;
+    $("title").textContent = gaps === 0 ? "No gaps this week" : gaps === 1 ? "1 gap this week" : `${gaps} gaps this week`;
+    for (const el of document.querySelectorAll("[data-count]")) {
+      el.textContent = watches.filter(FILTERS[el.dataset.count]).length;
+    }
+  }
+
+  // One filled button on the screen: the first gap you can close, or else the first you can ask about.
+  function markFirst() {
+    const shown = watches.filter((watch) => !watch.row.hidden);
+    const first = shown.find((watch) => actionFor(watch)?.kind === "take")
+      ?? shown.find((watch) => actionFor(watch)?.kind === "ask" && !watch.asked);
+    for (const watch of watches) watch.row.querySelector(".btn").classList.toggle("btn-second", watch !== first);
+  }
+
+  // Only a new choice hides rows. A row you just changed stays where it is.
+  function applyFilter() {
+    const show = document.querySelector("[name=show]:checked").value;
+    for (const watch of watches) watch.row.hidden = !FILTERS[show](watch);
+    for (const day of document.querySelectorAll(".day")) {
+      const rows = [...day.querySelectorAll(".watch")];
+      const first = rows.find((row) => !row.hidden);
+      day.hidden = !first;
+      rows.forEach((row) => row.classList.toggle("first", row === first));
+    }
+    const empty = watches.every((watch) => watch.row.hidden);
+    $("list").hidden = empty;
+    $("none").hidden = !empty;
+    $("none-words").textContent = NOTHING[show];
+    markFirst();
+  }
+
+  function act(watch) {
+    const action = actionFor(watch);
+    const when = `${watch.dayName} ${watch.shift}`;
+    let said = "";
+    if (action.kind === "take") {
+      watch.seats[watch.seats.findIndex((id, i) => !id && SEATS[i] === people[ME].role)] = ME;
+      said = `You are on watch ${when}.`;
+    } else if (action.kind === "leave") {
+      watch.seats[watch.seats.indexOf(ME)] = null;
+      said = `You are off the ${when} watch. Your seat is empty.`;
+    } else {
+      watch.asked = toAsk(watch, action.role).length;
+    }
+    drawWatch(watch);
+    drawTotals();
+    markFirst();
+    if (action.kind === "ask") watch.row.querySelector(".asked").focus();
+    $("said").textContent = said;
+  }
+
+  /* ---- start ---- */
+  week.forEach((d, i) => {
+    const day = copy("day-template");
+    put(day, ".day-name", d.name);
+    put(day, ".day-date", d.date);
+    for (const watch of watches.slice(i * 2, i * 2 + 2)) {
+      watch.row = copy("watch-template");
+      put(watch.row, ".shift", watch.shift === "day" ? "Day" : "Night");
+      put(watch.row, ".hours", watch.shift === "day" ? "07:00 to 19:00" : "19:00 to 07:00");
+      watch.row.querySelector(".now").hidden = !watch.now;
+      watch.row.querySelector(".btn").addEventListener("click", () => act(watch));
+      drawWatch(watch);
+      day.append(watch.row);
+    }
+    $("list").append(day);
+  });
+  drawTotals();
+  applyFilter();
+
+  $("filter").addEventListener("change", applyFilter);
+  $("show-all").addEventListener("click", () => {
+    const all = document.querySelector("[name=show][value=all]");
+    all.checked = true;
+    applyFilter();
+    all.focus();
+  });
+
+  $("night").checked = document.documentElement.dataset.theme === "dark";
+  $("night").addEventListener("change", (event) => {
+    const theme = event.target.checked ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("holdfast-theme", theme); } catch { /* storage is blocked: the choice lasts until the page closes */ }
+  });
+</script>
+</body>
+</html>

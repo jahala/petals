@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- made by petals marks from morningloaf-mark.svg; change that file and run it again -->
+  <rect width="32" height="32" rx="6" fill="#FEF9F5"/>
+  <g transform="translate(3.2 3.2) scale(0.8)">
+    <desc>A scored loaf that is also a rain cloud: what sold today and the weather tomorrow, in one shape.</desc>
+<path fill="#853B00" fill-rule="evenodd" d="M7 19.5 A5 5 0 0 1 2 14.5 C2 7.5 8 3 16 3 C24 3 30 7.5 30 14.5 A5 5 0 0 1 25 19.5 Z M9.66 7.68 L7.05 13.88 A1.35 1.35 0 0 0 9.54 14.92 L12.15 8.72 A1.35 1.35 0 0 0 9.66 7.68 Z M16.06 7.68 L13.45 13.88 A1.35 1.35 0 0 0 15.94 14.92 L18.55 8.72 A1.35 1.35 0 0 0 16.06 7.68 Z M22.46 7.68 L19.85 13.88 A1.35 1.35 0 0 0 22.34 14.92 L24.95 8.72 A1.35 1.35 0 0 0 22.46 7.68 Z"/>
+<path fill="#00769C" d="M7.6 23.38 L5.75 27.78 A1.6 1.6 0 0 0 8.71 29.02 L10.55 24.62 A1.6 1.6 0 0 0 7.6 23.38 Z M15.1 23.38 L13.25 27.78 A1.6 1.6 0 0 0 16.21 29.02 L18.05 24.62 A1.6 1.6 0 0 0 15.1 23.38 Z M22.6 23.38 L20.75 27.78 A1.6 1.6 0 0 0 23.71 29.02 L25.55 24.62 A1.6 1.6 0 0 0 22.6 23.38 Z"/>
+  </g>
+</svg>

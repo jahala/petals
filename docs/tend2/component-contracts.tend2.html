@@ -11,13 +11,13 @@
 
 ## Tests
 - [x] (code) petals ships blank component and family contract forms and a guide, and petals tokens --check fails a contract that cites a token the brand does not define, naming the file and the token (issue #6) · tests/contract-tokens.spec.sh @3a4dfc34ff9fb9 · by cli
-- [x] (code) A generated brand writes the starter components as real code, with a contract per component in .brand/components/ naming its home, states and tokens (issue #6) · tests/components.spec.sh @19f13018fa63d3 · by cli
-- [x] (code) Each starter component's preview page shows every state its contract names (issue #6) · tests/components.spec.sh @794921f8fa63d3 · by cli
+- [x] (code) A generated brand writes the starter components as real code, with a contract per component in .brand/components/ naming its home, states and tokens (issue #6) · tests/components.spec.sh @19f13018fec12c · by cli
+- [x] (code) Each starter component's preview page shows every state its contract names (issue #6) · tests/components.spec.sh @794921f8fec12c · by cli
 - [x] (code) A raw button or checkbox in a file that does not import the component is flagged with the component's home (issue #7) · tests/reuse.spec.sh @31df69379dec57 · by cli
 - [x] (code) A second definition of a contracted component outside its home is flagged (issue #7) · tests/reuse.spec.sh @d08afc979dec57 · by cli
 - [x] (code) A component with several homes is one contract: the class of any home is a use, and a file that is any home may build it (issues #108 and #109) · tests/reuse.spec.sh @4b1061b79dec57 · by cli
 - [ ] (code) A graft screen control whose kind matches no component contract is flagged (issue #8) · tests/graft-seam.spec.sh
-- [ ] (code) Kill test: across two bootstrapped projects, no rebuilt component and no off-token value passes the check · tests/kill-test.spec.sh
+- [x] (code) Kill test: across two bootstrapped projects, no rebuilt component and no off-token value passes the check · tests/kill-test.spec.sh @95fa50ce075b45 · by cli
 
 ## Needs #generated-brand
 
@@ -29,5 +29,6 @@
 - 2026-11-11 cli: the reuse check (issue #7) reads each contract's Home table. Outside the home, a raw element its Covers column names, without the contract's class, is an error naming the home; the home itself, a classed use, a capitalised component and quoted markup are fine. A second definition under a new name is not detected yet
 - 2026-12-24 cli: a Home table with two rows was read as two contracts, so the first row answered alone: the kit's own class failed (#109) and a component was called a rebuild of itself (#108). A component is now one contract with all its homes. The old test of a home passed because its file carried the class, so it proved nothing and is replaced. In cfx-errors 12 false findings went and in cfx-status 2, over 80 files with nothing new
 - 2026-12-24 cli: petals controls writes one stylesheet and eight contracts, and shows every state. The held states on the page come from the real rules, rewritten when the page is made, so the stylesheet ships no test classes and a state without a rule shows as missing. Petals' own check refused the first draft: inner rings that were no brand shadow, and a tick the colour of its box
+- 2026-12-24 cli: the kill test spec keeps the six pages agents built for two invented brands. A search that shares no code with petals reads them, and each planted fault must be seen by both. A stray shadow, radius, spacing step or type size only warns, so such a page still passes
 </script>
 <script src="loop.js"></script>

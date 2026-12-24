@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings - Holdfast</title>
+<meta name="description" content="Your name, your number, how soon you can reach the boat, and when Holdfast texts you.">
+<link rel="icon" type="image/svg+xml" href=".brand/assets/holdfast-favicon.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href=".brand/assets/holdfast-favicon-night.svg" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500&family=Radio+Canada:ital,wght@0,400;0,600;1,400&family=Red+Hat+Mono:wght@400&display=swap">
+<link rel="stylesheet" href=".brand/tokens.css">
+<link rel="stylesheet" href="src/controls.css">
+<script>
+  /* Before the first paint: the reader's own choice, else what the device asks for. */
+  (function () {
+    var chosen = null;
+    try { chosen = localStorage.getItem("holdfast-theme"); } catch (e) { /* storage is off: follow the device */ }
+    var night = chosen ? chosen === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    if (night) document.documentElement.dataset.theme = "dark";
+  })();
+</script>
+<style>
+  :root { color-scheme: light; }
+  [data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--holdfast-bg);
+    color: var(--holdfast-text);
+    font-family: var(--holdfast-font-body);
+    font-size: var(--holdfast-text-body);
+    font-weight: 400;
+    line-height: var(--holdfast-leading-body);
+    font-synthesis: none;
+  }
+  h1, h2, p, fieldset, legend, ul { margin: 0; padding: 0; }
+  fieldset { border: 0; min-width: 0; }
+  [hidden] { display: none !important; }
+
+  h1, h2 { font-family: var(--holdfast-font-heading); font-weight: 500; text-wrap: balance; }
+  h1 { font-size: 1.625rem; line-height: var(--holdfast-leading-h1); }
+  h2 { font-size: var(--holdfast-text-h3); line-height: var(--holdfast-leading-h3); }
+
+  /* ---- the frame: name and navigation, then the page ---- */
+
+  .frame { max-width: var(--holdfast-container-max); margin: 0 auto; padding: 0 var(--holdfast-gutter); }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--holdfast-space-xs) var(--holdfast-space-md);
+    padding: var(--holdfast-space-sm) 0;
+    border-bottom: var(--holdfast-stroke-hairline) solid var(--holdfast-border);
+  }
+  .logo { display: flex; align-items: center; gap: var(--holdfast-space-sm); }
+  .logo img { display: block; width: auto; height: var(--holdfast-space-md); }
+  .logo .mark { display: none; height: var(--holdfast-space-lg); }
+  .logo .night, [data-theme="dark"] .logo .day { display: none; }
+  [data-theme="dark"] .logo .wordmark.night { display: block; }
+
+  .nav ul { display: flex; gap: var(--holdfast-space-md); list-style: none; }
+  .nav a { display: flex; align-items: center; min-height: var(--holdfast-space-xl); }
+  .nav a[aria-current] { color: var(--holdfast-text); font-weight: 600; text-decoration: none; }
+
+  main { padding: var(--holdfast-space-lg) 0 var(--holdfast-space-2xl); }
+  .intro { margin-top: var(--holdfast-space-xs); max-width: 65ch; color: var(--holdfast-text-soft); }
+
+  /* ---- a section: what it is about, then its fields ---- */
+
+  .part { display: grid; gap: var(--holdfast-space-md); padding: var(--holdfast-space-lg) 0; }
+  .part + .part, form { border-top: var(--holdfast-stroke-hairline) solid var(--holdfast-border); }
+  .about p, .hint { color: var(--holdfast-text-soft); font-size: var(--holdfast-text-small); line-height: var(--holdfast-leading-small); }
+  .about p { margin-top: var(--holdfast-space-2xs); max-width: 65ch; }
+  .fields { display: grid; gap: var(--holdfast-space-lg); min-width: 0; }
+
+  .now { padding: var(--holdfast-space-xs) var(--holdfast-space-md); border: var(--holdfast-stroke-hairline) solid var(--holdfast-border); border-radius: var(--holdfast-radius-lg); background: var(--holdfast-surface); }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: var(--holdfast-space-md); padding: var(--holdfast-space-sm) 0; cursor: pointer; }
+  .switch + .switch { border-top: var(--holdfast-stroke-hairline) solid var(--holdfast-border); }
+  .switch .hint { display: block; }
+
+  .name, legend { display: block; font-weight: 600; }
+  .field .input { margin-top: var(--holdfast-space-xs); }
+  .wide { max-width: 26rem; }
+  .number { max-width: 13rem; }
+  .day-name { max-width: 11rem; }
+
+  .problem { display: flex; gap: var(--holdfast-space-xs); margin-top: var(--holdfast-space-xs); max-width: 26rem; color: var(--holdfast-error); font-weight: 600; }
+  .sign { flex: none; width: 1.25em; height: 1.25em; margin-top: 0.175em; fill: currentColor; }
+
+  .choices { display: grid; margin-top: var(--holdfast-space-xs); }
+  .choice { display: flex; align-items: center; gap: var(--holdfast-space-xs); min-height: var(--holdfast-space-xl); cursor: pointer; }
+
+  .save { display: flex; flex-wrap: wrap; align-items: center; gap: var(--holdfast-space-sm) var(--holdfast-space-md); }
+  .result { display: flex; gap: var(--holdfast-space-xs); }
+  .result[data-is="failed"] { color: var(--holdfast-error); }
+  .result[data-is="saved"] { color: var(--holdfast-success); }
+  .result .sign { display: none; }
+  .result[data-is="failed"] .sign-failed, .result[data-is="saved"] .sign-saved { display: block; }
+
+  @media (min-width: 640px) {
+    h1 { font-size: 1.875rem; }
+    .logo .mark.day { display: block; }
+    [data-theme="dark"] .logo .mark.day { display: none; }
+    [data-theme="dark"] .logo .mark.night { display: block; }
+    main { padding-top: var(--holdfast-space-xl); }
+    .choices:not(.in-order) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--holdfast-space-md); }
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: var(--holdfast-text-h1); }
+    .frame { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--holdfast-space-2xl); }
+    .top { position: sticky; top: 0; align-self: start; display: block; padding: var(--holdfast-space-xl) 0; border-bottom: 0; }
+    .nav { margin-top: var(--holdfast-space-lg); }
+    .nav ul { display: block; }
+    .part { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--holdfast-space-xl); padding: var(--holdfast-space-xl) 0; }
+    .part > .save { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+  <header class="top">
+    <div class="logo">
+      <img class="mark day" src=".brand/assets/holdfast-mark.svg" alt="">
+      <img class="mark night" src=".brand/assets/holdfast-mark-night.svg" alt="">
+      <img class="wordmark day" src=".brand/assets/holdfast-wordmark.svg" alt="Holdfast">
+      <img class="wordmark night" src=".brand/assets/holdfast-wordmark-night.svg" alt="Holdfast">
+    </div>
+    <nav class="nav" aria-label="Main">
+      <ul>
+        <li><a href="list.html">This week</a></li>
+        <li><a href="form.html" aria-current="page">Settings</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Your settings</h1>
+    <p class="intro">Holdfast uses these to see who can reach the boat in time.</p>
+
+    <section class="part" aria-labelledby="now-title">
+      <div class="about">
+        <h2 id="now-title">Right now</h2>
+        <p>These two change at once. There is nothing to save.</p>
+      </div>
+      <div class="now">
+        <label class="switch" for="on-rota">
+          <span><span class="name" id="on-rota-name">Count me for watches</span>
+          <span class="hint" id="on-rota-hint">Turn this off while you are away.</span></span>
+          <input class="toggle" type="checkbox" role="switch" id="on-rota" aria-labelledby="on-rota-name" aria-describedby="on-rota-hint" checked>
+        </label>
+        <label class="switch" for="night">
+          <span><span class="name" id="night-name">Night screen</span>
+          <span class="hint" id="night-hint">Dark colours, on this device only.</span></span>
+          <input class="toggle" type="checkbox" role="switch" id="night" aria-labelledby="night-name" aria-describedby="night-hint">
+        </label>
+      </div>
+    </section>
+
+    <form id="settings" novalidate>
+      <section class="part" aria-labelledby="you-title">
+        <div class="about">
+          <h2 id="you-title">You</h2>
+          <p>Your crew sees your name and number.</p>
+        </div>
+        <div class="fields">
+          <div class="field">
+            <label class="name" for="name">Name</label>
+            <input class="input wide" type="text" id="name" name="name" value="Maeve Tannock" autocomplete="name" required aria-describedby="name-problem">
+            <p class="problem" id="name-problem" hidden></p>
+          </div>
+          <div class="field">
+            <label class="name" for="mobile">Mobile number</label>
+            <p class="hint" id="mobile-hint">We text you here when a watch has a gap.</p>
+            <input class="input number" type="tel" id="mobile" name="mobile" value="07700 9001" autocomplete="tel" required aria-invalid="true" aria-describedby="mobile-problem mobile-hint">
+            <p class="problem" id="mobile-problem"><svg class="sign" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M16 2 31 29H1ZM14 11V20H18V11ZM14 22V26H18V22Z"/></svg><span>This number is 2 digits short. A mobile number has 11 digits, like 07700 900123.</span></p>
+          </div>
+          <div class="field">
+            <label class="name" for="email">Email (optional)</label>
+            <input class="input wide" type="email" id="email" name="email" autocomplete="email" aria-describedby="email-problem">
+            <p class="problem" id="email-problem" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="part" aria-labelledby="boat-title">
+        <div class="about">
+          <h2 id="boat-title">Reaching the boat</h2>
+          <p>A watch has a gap when too few people can be there in time.</p>
+        </div>
+        <div class="fields">
+          <fieldset aria-describedby="reach-hint">
+            <legend>How soon can you be at the boathouse?</legend>
+            <p class="hint" id="reach-hint">Count from where you are on most days.</p>
+            <div class="choices in-order">
+              <label class="choice"><input class="radio" type="radio" name="reach" value="5"> Within 5 minutes</label>
+              <label class="choice"><input class="radio" type="radio" name="reach" value="10" checked> 6 to 10 minutes</label>
+              <label class="choice"><input class="radio" type="radio" name="reach" value="15"> 11 to 15 minutes</label>
+              <label class="choice"><input class="radio" type="radio" name="reach" value="more"> More than 15 minutes</label>
+            </div>
+          </fieldset>
+          <fieldset aria-describedby="skills-hint">
+            <legend>What can you do on a launch?</legend>
+            <p class="hint" id="skills-hint">Tick everything you are trained for.</p>
+            <div class="choices">
+              <label class="choice"><input class="check" type="checkbox" name="skills" value="helm"> Take the helm</label>
+              <label class="choice"><input class="check" type="checkbox" name="skills" value="navigate" checked> Navigate</label>
+              <label class="choice"><input class="check" type="checkbox" name="skills" value="engine"> Run the engine</label>
+              <label class="choice"><input class="check" type="checkbox" name="skills" value="radio" checked> Work the radio</label>
+              <label class="choice"><input class="check" type="checkbox" name="skills" value="first-aid" checked> Give first aid</label>
+              <label class="choice"><input class="check" type="checkbox" name="skills" value="tractor"> Drive the tractor</label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="part" aria-labelledby="messages-title">
+        <div class="about">
+          <h2 id="messages-title">Messages</h2>
+          <p>Once a week we ask which watches you can take.</p>
+        </div>
+        <div class="fields">
+          <div class="field">
+            <label class="name" for="ask-day">Day to ask me</label>
+            <select class="input day-name" id="ask-day" name="ask-day">
+              <option>Monday</option>
+              <option>Tuesday</option>
+              <option>Wednesday</option>
+              <option selected>Thursday</option>
+              <option>Friday</option>
+              <option>Saturday</option>
+              <option>Sunday</option>
+            </select>
+          </div>
+          <label class="choice"><input class="check" type="checkbox" name="gap-texts" checked> Text me when I can fill a gap</label>
+        </div>
+      </section>
+
+      <div class="part">
+        <div class="save">
+          <button class="btn" type="submit">Save settings</button>
+          <p class="result" id="result" role="status" data-is="failed">
+            <svg class="sign sign-failed" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M16 2 31 29H1ZM14 11V20H18V11ZM14 22V26H18V22Z"/></svg>
+            <svg class="sign sign-saved" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 17 7 13 13 19 25 6 29 10 13 27Z"/></svg>
+            <span id="result-words">Not saved. <a href="#mobile">Check your mobile number</a>.</span>
+          </p>
+        </div>
+      </div>
+    </form>
+  </main>
+</div>
+
+<script>
+  /* What is wrong with a value, in words that say how to fix it. Empty when nothing is. */
+  const problems = {
+    name: (value) => value.trim() ? "" : "Write your name, so the crew knows who is on watch.",
+    mobile: (value) => {
+      const digits = value.replace(/[\s()-]/g, "").replace(/^(\+|00)44/, "0");
+      if (!digits) return "Write your mobile number, like 07700 900123.";
+      if (/\D/.test(digits)) return "Use only digits and spaces, like 07700 900123.";
+      if (!digits.startsWith("07")) return "Start with 07 or +44 7, like 07700 900123.";
+      const off = digits.length - 11;
+      if (off === 0) return "";
+      const count = Math.abs(off) + (Math.abs(off) === 1 ? " digit" : " digits");
+      return `This number is ${count} ${off < 0 ? "short" : "too long"}. A mobile number has 11 digits, like 07700 900123.`;
+    },
+    email: (value) => !value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? "" : "Write the whole address, like name@example.org.",
+  };
+  const called = { name: "name", mobile: "mobile number", email: "email" };
+
+  const form = document.getElementById("settings");
+  const result = document.getElementById("result");
+  const words = document.getElementById("result-words");
+  const sign = document.querySelector("#mobile-problem .sign").cloneNode(true);
+
+  function showProblem(id, problem) {
+    const line = document.getElementById(id + "-problem");
+    const text = document.createElement("span");
+    text.textContent = problem;
+    line.replaceChildren(sign.cloneNode(true), text);
+    line.hidden = !problem;
+    if (problem) form.elements[id].setAttribute("aria-invalid", "true");
+    else form.elements[id].removeAttribute("aria-invalid");
+  }
+
+  function showResult(is, ...parts) {
+    result.dataset.is = is;
+    words.replaceChildren(...parts);
+  }
+
+  function showFailed(ids) {
+    const parts = ["Not saved. Check your "];
+    ids.forEach((id, at) => {
+      const link = document.createElement("a");
+      link.href = "#" + id;
+      link.textContent = called[id];
+      if (at) parts.push(at === ids.length - 1 ? " and " : ", ");
+      parts.push(link);
+    });
+    showResult("failed", ...parts, ".");
+  }
+
+  const wrong = () => Object.keys(problems).filter((id) => problems[id](form.elements[id].value));
+
+  /* A marked field is judged again as it is typed in; an unmarked one waits for Save. */
+  form.addEventListener("input", (event) => {
+    const field = event.target;
+    if (field.getAttribute("aria-invalid")) showProblem(field.id, problems[field.id](field.value));
+    if (!form.querySelector("[aria-invalid]")) showResult("changed", "You have changes to save.");
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    for (const id of Object.keys(problems)) showProblem(id, problems[id](form.elements[id].value));
+    const ids = wrong();
+    if (ids.length) {
+      showFailed(ids);
+      form.elements[ids[0]].focus();
+      return;
+    }
+    const time = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    showResult("saved", `Saved at ${time}.`);
+  });
+
+  /* A link to a field puts the cursor in it. */
+  result.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (!link) return;
+    event.preventDefault();
+    document.getElementById(link.hash.slice(1)).focus();
+  });
+
+  /* The night screen: follows the device until the reader chooses. */
+  const night = document.getElementById("night");
+  const device = matchMedia("(prefers-color-scheme: dark)");
+  function showNight(on) {
+    if (on) document.documentElement.dataset.theme = "dark";
+    else delete document.documentElement.dataset.theme;
+    night.checked = on;
+  }
+  showNight(document.documentElement.dataset.theme === "dark");
+  night.addEventListener("change", () => {
+    showNight(night.checked);
+    try { localStorage.setItem("holdfast-theme", night.checked ? "dark" : "light"); } catch (e) { /* storage is off: it holds until the page closes */ }
+  });
+  device.addEventListener("change", () => {
+    let chosen = null;
+    try { chosen = localStorage.getItem("holdfast-theme"); } catch (e) { /* storage is off: follow the device */ }
+    if (!chosen) showNight(device.matches);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holdfast: the week's watch for volunteer lifeboat crews</title>
+<meta name="description" content="Holdfast shows a volunteer lifeboat crew who is on watch, who can reach the boat in time, and where there is a gap this week.">
+<script>
+  // The brand's dark theme is data-theme="dark" on the root. Follow the device, before the first paint and after.
+  (function () {
+    var night = window.matchMedia('(prefers-color-scheme: dark)');
+    function follow() {
+      if (night.matches) document.documentElement.setAttribute('data-theme', 'dark');
+      else document.documentElement.removeAttribute('data-theme');
+    }
+    follow();
+    night.addEventListener('change', follow);
+  })();
+</script>
+<link rel="icon" type="image/svg+xml" href=".brand/assets/holdfast-favicon.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href=".brand/assets/holdfast-favicon-night.svg" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500&family=Radio+Canada:ital,wght@0,400;0,600;1,400&family=Red+Hat+Mono:wght@400&display=swap">
+<link rel="stylesheet" href=".brand/tokens.css">
+<link rel="stylesheet" href="src/controls.css">
+<style>
+  :root { color-scheme: light; }
+  [data-theme="dark"] { color-scheme: dark; }
+
+  body {
+    margin: 0;
+    background: var(--holdfast-bg);
+    color: var(--holdfast-text);
+    font-family: var(--holdfast-font-body);
+    font-size: var(--holdfast-text-body);
+    font-weight: 400;
+    line-height: var(--holdfast-leading-body);
+    font-synthesis: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  h1, h2, h3 {
+    margin: 0;
+    font-family: var(--holdfast-font-heading);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  /* The brand's responsive scale: 0.8 on a phone, 0.9 from 640px, full size from 1024px. */
+  h1 { font-size: 1.625rem; line-height: var(--holdfast-leading-h1); }
+  h2 { font-size: calc(var(--holdfast-text-h2) * 0.8); line-height: var(--holdfast-leading-h2); }
+  h3 { font-size: calc(var(--holdfast-text-h3) * 0.8); line-height: var(--holdfast-leading-h3); }
+  p { margin: 0; max-width: var(--measure); text-wrap: pretty; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-weight: 600; text-align: left; }
+
+  .wrap {
+    box-sizing: border-box;
+    max-width: var(--holdfast-container-max);
+    margin: 0 auto;
+    padding: 0 var(--holdfast-gutter);
+  }
+  :root { --measure: 65ch; }
+
+  /* ---- the name ---- */
+  .top { padding-top: var(--holdfast-space-md); padding-bottom: var(--holdfast-space-md); }
+  .name { display: flex; align-items: center; gap: var(--holdfast-space-sm); }
+  .name img { display: block; }
+  .name .by-night, [data-theme="dark"] .name .by-day { display: none; }
+  [data-theme="dark"] .name .by-night { display: block; }
+
+  /* ---- the opening: what it is, beside the week it shows ---- */
+  .opening {
+    display: grid;
+    gap: var(--holdfast-space-xl);
+    padding-top: var(--holdfast-space-md);
+    padding-bottom: var(--holdfast-space-2xl);
+  }
+  .pitch { display: grid; gap: var(--holdfast-space-md); align-content: start; justify-items: start; }
+
+  /* ---- the week ---- */
+  .week caption { padding-bottom: var(--holdfast-space-sm); text-align: left; color: var(--holdfast-text-soft); font-size: var(--holdfast-text-small); line-height: var(--holdfast-leading-small); }
+  .week th, .week td { padding: var(--holdfast-space-xs); vertical-align: top; font-size: var(--holdfast-text-small); line-height: var(--holdfast-leading-small); }
+  .week thead th { border-bottom: var(--holdfast-stroke-emphasis) solid var(--holdfast-text); }
+  .week tbody tr { border-bottom: var(--holdfast-stroke-hairline) solid var(--holdfast-border); }
+  .week .watch { width: 50%; }
+  .week .hours { display: block; color: var(--holdfast-text-soft); font-weight: 400; }
+  .week .today { background: var(--holdfast-surface); }
+  .week .now { display: block; color: var(--holdfast-primary); font-weight: 600; }
+  .week .gap { outline: var(--holdfast-stroke-emphasis) dashed var(--holdfast-accent); outline-offset: calc(var(--holdfast-stroke-emphasis) * -1); }
+  .gap-word { display: block; color: var(--holdfast-accent); font-family: var(--holdfast-font-heading); font-size: var(--holdfast-text-h2); font-weight: 500; line-height: var(--holdfast-leading-h2); }
+
+  /* ---- who can be there in time ---- */
+  .reach { background: var(--holdfast-surface); padding: var(--holdfast-space-2xl) 0; }
+  .reach .wrap { display: grid; gap: var(--holdfast-space-lg); }
+  .reach-words { display: grid; gap: var(--holdfast-space-sm); }
+  .reach th, .reach td { padding: var(--holdfast-space-xs) 0; vertical-align: middle; }
+  .reach thead th { color: var(--holdfast-text-soft); font-size: var(--holdfast-text-small); line-height: var(--holdfast-leading-small); font-weight: 400; vertical-align: bottom; }
+  .reach .who, .reach .minutes { width: 1%; white-space: nowrap; }
+  .reach .who { padding-right: var(--holdfast-space-sm); }
+  .reach .minutes { padding-left: var(--holdfast-space-sm); }
+  .reach .verdict { display: block; color: var(--holdfast-text-soft); font-size: var(--holdfast-text-small); line-height: var(--holdfast-leading-small); }
+  .scale { display: grid; grid-template-columns: 1fr 1fr; }
+  .road { position: relative; }
+  .road::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: var(--holdfast-stroke-emphasis) solid var(--holdfast-text); }
+  .bar { display: block; box-sizing: border-box; width: calc(var(--minutes) / 20 * 100%); height: var(--holdfast-space-sm); background: var(--holdfast-primary); border: var(--holdfast-stroke-emphasis) solid var(--holdfast-primary); }
+  .late .bar { background: transparent; border-color: var(--holdfast-text-soft); }
+
+  /* ---- how it works ---- */
+  .how { display: grid; gap: var(--holdfast-space-lg); padding-top: var(--holdfast-space-2xl); padding-bottom: var(--holdfast-space-2xl); }
+  .how ol { display: grid; gap: var(--holdfast-space-lg); margin: 0 0 var(--holdfast-space-lg); padding: 0; list-style: none; counter-reset: step; }
+  .how li { display: grid; grid-template-columns: var(--holdfast-space-lg) 1fr; column-gap: var(--holdfast-space-sm); row-gap: var(--holdfast-space-xs); padding-top: var(--holdfast-space-md); border-top: var(--holdfast-stroke-hairline) solid var(--holdfast-border); counter-increment: step; }
+  .how li::before { content: counter(step); color: var(--holdfast-text-soft); font-family: var(--holdfast-font-heading); font-size: calc(var(--holdfast-text-h3) * 0.8); font-weight: 500; line-height: var(--holdfast-leading-h3); }
+  .how li p { grid-column: 2; }
+
+  .foot { border-top: var(--holdfast-stroke-hairline) solid var(--holdfast-border); }
+  .foot p { padding: var(--holdfast-space-lg) 0; color: var(--holdfast-text-soft); font-size: var(--holdfast-text-small); line-height: var(--holdfast-leading-small); }
+
+  @media (min-width: 640px) {
+    h1 { font-size: 1.875rem; }
+    h2 { font-size: calc(var(--holdfast-text-h2) * 0.9); }
+    h3, .how li::before { font-size: calc(var(--holdfast-text-h3) * 0.9); }
+    .week th, .week td { padding: var(--holdfast-space-xs) var(--holdfast-space-sm); }
+    .reach .verdict { display: inline; }
+  }
+  @media (min-width: 1024px) {
+    h1 { font-size: var(--holdfast-text-h1); }
+    h2 { font-size: var(--holdfast-text-h2); }
+    h3, .how li::before { font-size: var(--holdfast-text-h3); }
+    .how h2 { padding-top: var(--holdfast-space-md); }
+    .opening, .how { grid-template-columns: 5fr 7fr; column-gap: var(--holdfast-space-2xl); }
+    .opening { padding-top: var(--holdfast-space-xl); padding-bottom: var(--holdfast-space-3xl); }
+    .reach { padding: var(--holdfast-space-3xl) 0; }
+    .how { padding-top: var(--holdfast-space-3xl); padding-bottom: var(--holdfast-space-3xl); }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <div class="name">
+    <img class="by-day" src=".brand/assets/holdfast-mark.svg" alt="" width="32" height="32">
+    <img class="by-night" src=".brand/assets/holdfast-mark-night.svg" alt="" width="32" height="32">
+    <img class="by-day" src=".brand/assets/holdfast-wordmark.svg" alt="Holdfast" width="126" height="24">
+    <img class="by-night" src=".brand/assets/holdfast-wordmark-night.svg" alt="Holdfast" width="126" height="24">
+  </div>
+</header>
+
+<main>
+  <section class="wrap opening">
+    <div class="pitch">
+      <h1>Find the gap in this week’s watch while there is time to fill it</h1>
+      <p>Holdfast is a web tool for volunteer lifeboat crews of ten to thirty people. It shows who is on watch, who can reach the boat in time, and where there is a gap this week.</p>
+      <a class="btn" href="/start">Say when you can take a watch</a>
+    </div>
+
+    <table class="week">
+      <caption>An example week. Each watch needs four people who can reach the boat in ten minutes.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Day</th>
+          <th scope="col" class="watch">Day watch <span class="hours">06:00 to 18:00</span></th>
+          <th scope="col" class="watch">Night watch <span class="hours">18:00 to 06:00</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Mon</th><td>Aoife, Bryn, Morag, Ewan</td><td>Tam, Nell, Callum, Dilys</td></tr>
+        <tr class="today"><th scope="row">Tue</th><td><span class="now">On watch now</span> Rhona, Piers, Aoife, Bryn</td><td>Ewan, Morag, Nell, Callum</td></tr>
+        <tr><th scope="row">Wed</th><td>Tam, Dilys, Piers, Rhona</td><td>Nell, Callum, Aoife, Bryn</td></tr>
+        <tr><th scope="row">Thu</th><td>Ewan, Dilys, Morag, Piers</td><td class="gap"><span class="gap-word">Gap</span> Four said yes.<br>Two can be there in time.</td></tr>
+        <tr><th scope="row">Fri</th><td>Callum, Nell, Aoife, Bryn</td><td>Ewan, Dilys, Morag, Piers</td></tr>
+        <tr><th scope="row">Sat</th><td>Rhona, Tam, Callum, Nell</td><td>Aoife, Bryn, Ewan, Morag</td></tr>
+        <tr><th scope="row">Sun</th><td>Dilys, Piers, Tam, Rhona</td><td>Callum, Nell, Aoife, Bryn</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="reach">
+    <div class="wrap">
+      <div class="reach-words">
+        <h2>Four names on Thursday night, and still a gap</h2>
+        <p>On paper the watch looks full. Holdfast counts only the people who can be at the boat within your station’s limit, so you know on Tuesday that Thursday night is two short.</p>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" class="who">Crew</th>
+            <th scope="col"><span class="scale"><span>Boat</span><span>10 min limit</span></span></th>
+            <th scope="col" class="minutes">Time to boat</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row" class="who">Rhona</th><td class="road"><span class="bar" style="--minutes: 4"></span></td><td class="minutes">4 min <span class="verdict">in time</span></td></tr>
+          <tr><th scope="row" class="who">Tam</th><td class="road"><span class="bar" style="--minutes: 7"></span></td><td class="minutes">7 min <span class="verdict">in time</span></td></tr>
+          <tr class="late"><th scope="row" class="who">Joss</th><td class="road"><span class="bar" style="--minutes: 14"></span></td><td class="minutes">14 min <span class="verdict">too late</span></td></tr>
+          <tr class="late"><th scope="row" class="who">Ines</th><td class="road"><span class="bar" style="--minutes: 18"></span></td><td class="minutes">18 min <span class="verdict">too late</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap how">
+    <h2>How it works</h2>
+    <div>
+      <ol>
+        <li><h3>Say whether you can take a watch</h3><p>Go through the week and answer yes or no for each watch. Everyone on the crew does the same.</p></li>
+        <li><h3>Say how long you need to reach the boat</h3><p>Holdfast sets your time against the limit your station works to.</p></li>
+        <li><h3>See the gap, and fill it</h3><p>A watch without enough people in time is marked as a gap. The whole crew sees it, and anyone near enough can take it.</p></li>
+      </ol>
+      <a class="btn" href="/start">Say when you can take a watch</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><p>Holdfast is for volunteer lifeboat crews of ten to thirty people.</p></div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+/* The controls of Morningloaf: button, input, textarea, select, checkbox,
+   radio, toggle, link. petals wrote this file once; it is yours now, so change
+   it here and nowhere else. Every value comes from tokens.css, which a page
+   loads first. Contracts: .brand/components/. See every state: petals controls */
+
+/* ---- button ---- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--morningloaf-space-xs);
+  padding: var(--morningloaf-space-xs) var(--morningloaf-space-md);
+  border: var(--morningloaf-stroke-hairline) solid var(--morningloaf-primary);
+  border-radius: var(--morningloaf-radius-sm);
+  background: var(--morningloaf-primary);
+  color: var(--morningloaf-on-primary);
+  font-family: var(--morningloaf-font-body);
+  font-size: var(--morningloaf-text-body);
+  font-weight: 600;
+  line-height: var(--morningloaf-leading-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: box-shadow var(--morningloaf-dur-micro) var(--morningloaf-ease);
+}
+.btn:hover { box-shadow: var(--morningloaf-shadow-lift); }
+.btn:active { box-shadow: none; transform: translateY(var(--morningloaf-stroke-hairline)); }
+.btn:focus-visible { outline: var(--morningloaf-stroke-emphasis) solid var(--morningloaf-primary); outline-offset: var(--morningloaf-stroke-emphasis); }
+.btn:disabled { background: var(--morningloaf-surface); border-color: var(--morningloaf-border); color: var(--morningloaf-text-soft); box-shadow: none; transform: none; cursor: not-allowed; }
+
+.btn-second { background: var(--morningloaf-bg); border-color: var(--morningloaf-text-soft); color: var(--morningloaf-text); font-size: var(--morningloaf-text-body); }
+
+/* ---- input, textarea, select ---- */
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--morningloaf-space-xs) var(--morningloaf-space-sm);
+  border: var(--morningloaf-stroke-hairline) solid var(--morningloaf-text-soft);
+  border-radius: var(--morningloaf-radius-sm);
+  background: var(--morningloaf-bg);
+  color: var(--morningloaf-text);
+  font-family: var(--morningloaf-font-body);
+  font-size: var(--morningloaf-text-body);
+  line-height: var(--morningloaf-leading-body);
+}
+.input::placeholder { color: var(--morningloaf-text-soft); opacity: 1; }
+.input:hover { border-color: var(--morningloaf-text); }
+.input[aria-invalid="true"] { border-color: var(--morningloaf-error); outline: var(--morningloaf-stroke-hairline) solid var(--morningloaf-error); }
+.input:focus-visible { outline: var(--morningloaf-stroke-emphasis) solid var(--morningloaf-primary); outline-offset: 0; border-color: var(--morningloaf-primary); }
+.input:disabled { background-color: var(--morningloaf-surface); border-color: var(--morningloaf-border); color: var(--morningloaf-text-soft); opacity: 1; cursor: not-allowed; }
+textarea.input { min-height: calc(var(--morningloaf-space-xl) * 3); resize: vertical; }
+select.input {
+  appearance: none;
+  padding-right: calc(var(--morningloaf-space-sm) * 2 + 0.75em);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right calc(var(--morningloaf-space-sm) + 0.375em) center, right var(--morningloaf-space-sm) center;
+  background-size: 0.375em 0.375em;
+  background-repeat: no-repeat;
+}
+
+/* ---- checkbox, radio, toggle ---- */
+
+.check, .radio, .toggle {
+  appearance: none;
+  flex: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-content: center;
+  width: 1.375em;
+  height: 1.375em;
+  margin: 0;
+  border: var(--morningloaf-stroke-emphasis) solid var(--morningloaf-text-soft);
+  background: var(--morningloaf-bg);
+  font-size: var(--morningloaf-text-body);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.check { border-radius: var(--morningloaf-radius-xs); }
+.radio { border-radius: var(--morningloaf-radius-full); }
+.check:hover, .radio:hover, .toggle:hover { border-color: var(--morningloaf-text); }
+.check:active, .radio:active, .toggle:active { background: var(--morningloaf-border); }
+.check:checked, .radio:checked, .toggle:checked { background: var(--morningloaf-primary); border-color: var(--morningloaf-primary); color: var(--morningloaf-on-primary); }
+.check:focus-visible, .radio:focus-visible, .toggle:focus-visible { outline: var(--morningloaf-stroke-emphasis) solid var(--morningloaf-primary); outline-offset: var(--morningloaf-stroke-emphasis); }
+.check:disabled, .radio:disabled, .toggle:disabled { background: var(--morningloaf-surface); border-color: var(--morningloaf-border); color: var(--morningloaf-text-soft); cursor: not-allowed; }
+.check::before { content: ""; width: 0.75em; height: 0.75em; background: currentColor; clip-path: polygon(10% 52%, 24% 38%, 41% 55%, 76% 17%, 90% 31%, 41% 84%); visibility: hidden; }
+.radio::before { content: ""; width: 0.5em; height: 0.5em; border-radius: var(--morningloaf-radius-full); background: currentColor; visibility: hidden; }
+.check:checked::before, .radio:checked::before { visibility: visible; }
+.toggle { width: 2.5em; border-radius: var(--morningloaf-radius-full); justify-content: start; }
+.toggle::before { content: ""; width: 0.75em; height: 0.75em; margin: 0 0.1875em; border-radius: var(--morningloaf-radius-full); background: var(--morningloaf-text-soft); transition: transform var(--morningloaf-dur-micro) var(--morningloaf-ease); }
+.toggle:checked::before { background: currentColor; transform: translateX(1.125em); }
+
+/* ---- link ---- */
+
+.link, a:not([class]) { color: var(--morningloaf-primary); text-decoration: underline; text-underline-offset: 0.15em; }
+.link:hover, a:not([class]):hover { text-decoration-thickness: var(--morningloaf-stroke-emphasis); }
+.link:active, a:not([class]):active { color: var(--morningloaf-text); }
+.link:focus-visible, a:not([class]):focus-visible { outline: var(--morningloaf-stroke-emphasis) solid var(--morningloaf-primary); outline-offset: var(--morningloaf-stroke-emphasis); }
+
+/* ---- people who set their own colours, or want nothing to move ---- */
+
+@media (forced-colors: active) { .check, .radio, .toggle, select.input { appearance: auto; } .check::before, .radio::before, .toggle::before { display: none; } }
+@media (prefers-reduced-motion: reduce) { .btn, .toggle::before { transition: none; } }

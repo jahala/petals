@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings | Morningloaf</title>
+<meta name="description" content="Your bakery, how we reach you, and how you like to bake.">
+<link rel="icon" type="image/svg+xml" href=".brand/assets/morningloaf-favicon.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href=".brand/assets/morningloaf-favicon-night.svg" media="(prefers-color-scheme: dark)">
+<script>
+  // Before the first paint: the person's own choice, else what the device asks for.
+  (function () {
+    var chosen = null;
+    try { chosen = localStorage.getItem('morningloaf-theme'); } catch (e) { /* storage is off: follow the device */ }
+    var dark = chosen ? chosen === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    if (dark) document.documentElement.dataset.theme = 'dark';
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@600&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&family=Atkinson+Hyperlegible+Mono:wght@400&display=swap">
+<link rel="stylesheet" href=".brand/tokens.css">
+<link rel="stylesheet" href="src/controls.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html {
+    color-scheme: light;
+    font-synthesis: none;
+    -webkit-text-size-adjust: 100%;
+    /* keeps a field in focus clear of the save bar */
+    scroll-padding-block: var(--morningloaf-space-lg) calc(var(--morningloaf-space-3xl) + var(--morningloaf-space-xl));
+  }
+  html[data-theme="dark"] { color-scheme: dark; }
+
+  body {
+    margin: 0;
+    background: var(--morningloaf-bg);
+    color: var(--morningloaf-text);
+    font-family: var(--morningloaf-font-body);
+    font-size: var(--morningloaf-text-body);
+    font-weight: 400;
+    line-height: var(--morningloaf-leading-body);
+  }
+
+  h1, h2 {
+    margin: 0;
+    font-family: var(--morningloaf-font-heading);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  h1 { font-size: 1.9375rem; line-height: var(--morningloaf-leading-h1); }
+  h2 { font-size: var(--morningloaf-text-h3); line-height: var(--morningloaf-leading-h3); }
+  p { margin: 0; }
+
+  .page {
+    max-width: var(--morningloaf-container-max);
+    margin-inline: auto;
+    padding-inline: var(--morningloaf-gutter);
+  }
+
+  /* ---- top of the page ---- */
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--morningloaf-space-xs) var(--morningloaf-space-sm);
+    padding-block: var(--morningloaf-space-sm);
+  }
+  .logo { display: flex; align-items: center; gap: var(--morningloaf-space-sm); }
+  .logo img { display: block; }
+  .logo .night, [data-theme="dark"] .logo .day { display: none; }
+  [data-theme="dark"] .logo .night { display: block; }
+
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--morningloaf-space-xs) var(--morningloaf-space-md);
+    padding-block: var(--morningloaf-space-md) var(--morningloaf-space-lg);
+  }
+  .dark-switch {
+    display: flex;
+    align-items: center;
+    gap: var(--morningloaf-space-xs);
+    min-height: var(--morningloaf-space-xl);
+    cursor: pointer;
+  }
+
+  .sections { display: none; }
+
+  /* ---- groups and fields ---- */
+
+  .group {
+    display: grid;
+    gap: var(--morningloaf-space-md);
+    padding-block: var(--morningloaf-space-lg) var(--morningloaf-space-xl);
+    border-top: var(--morningloaf-stroke-hairline) solid var(--morningloaf-border);
+  }
+  .pair { display: grid; gap: var(--morningloaf-space-md); align-items: start; }
+
+  .field { display: grid; gap: var(--morningloaf-space-2xs); justify-items: start; min-width: 0; }
+  .field > label, legend { font-weight: 600; }
+  .hint { max-width: 65ch; color: var(--morningloaf-text-soft); font-size: var(--morningloaf-text-small); line-height: var(--morningloaf-leading-small); }
+
+  /* each field is as wide as what goes in it */
+  .w-name { max-width: 22rem; }
+  .w-email { max-width: 22rem; }
+  .w-phone { max-width: 13rem; }
+  .w-postcode { max-width: 9rem; }
+  .w-time { max-width: 9rem; }
+
+  .problem {
+    display: flex;
+    gap: var(--morningloaf-space-xs);
+    max-width: 65ch;
+    color: var(--morningloaf-error);
+  }
+  .icon { flex: none; width: 1.25em; height: 1.25em; margin-top: 0.175em; fill: currentColor; }
+
+  /* ---- choices ---- */
+
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  legend { padding: 0; text-wrap: balance; }
+  legend + .hint { margin-top: var(--morningloaf-space-2xs); }
+  .choices { display: grid; gap: var(--morningloaf-space-xs); margin-top: var(--morningloaf-space-xs); }
+  .days { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+  .days .choice { align-items: center; }
+  .days .choice input { margin-top: 0; }
+  .evening { max-width: 30rem; }
+  fieldset .problem { margin-top: var(--morningloaf-space-xs); }
+
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--morningloaf-space-xs);
+    min-height: var(--morningloaf-space-xl);
+    padding: var(--morningloaf-space-xs) var(--morningloaf-space-sm);
+    border: var(--morningloaf-stroke-hairline) solid var(--morningloaf-border);
+    border-radius: var(--morningloaf-radius-md);
+    background: var(--morningloaf-surface);
+    cursor: pointer;
+  }
+  .choice:has(:checked) { border-color: var(--morningloaf-primary); }
+  .choice input { margin-top: 0.15em; }
+  .choice span { min-width: 0; }
+  .choice .hint { display: block; }
+
+  /* ---- saving ---- */
+
+  .save {
+    position: sticky;
+    bottom: 0;
+    display: grid;
+    gap: var(--morningloaf-space-xs);
+    margin-inline: calc(var(--morningloaf-gutter) * -1);
+    padding: var(--morningloaf-space-sm) var(--morningloaf-gutter) max(var(--morningloaf-space-sm), env(safe-area-inset-bottom));
+    border-top: var(--morningloaf-stroke-hairline) solid var(--morningloaf-border);
+    background: var(--morningloaf-bg);
+  }
+  .status { display: flex; gap: var(--morningloaf-space-xs); }
+  .status[data-state="fix"] { color: var(--morningloaf-error); }
+  .status[data-state="saved"] { color: var(--morningloaf-success); }
+  .status[data-state="fix"] .icon-saved,
+  .status[data-state="saved"] .icon-fix,
+  .status[data-state="changed"] .icon { display: none; }
+
+  @media (min-width: 640px) {
+    h1 { font-size: 2.1875rem; }
+    .pair { grid-template-columns: 1fr 1fr; }
+    .lean { grid-template-columns: repeat(3, 1fr); }
+    .save { grid-template-columns: 1fr auto; align-items: center; }
+  }
+
+  @media (min-width: 1024px) {
+    h1 { font-size: var(--morningloaf-text-h1); }
+    h2 { font-size: var(--morningloaf-text-h2); line-height: var(--morningloaf-leading-h2); }
+    .columns {
+      display: grid;
+      grid-template-columns: 12rem minmax(0, 1fr);
+      gap: var(--morningloaf-space-2xl);
+      align-items: start;
+    }
+    .sections {
+      position: sticky;
+      top: var(--morningloaf-space-lg);
+      display: block;
+      padding-top: var(--morningloaf-space-lg);
+    }
+    .sections ul { display: grid; gap: var(--morningloaf-space-sm); margin: 0; padding: 0; list-style: none; }
+    .save { margin-inline: 0; padding-inline: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="page top">
+  <div class="logo">
+    <img class="day" src=".brand/assets/morningloaf-mark.svg" alt="" width="32" height="32">
+    <img class="night" src=".brand/assets/morningloaf-mark-night.svg" alt="" width="32" height="32">
+    <img class="day" src=".brand/assets/morningloaf-wordmark.svg" alt="Morningloaf" width="174" height="28">
+    <img class="night" src=".brand/assets/morningloaf-wordmark-night.svg" alt="Morningloaf" width="174" height="28">
+  </div>
+  <a class="link" href="list.html">Tomorrow</a>
+</header>
+
+<main class="page">
+  <div class="title">
+    <h1>Settings</h1>
+    <label class="dark-switch">
+      Dark screen
+      <input class="toggle" type="checkbox" role="switch" id="dark">
+    </label>
+  </div>
+
+  <div class="columns">
+    <nav class="sections" aria-label="On this page">
+      <ul>
+        <li><a class="link" href="#bakery">Your bakery</a></li>
+        <li><a class="link" href="#contact">How we reach you</a></li>
+        <li><a class="link" href="#baking">How you bake</a></li>
+        <li><a class="link" href="#evening">Evening message</a></li>
+      </ul>
+    </nav>
+
+    <form id="settings" novalidate>
+
+      <section class="group" id="bakery" aria-labelledby="bakery-title">
+        <h2 id="bakery-title">Your bakery</h2>
+        <div class="pair">
+          <div class="field">
+            <label for="bakery-name">Bakery name</label>
+            <input class="input w-name" type="text" id="bakery-name" name="bakery-name" value="Duarte’s Bakery" autocomplete="organization" aria-describedby="bakery-name-problem">
+            <p class="problem" id="bakery-name-problem" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#icon-fix"/></svg><span></span></p>
+          </div>
+          <div class="field">
+            <label for="postcode">Postcode</label>
+            <input class="input w-postcode" type="text" id="postcode" name="postcode" value="BS3 1TF" autocomplete="postal-code" autocapitalize="characters" aria-describedby="postcode-problem postcode-hint">
+            <p class="problem" id="postcode-problem" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#icon-fix"/></svg><span></span></p>
+            <p class="hint" id="postcode-hint">So we look up the weather outside your door.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="group" id="contact" aria-labelledby="contact-title">
+        <h2 id="contact-title">How we reach you</h2>
+        <div class="pair">
+          <div class="field">
+            <label for="your-name">Your name</label>
+            <input class="input w-name" type="text" id="your-name" name="your-name" value="Ines Duarte" autocomplete="name" aria-describedby="your-name-problem">
+            <p class="problem" id="your-name-problem" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#icon-fix"/></svg><span></span></p>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input w-email" type="email" id="email" name="email" value="ines@duartes.example" autocomplete="email" aria-describedby="email-problem">
+            <p class="problem" id="email-problem" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#icon-fix"/></svg><span></span></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="mobile">Mobile number</label>
+          <input class="input w-phone" type="tel" id="mobile" name="mobile" value="07700 90014" autocomplete="tel" aria-invalid="true" aria-describedby="mobile-problem">
+          <p class="problem" id="mobile-problem"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#icon-fix"/></svg><span>This number has 10 digits and a UK mobile has 11. Check it and type it again.</span></p>
+        </div>
+      </section>
+
+      <section class="group" id="baking" aria-labelledby="baking-title">
+        <h2 id="baking-title">How you bake</h2>
+
+        <fieldset id="days" aria-describedby="days-problem">
+          <legend>Which days do you bake?</legend>
+          <div class="choices days">
+            <label class="choice"><input class="check" type="checkbox" name="days" value="mon"> Monday</label>
+            <label class="choice"><input class="check" type="checkbox" name="days" value="tue" checked> Tuesday</label>
+            <label class="choice"><input class="check" type="checkbox" name="days" value="wed" checked> Wednesday</label>
+            <label class="choice"><input class="check" type="checkbox" name="days" value="thu" checked> Thursday</label>
+            <label class="choice"><input class="check" type="checkbox" name="days" value="fri" checked> Friday</label>
+            <label class="choice"><input class="check" type="checkbox" name="days" value="sat" checked> Saturday</label>
+            <label class="choice"><input class="check" type="checkbox" name="days" value="sun"> Sunday</label>
+          </div>
+          <p class="problem" id="days-problem" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><use href="#icon-fix"/></svg><span></span></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>When a day is hard to call, what should we do?</legend>
+          <div class="choices lean">
+            <label class="choice"><input class="radio" type="radio" name="lean" value="less"> <span>Say a little less <span class="hint">You may sell out before you close.</span></span></label>
+            <label class="choice"><input class="radio" type="radio" name="lean" value="middle" checked> <span>Stay in the middle <span class="hint">Our best guess, as it is.</span></span></label>
+            <label class="choice"><input class="radio" type="radio" name="lean" value="more"> <span>Say a little more <span class="hint">You may have bread left over.</span></span></label>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="group" id="evening" aria-labelledby="evening-title">
+        <h2 id="evening-title">Evening message</h2>
+        <label class="choice evening"><input class="check" type="checkbox" id="texts" name="texts" value="on" checked> <span>Text me tomorrow’s list <span class="hint">One message, the evening before each day you bake.</span></span></label>
+        <div class="field">
+          <label for="text-time">Send it at</label>
+          <select class="input w-time" id="text-time" name="text-time">
+            <option>15:00</option>
+            <option>16:00</option>
+            <option>17:00</option>
+            <option selected>18:00</option>
+            <option>19:00</option>
+            <option>20:00</option>
+            <option>21:00</option>
+          </select>
+        </div>
+      </section>
+
+      <div class="save">
+        <p class="status" id="status" role="status" data-state="fix">
+          <svg class="icon icon-fix" viewBox="0 0 20 20" aria-hidden="true"><use href="#icon-fix"/></svg>
+          <svg class="icon icon-saved" viewBox="0 0 20 20" aria-hidden="true"><use href="#icon-saved"/></svg>
+          <span id="status-words">Check your mobile number, then save.</span>
+        </p>
+        <button class="btn" type="submit">Save settings</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<svg width="0" height="0" hidden>
+  <symbol id="icon-fix" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1a9 9 0 1 1 0 18a9 9 0 0 1 0-18ZM8.75 5v6.5h2.5V5ZM8.75 13v2.5h2.5V13Z"/></symbol>
+  <symbol id="icon-saved" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1a9 9 0 1 1 0 18a9 9 0 0 1 0-18ZM5.9 9.2L4.3 10.9L8.7 15.2L15.8 7.6L14.1 6L8.6 11.9Z"/></symbol>
+</svg>
+
+<script>
+(function () {
+  var KEY = 'morningloaf-settings';
+  var form = document.getElementById('settings');
+  var status = document.getElementById('status');
+  var words = document.getElementById('status-words');
+  var texts = document.getElementById('texts');
+  var time = document.getElementById('text-time');
+
+  /* ---- what is wrong with a value: '' when nothing is ---- */
+
+  function digitsOf(value) {
+    return value.replace(/\D/g, '').replace(/^(00)?44/, '0').replace(/^00/, '0');
+  }
+  function mobileProblem(value, wantsTexts) {
+    if (!value.trim()) return wantsTexts ? 'Add your mobile number, or untick the evening message below.' : '';
+    var digits = digitsOf(value);
+    if (digits.length !== 11) return 'This number has ' + digits.length + (digits.length === 1 ? ' digit' : ' digits') + ' and a UK mobile has 11. Check it and type it again.';
+    return digits.slice(0, 2) === '07' ? '' : 'A UK mobile number starts with 07. Check it and type it again.';
+  }
+  function emailProblem(value) {
+    if (!value.trim()) return 'Add your email address.';
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? '' : 'This address is not complete. It looks like name@bakery.com.';
+  }
+  function needs(message) {
+    return function (value) { return value.trim() ? '' : message; };
+  }
+
+  var checks = [
+    { id: 'bakery-name', called: 'bakery name', problem: needs('Add the name of your bakery.') },
+    { id: 'postcode', called: 'postcode', problem: needs('Add your postcode, so we know which weather is yours.') },
+    { id: 'your-name', called: 'name', problem: needs('Add your name.') },
+    { id: 'email', called: 'email', problem: emailProblem },
+    { id: 'mobile', called: 'mobile number', problem: function (value) { return mobileProblem(value, texts.checked); } },
+    { id: 'days', called: 'baking days', problem: function () { return form.querySelector('[name="days"]:checked') ? '' : 'Tick at least one day.'; } }
+  ];
+
+  /* ---- showing it ---- */
+
+  function show(check) {
+    var control = document.getElementById(check.id);
+    var line = document.getElementById(check.id + '-problem');
+    var message = check.problem(control.value || '');
+    line.hidden = !message;
+    line.querySelector('span').textContent = message;
+    if (control.matches('.input')) {
+      if (message) control.setAttribute('aria-invalid', 'true');
+      else control.removeAttribute('aria-invalid');
+    }
+    return !message;
+  }
+  function shownWrong() {
+    return checks.filter(function (check) { return !document.getElementById(check.id + '-problem').hidden; });
+  }
+  function say(state, message) {
+    status.dataset.state = state;
+    if (words.textContent !== message) words.textContent = message;
+  }
+  function sayWhatIsLeft() {
+    var wrong = shownWrong().map(function (check) { return check.called; });
+    if (!wrong.length) return say('changed', 'You have changes to save.');
+    var last = wrong.pop();
+    say('fix', 'Check your ' + (wrong.length ? wrong.join(', ') + ' and ' : '') + last + ', then save.');
+  }
+  function matchTime() { time.disabled = !texts.checked; }
+
+  /* ---- keeping it ---- */
+
+  function restore() {
+    var kept = null;
+    try { kept = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* nothing readable is kept: show the page as it came */ }
+    if (!kept) return;
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name) return;
+      var values = kept[el.name] || [];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = values.indexOf(el.value) !== -1;
+      else if (values.length) el.value = values[0];
+    });
+    checks.forEach(show);
+    say('saved', 'Everything is saved.');
+  }
+  function keep() {
+    time.disabled = false; /* a disabled field is left out, and the hour should survive */
+    var data = new FormData(form);
+    matchTime();
+    var kept = {};
+    data.forEach(function (value, name) { (kept[name] = kept[name] || []).push(value); });
+    localStorage.setItem(KEY, JSON.stringify(kept));
+  }
+
+  /* ---- what people do ---- */
+
+  function checkFor(el) {
+    var id = el.name === 'days' ? 'days' : el.id;
+    return checks.filter(function (check) { return check.id === id; })[0];
+  }
+  form.addEventListener('input', function (event) {
+    var check = checkFor(event.target);
+    /* while typing, a problem can only go away; a new one waits until the field is left */
+    if (check && !document.getElementById(check.id + '-problem').hidden) show(check);
+    if (event.target === texts) { matchTime(); show(checkFor(document.getElementById('mobile'))); }
+    sayWhatIsLeft();
+  });
+  form.addEventListener('change', function (event) {
+    var check = checkFor(event.target);
+    if (check) { show(check); sayWhatIsLeft(); }
+  });
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var wrong = checks.filter(function (check) { return !show(check); });
+    if (wrong.length) {
+      sayWhatIsLeft();
+      var first = document.getElementById(wrong[0].id);
+      (first.matches('.input') ? first : first.querySelector('input')).focus();
+      return;
+    }
+    try {
+      keep();
+      say('saved', 'Your settings are saved.');
+    } catch (e) {
+      say('fix', 'We could not save this. Your changes are still here, so try again.');
+    }
+  });
+
+  var dark = document.getElementById('dark');
+  dark.checked = document.documentElement.dataset.theme === 'dark';
+  dark.addEventListener('change', function () {
+    if (dark.checked) document.documentElement.dataset.theme = 'dark';
+    else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem('morningloaf-theme', dark.checked ? 'dark' : 'light'); } catch (e) { /* storage is off: it lasts until the page closes */ }
+  });
+
+  restore();
+  matchTime();
+})();
+</script>
+</body>
+</html>
