@@ -229,14 +229,15 @@ def marks(argv, about):
     return 1 if found else 0
 
 
-def _system(path, families):
-    """The system one direction file asks for."""
+def _system(path, families, called=""):
+    """The system one direction file asks for. called leads a refusal, where
+    the command reads more than one file."""
     from . import new_brand
 
     try:
         return new_brand.build(new_brand.parse_request(_read(path), families))
     except new_brand.RequestError as why:
-        raise project.UsageError("%s: %s" % (_shown(path), why)) from why
+        raise project.UsageError(called + str(why)) from why
 
 
 def _brief(path):
@@ -292,7 +293,7 @@ def directions(argv, about):
         raise project.UsageError("%s has a brand already, and petals only reads a brand that exists" % root)
     brief, families, (_, history) = _brief(a.brief), _families(), _history()
     try:
-        made = {label: _system(path, families) for label, path in zip(labels, a.request)}
+        made = {label: _system(path, families, label + ": ") for label, path in zip(labels, a.request)}
     except new_brand.RuleError as why:
         _say("petals directions: %s" % why)
         return 1

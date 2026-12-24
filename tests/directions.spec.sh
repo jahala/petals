@@ -97,7 +97,7 @@ for rpath in sorted(glob.glob(os.path.join(fx, "*.request.json"))):
     floors = FLOORS[req["contrast"]]
     themes = ("light", "dark")
 
-    ok(sysm.get("name") == req["name"] and sysm.get("prefix") == "--%s-" % req["name"],
+    ok(sysm.get("name") == req["name"] and sysm.get("prefix") == "--%s-" % req["name"].lower(),
        "%s: name and prefix come from the request" % base)
     missing = ["%s.%s" % (t, r) for t in themes for r in ROLES if r not in sysm.get(t, {})]
     ok(not missing, "%s: both palettes carry every role" % base, missing)
@@ -197,7 +197,17 @@ bad() {
   if [ "$code" -eq 2 ] && [ "$lines" -eq 1 ] && [ ! -s "$P/bad.out" ] && [ "$named" -eq 1 ]; then pass "a request with $3 exits 2 naming $1"
   else fail "a request with $3 exits 2 naming $1 (exit $code, $lines line(s): $(head -1 "$P/bad.err"))"; fi
 }
-bad name "{\"name\": \"Quince\", \"key\": {\"hue\": 40}, $GOOD}" "an uppercase name"
+bad name "{\"name\": \"a | b\", \"key\": {\"hue\": 40}, $GOOD}" "a name that would break a table"
+bad name "{\"name\": \"月光\", \"key\": {\"hue\": 40}, $GOOD}" "a name with no letter to start a token with"
+# a name is written as its owner writes it; the prefix is what CSS can hold of it
+while IFS='|' read -r name prefix; do
+  printf '{"name": "%s", "key": {"hue": 40}, %s}' "$name" "$GOOD" > "$P/named.json"
+  is "$name keeps its spelling and gives $prefix" "$("$PETALS" system "$P/named.json" | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d["name"]+"|"+d["prefix"])')" "$name|$prefix"
+done <<'NAMES'
+DovreFall|--dovrefall-
+The Doorman Fallacy|--thedoormanfallacy-
+Blåbærtrøst|--blabaertrost-
+NAMES
 bad loudness "{\"name\": \"q\", \"key\": {\"hue\": 40}, \"loudness\": \"medium\", ${GOOD#*, }}" "an unknown loudness"
 bad density "{\"name\": \"q\", \"key\": {\"hue\": 40}, \"loudness\": \"quiet\", \"neutrals\": \"warm\", \"contrast\": \"standard\", \"shape\": \"soft\"}" "no density"
 bad key.within "{\"name\": \"q\", \"key\": {\"hex\": \"#336699\", \"hold\": \"bounded\"}, $GOOD}" "a bounded hold and no distance"

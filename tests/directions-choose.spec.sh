@@ -80,6 +80,8 @@ t "naming the project" 'new-lantern .*fernway' "$out"
 python3 -I -c 'import json,sys; h=json.load(open(sys.argv[1])); json.dump([dict(h[0], name="p%d" % i) for i in range(20)], open(sys.argv[1], "w"))' "$H"
 "$PETALS" system "$P/req/new-dusk.json" --write "$P/tarn.brand" >/dev/null 2>&1
 is "the history keeps the last twenty and drops the oldest" "$(python3 -I -c 'import json,sys; h=json.load(open(sys.argv[1])); print(len(h), h[0]["name"], h[-1]["name"])' "$H")" "20 p1 tarn"
+printf '{"name": 3}' > "$P/req/broken.json"
+t "a direction petals cannot read is named" 'petals directions: broken: ' "$(three broken)"
 cp "$P/req/dusk.json" "$P/req/a dusk.json"
 out=$(three "a dusk"); is "a file name that cannot be a page's name exits 2" "$?" 2
 mkdir "$R/.brand"; out=$(three dusk); is "a project that has a brand gets no directions" "$?" 2; rmdir "$R/.brand"
