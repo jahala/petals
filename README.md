@@ -67,6 +67,12 @@ a deck) or from a central brand repository:
 /petals init --from github.com/yourcompany/brand
 ```
 
+A project with no brand at all can make one: `/petals init --new`. The agent
+asks what the product is for, then shows you three directions as whole pages,
+by day and by night. You pick one, and then a logo from three. petals does the
+arithmetic (contrast, scales, night colours) and marks every value it chose, so
+you can change any of them.
+
 Extraction writes `.brand/`: seven markdown files (colors, typography,
 layout, components, voice, identity, DESIGN), two token files derived from
 them (`tokens.css`, `tokens.json`) and a byte-for-byte copy of your logo.
@@ -154,10 +160,10 @@ new version flags that the old one did not.
 
 ## Scope
 
-- petals reads the brand you have; it does not design.
+- A brand you have is only read. petals helps make one only when there is none.
 - It checks rules in files, not rendered layouts.
 - A missing value is flagged for a person, never approximated.
-- The brand is your designers'. petals carries their decisions.
+- Your designers' decisions stand. petals carries them.
 
 ## Development
 

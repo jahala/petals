@@ -1,5 +1,7 @@
 # /petals init
 
+A project with no brand anywhere, and no style in its code, starts with `/petals init --new`: `references/invent.md`.
+
 ## From a folder of guidelines or a website
 
 Follow `references/extraction-guide.md`. Its rules in short:

@@ -7,6 +7,7 @@ description: >-
   - Checking if generated code/copy is on-brand (colors match palette, typography follows hierarchy, voice follows rules)
   - Extracting brand assets into a structured .brand/ directory from source files (PDFs, images, markdown, JSON)
   - Setting up or updating a project's brand context from a central brand repository
+  - Making a brand and a logo for a project that has none
   - Any creative work where brand consistency matters: colors, typography, voice, UI, copy, compliance
 ---
 
@@ -27,7 +28,7 @@ Read only the `.brand/` files the task needs:
 
 A brand can be a family. When `.brand/products/<product>/` exists, read the product's file after the umbrella's: the product layer holds only its differences, and everything else comes from the umbrella. See `references/brand-architecture.md`.
 
-If there is no `.brand/`, say so and offer `/petals init` (from a folder of guidelines) or `/petals init --from <brand repo>`. Do not guess a brand.
+If there is no `.brand/`, say so and offer `/petals init` (from a folder of guidelines), `/petals init --from <brand repo>`, or `/petals init --new` when the project has no brand anywhere. Do not guess a brand.
 
 ## Hard rules
 
@@ -35,7 +36,7 @@ These are not negotiable. Breaking one is a brand error.
 
 1. **Colours from the palette only.** Every colour in what you build matches a value in `.brand/colors.md`. Never use a colour because it looks close. In a product, another product's accent is a warning: accents mark products.
 2. **Type from the brand.** Heading and body faces, weights and sizes match `.brand/typography.md`. No substitutes.
-3. **Logos from the assets.** Never invent, redraw or describe a logo. Use a file from `.brand/assets/`, or leave the logo out.
+3. **Logos from the assets.** Never draw or describe one on a page. Use a file from `.brand/assets/`, or leave the logo out.
 4. **Voice rules.** Copy uses none of the forbidden terms in `.brand/voice.md` and follows its tone, grammar and terminology.
 5. **Reuse, never rebuild.** When a contract in `.brand/components/` covers the control you need, use the component from its home. Write a contract before you build a new shared control. See `references/components.md`.
 6. **The brand wins.** When the brand and a framework default disagree, override the default: CSS framework config, resets and component library styles.
@@ -56,6 +57,7 @@ Fix every error. Exit 0 is clean or warnings only, and 1 is at least one error. 
 |---------|--------------|------|
 | `/petals init <folder>` | Extract a brand from a folder of guidelines into `.brand/` | `references/init.md`, `references/extraction-guide.md` |
 | `/petals init --from <repo-url>` | Fetch `.brand/` from a central brand repository | `references/init.md` |
+| `/petals init --new` | Invent a brand and a logo with the owner | `references/invent.md` |
 | `/petals check [file]` | Check a file against the brand; with no file, see whether the brand has a newer version (`petals drift`) | `references/check.md`, `references/update.md` |
 | `/petals voice <text>` | Check copy against `.brand/voice.md` | `references/voice-guide.md` |
 | `/petals color <name>` | Look up a colour in `.brand/colors.md` | `.brand/colors.md` |
