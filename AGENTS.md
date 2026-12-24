@@ -8,7 +8,7 @@ petals is an agent skill and a command that give coding agents a brand to work i
 - The plan is `docs/plans/2026-11-05-petals-roadmap.md`. Open work is in the GitHub issues.
 - What an agent in another project reads is `petals/SKILL.md` and `petals/references/`. Every word there costs that agent context.
 - Test while you work with `bash tests/run-all.sh <name>`. Run everything once before you push, with `JOBS=8 bash tests/run-all.sh`.
-- Do not tag or release. Jan decides that.
+- The lead decides releases (D-13) and follows "Releases" in `docs/engineering.md`. A helper agent never tags or releases.
 
 <!-- tend2:begin -->
 ## tend2 — this project plans on loops
