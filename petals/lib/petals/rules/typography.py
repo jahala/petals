@@ -10,6 +10,7 @@ _BOLD_BY_DEFAULT = re.compile(r"(?:^|[ ,>+~])(?:h[1-6]|b|strong|th)(?=[ ,.:#\[>+
 _HEADING = re.compile(r"(?:^|[ ,>+~])(h[1-6])(?=[ ,.:#\[>+~]|$)")
 _ROLES = (("heading", r"head|display"), ("code", r"code|mono"), ("interface", r"interface|\bui\b|-ui"), ("body", r"body|text|sans"))
 _WEIGHTS = {"normal": 400, "bold": 700}
+_IS_ROOT = re.compile(r"html|:root")
 
 
 def check(subject):
@@ -139,13 +140,15 @@ def _face(family, faces, by_role):
 # ---- type sizes -----------------------------------------------------------------------------------
 
 def _sizes(page, brand):
-    """Arbitrary sizes in utility classes, text-[13px], against the type scale."""
+    """Sizes written out, in CSS or as text-[13px], against the type scale. The
+    root's own size is what rem is measured in, so it is no step."""
     if not brand.type_sizes:
         return
-    for d in page.utilities:
-        if d.name == "font-size":
-            for size, _ in cssvalues.lengths(d.value, brand.root_px):
-                if size not in brand.type_sizes:
-                    near = " or ".join("%spx" % cssvalues.number(s) for s in scale_neighbours(size, brand.type_sizes) if s is not None)
-                    yield warning("typography/type-scale", page.line(d.start), "%spx is off the type scale (typography.md Type Scale).%s"
-                                  % (cssvalues.number(size), did_you_mean(near)), near)
+    for d, block in page.declarations:
+        if d.name not in ("font-size", "font") or (block and _IS_ROOT.fullmatch(block.selector.strip())):
+            continue
+        for size, _ in cssvalues.lengths(d.value.split("/")[0], brand.root_px):  # font: size/line-height
+            if size and size not in brand.type_sizes:
+                near = " or ".join("%spx" % cssvalues.number(s) for s in scale_neighbours(size, brand.type_sizes) if s is not None)
+                yield warning("typography/type-scale", page.line(d.start), "%spx is off the type scale (typography.md Type Scale).%s"
+                              % (cssvalues.number(size), did_you_mean(near)), near)

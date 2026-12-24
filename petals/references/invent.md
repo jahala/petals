@@ -30,7 +30,9 @@ A question nobody answered stays out of the brief. petals writes `undecided` in 
   "audience": "People with two to ten hives and a day job",
   "tone": ["calm", "exact", "never alarming"],
   "avoid": [{"term": "smart hive", "reason": "It promises more than a scale and a thermometer do", "use_instead": "hive monitor"}],
+  "never": ["Never look like a farm supplier's catalogue"],
   "sample": {
+    "headline": "Know which hive needs you today",
     "action": "See today's hives",
     "second": "Add a hive",
     "field": "Hive name",
@@ -44,15 +46,18 @@ A question nobody answered stays out of the brief. petals writes `undecided` in 
 }
 ```
 
+`avoid` holds words, and needs a `use_instead` only when the owner has one: without it the check says "say it another way". `never` holds the looks and habits that would be wrong; they open the Don't list. `headline` is what the page would say at the top, where `job` is a note to ourselves. Take the example sentences you write in `voice.md` later from these words too.
+
 It may also hold `industry`, `tagline`, `website`, `story`, and `fixed_face` when the owner has settled the heading face.
 
 ## 3. Draft three directions
 
-Each direction is a different answer to "what is this product to these people?". Find the three ideas first and give each a one-word name; the colours and faces follow from them. Three moods of one idea are no choice.
+Each direction is a different answer to "what is this product to these people?". Find the three ideas first; the colours and faces follow from them. Three moods of one idea are no choice. Name each file after its idea in one word, `lantern.json`. `name` inside it is the project's own name, the same in all three.
 
 ```json
 {
   "name": "Skep",
+  "idea": "A field notebook that has been out in the rain.",
   "key": {"hue": 95},
   "loudness": "quiet",
   "neutrals": "warm",
@@ -68,6 +73,8 @@ Each direction is a different answer to "what is this product to these people?".
 | `key` | `{"hue": 0 to 360}`, or the owner's colour: `{"hex": "#…", "hold": "exact"}`, `"flexible"`, or `"bounded"` with `"within"`, how far it may move |
 | `loudness` | `quiet`, `balanced`, `loud`: how strong the colours are and how big the headings get |
 | `neutrals` | `warm`, `neutral`, `cool` |
+| `idea` | one sentence the owner reads beside the page; it opens `DESIGN.md`. May be left out |
+| `text` | `standard`, or `large` for 18px body text when readers need it bigger. May be left out |
 | `contrast` | `standard`, or `high` when the audience needs it |
 | `shape` | `sharp`, `soft`, `round` |
 | `density` | `compact`, `roomy` |
@@ -75,6 +82,7 @@ Each direction is a different answer to "what is this product to these people?".
 
 - **Take the choice from the brief.** Be able to say, for each field, which answer led to it. A dashboard read all day and a festival poster do not share a density.
 - **Pick faces for this product.** The first families that come to mind are the ones every agent picks. Read down the table for the category you need and look at a few. Check that the face has the letters of the owner's language.
+- **Spread them.** Any two directions differ in at least two of loudness, neutrals, shape and density, have their own heading face, and have key colours nobody takes for each other.
 - **Keep what is fixed.** The owner's own colour goes into all three as `exact` unless they said it may move.
 
 ## 4. Let the owner choose
@@ -83,7 +91,7 @@ Each direction is a different answer to "what is this product to these people?".
 petals directions <one>.json <two>.json <three>.json --brief brief.json
 ```
 
-It refuses a set whose directions are too alike, or too close to a project made lately, and says which. Change the idea, not one field until it passes. Then it opens the three pages in the owner's browser and prints the command that writes each one.
+It refuses a set whose directions are too alike, or too close to a project made lately, and says which. Change the idea, not one field until it passes. Then it opens the three pages in the owner's browser and prints the command that writes each one. A `LOOK` line names two colours people may take for one. Between an action and an error it is worth another hue; elsewhere a word or an icon is enough.
 
 Ask which one they would use. "None of these" is a useful answer: ask what is wrong with the nearest one, add that to the brief, and draft three new ones.
 
@@ -95,7 +103,7 @@ petals system <picked>.json --brief brief.json --write .brand
 
 Read every file it wrote as the owner will. Then:
 
-- Each `LOOK` line names two colours people may take for one. Where a page uses both, add a word or an icon.
+- A `LOOK` line about colours asks for a word or an icon wherever a page uses both. One about a recent project means the two would look related: tell the owner, and draft again if that is wrong.
 - A line marked `generated` is petals' choice. When the owner replaces a value, the mark goes with it.
 - Leave `undecided` where it stands, and tell the owner which ones are theirs to answer.
 

@@ -19,14 +19,15 @@ from .new_brand import RequestError
 
 FORMS = ("DESIGN.md", "colors.md", "components.md", "identity.md", "layout.md", "typography.md", "voice.md")
 UNDECIDED = "undecided"
+PHONE = 0.8  # the largest heading on a phone, as a share of its full size, and never as small as the next level
 MARK = "\0"  # becomes the comment once the form's own comments are gone
 CSS_MARK = " /* generated */"
 WEIGHTS = {300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold"}
-BRIEF = {"job": str, "audience": str, "industry": str, "tagline": str, "website": str, "story": str, "tone": list, "avoid": list}
+BRIEF = {"job": str, "audience": str, "industry": str, "tagline": str, "website": str, "story": str, "tone": list, "avoid": list, "never": list}
 # What a brief may add for the page the owner judges by; it is in no brand file.
 # sample: words from the product, drafted by whoever draws the directions.
 FOR_THE_CHOICE = {"fixed_face": str, "sample": dict}
-SAMPLE = {"action": str, "second": str, "field": str, "hint": str, "error": str, "cards": list}
+SAMPLE = {"headline": str, "action": str, "second": str, "field": str, "hint": str, "error": str, "cards": list}
 
 _BLANK = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
 _NUMBER = re.compile(r"_(\d+)$")
@@ -48,8 +49,10 @@ def parse_brief(text):
         raise RequestError("brief.sample.cards", "must be a list of {title, text}")
     if any(not isinstance(t, str) for t in brief.get("tone", [])):
         raise RequestError("brief.tone", "must be a list of words")
-    if any(not isinstance(a, dict) or set(a) != {"term", "reason", "use_instead"} for a in brief.get("avoid", [])):
-        raise RequestError("brief.avoid", "must be a list of {term, reason, use_instead}")
+    if any(not isinstance(a, dict) or "term" not in a or not set(a) <= {"term", "reason", "use_instead"} or not all(isinstance(v, str) and v for v in a.values()) for a in brief.get("avoid", [])):
+        raise RequestError("brief.avoid", "must be a list of {term, reason, use_instead}; leave out a reason or a replacement nobody gave")
+    if any(not isinstance(n, str) or not n for n in brief.get("never", [])):
+        raise RequestError("brief.never", "must be a list of sentences")
     return brief
 
 
@@ -152,7 +155,7 @@ def _prepared(name, form, system):
     extractor turned into statements. A sentence that moved raises KeyError."""
     swaps = {
         "colors.md": _colour_rows(system),
-        "DESIGN.md": [("| Wide | {{BP_WIDE}} | {{LAYOUT_WIDE}} | {{COLS_WIDE}} |\n", "")],
+        "DESIGN.md": [("- {{DONT_1}}\n", "- {{NEVER_1}}\n- {{DONT_1}}\n"), ("| Wide | {{BP_WIDE}} | {{LAYOUT_WIDE}} | {{COLS_WIDE}} |\n", "")],
         "layout.md": [('State the rule if the scale is generative (e.g. "multiples of 4px").', "Every step is a multiple of 4px." + MARK)],
         "components.md": [("State the shadow colour policy (for example ink-tinted, never pure black)\nand the full CSS value of each recipe.",
                            "Shadows are tinted with the text colour by day and with the background by night, never pure black." + MARK),
@@ -176,6 +179,7 @@ def _title(role):
 
 def _colour_rows(system):
     light, dark, prefix = system["light"], system["dark"], system["prefix"]
+    reading, large = (("%.1f" % system["floors"][k]).replace(".0", "") for k in ("reading", "large"))
     extra = [r for r in ("primary-text", "on-primary") if r in light]
     uses = {"primary-text": "Words in the primary colour, where the primary itself is too light or too dark to read",
             "on-primary": "Text and icons on a primary fill"}
@@ -184,8 +188,11 @@ def _colour_rows(system):
     css = "  --{{PREFIX}}-border: {{%s}};\n"
     signals = ["error", "success", "warning", "info"]
     return [
+        ("Body text meets 4.5:1 against its background; labels and large display type meet 3:1.", "Body text meets %s:1 against its background; large display type meets %s:1." % (reading, large)),
+        ("**reading** at least 4.5:1", "**reading** at least %s:1" % reading), ("**large** at least 3.0:1", "**large** at least %s:1" % large),
         (border, border + "".join("| %s | %s | %s | %s | %s |%s\n" % (_title(r), light[r], _rgb(light[r]), UNDECIDED, uses[r], MARK) for r in extra)),
-        (night, night + "".join("| %s | %s | %s |%s\n" % (_title(r), light[r], dark[r], MARK) for r in extra + signals)),
+        (night, night + "".join("| %s | %s | %s |%s\n" % (_title(r), light[r], dark[r], MARK) for r in extra + signals)
+         + "\n`data-theme=\"dark\"` on `<html>` turns the dark theme on. Follow the device (`prefers-color-scheme`) until the reader chooses, and keep what they chose.%s\n" % MARK),
         (css % "COLOR_BORDER_HEX", css % "COLOR_BORDER_HEX" + "".join("  %s%s: %s;%s\n" % (prefix, r, light[r], CSS_MARK) for r in extra)),
         (css % "BORDER_DARK", css % "BORDER_DARK" + "".join("  %s%s: %s;%s\n" % (prefix, r, dark[r], CSS_MARK) for r in extra + signals)),
     ]
@@ -235,11 +242,16 @@ def _values(system):
         jobs = [job for job, has in (("body text", weight == body["weights"][0]), ("emphasis, buttons and labels", weight in body["weights"][1:]),
                                      ("headings", weight in head["weights"]), ("code", weight in code["weights"])) if has]
         out.update({"WEIGHT_" + called.upper(): weight, "WEIGHT_%s_USAGE" % called.upper(): ", ".join(jobs).capitalize()})
-    for at, share in (("MOBILE", 0.8), ("TABLET", 0.9), ("DESKTOP", 1)):
-        out.update({"SCALE_" + at: "%g" % share, "SIZE_BODY_" + at: "1rem", "SIZE_H1_" + at: _rem("%dpx" % round(int(levels["h1"]["size"][:-2]) * share))})
+    # the largest heading grows with the window, up to the width of the full layout
+    h1, wide = int(levels["h1"]["size"][:-2]), int(system["layout"]["breakpoints"]["wide"][:-2])
+    phone = max(round(h1 * PHONE), round((h1 + int(levels["h2"]["size"][:-2])) / 2))
+    small, grows, full, part = _rem("%dpx" % phone), "%.2fvw" % (100 * h1 / wide), _rem("%dpx" % h1), "%.2g" % (phone / h1)
+    for at, share, size in (("MOBILE", part, small), ("TABLET", part + " to 1", "%s, at least %s" % (grows, small)), ("DESKTOP", "1", full)):
+        out.update({"SCALE_" + at: share, "SIZE_BODY_" + at: _rem(levels["body"]["size"]), "SIZE_H1_" + at: size})
     for level, about in (("h1", "Page titles"), ("h2", "Section headings"), ("h3", "Subsections"), ("body", "Body text"), ("small", "Secondary text"), ("caption", "Labels and captions")):
         key, at = level.upper(), levels[level]
         out.update({"SIZE_" + key: _rem(at["size"]), "LINE_" + key: "%g" % at["line"], "WEIGHT_" + key: head["weights"][0] if level[0] == "h" else body["weights"][0], "USE_" + key: about, "TRACKING_" + key: "normal"})
+    out["SIZE_H1"] = "clamp(%s, %s, %s)" % (small, grows, full)
     out["FONT_STYLESHEET_URL"] = stylesheet(faces)
     out.update(PAIRING_USE_1="Everything")
     # layout and surface
@@ -282,7 +294,11 @@ def _owned(system, brief, chosen):
         out.update(PERSONALITY_TRAIT=brief["tone"], VISUAL_ATTRIBUTE=brief["tone"])
     if "avoid" in brief:
         for blank, field in (("FORBIDDEN_TERM", "term"), ("FORBIDDEN_REASON", "reason"), ("FORBIDDEN_ALT", "use_instead")):
-            out[blank] = [a[field] for a in brief["avoid"]]
+            out[blank] = [a.get(field, UNDECIDED) for a in brief["avoid"]]
+    if "never" in brief:
+        out["NEVER"] = brief["never"]
+    if "idea" in system["request"]:
+        out["VISUAL_THEME"] = system["request"]["idea"]
     key = system["request"]["key"]
     for theme, blank in (("light", "COLOR_PRIMARY_HEX"), ("dark", "PRIMARY_DARK")):
         if key.get("hex") == system[theme]["primary"]:
@@ -315,7 +331,7 @@ def _receipt(system, brief):
     for field in BRIEF:
         value = brief.get(field, UNDECIDED)
         if field == "avoid" and field in brief:
-            value = "; ".join("%s (%s), use %s" % (a["term"], a["reason"], a["use_instead"]) for a in value)
+            value = "; ".join(a["term"] + (" (%s)" % a["reason"] if "reason" in a else "") + (", use %s" % a["use_instead"] if "use_instead" in a else "") for a in value)
         lines.append("- %s: %s" % (field, ", ".join(value) if isinstance(value, list) else value))
     asked = dict(system["request"], faces={role: face["family"] for role, face in system["faces"].items()})
     lines += ["", "## Direction", "", "```json", json.dumps(asked, indent=2, ensure_ascii=False), "```", "", "## Look at these", ""]

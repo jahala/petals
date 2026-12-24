@@ -94,4 +94,24 @@ trash "$R/.brand"
 printf 'not json' > "$H"
 out=$(go "$P/req/lantern.json" "$P/req/contour.json" "$P/req/dusk.json"); is "a broken history is said, never read as empty" "$?" 3
 t "with its path" 'directions\.json' "$out"
+# ---- what the owner needs to know to choose ----
+python3 -I - "$P/req" "$FX/fernway.brief.json" <<'PY'
+import json, sys
+at = sys.argv[1]
+for n, idea in (("lantern", "A light carried along the path"), ("contour", "The map itself"), ("dusk", "The hour to turn back")):
+    r = json.load(open("%s/%s.json" % (at, n))); r["idea"] = idea; json.dump(r, open("%s/idea-%s.json" % (at, n), "w"))
+b = json.load(open(sys.argv[2])); b["sample"]["headline"] = "Walk far, and be home by dark"
+json.dump(b, open(at + "/words.json", "w"))
+PY
+XDG_STATE_HOME="$P/fresh"; export XDG_STATE_HOME
+out=$(go "$P/req/idea-lantern.json" "$P/req/idea-contour.json" "$P/req/idea-dusk.json" --brief "$P/req/words.json"); is "directions with an idea and a headline are shown" "$?" 0
+board=$(cat "$R/.petals-review/directions/index.html" 2>/dev/null)
+t "the board says the idea behind each one" 'A light carried along the path' "$board"
+t "the page opens with the headline, not the job" '<h1>Walk far, and be home by dark</h1>' "$(cat "$R/.petals-review/directions/idea-dusk.html" 2>/dev/null)"
+t "colours a person may mix up are named before the choice" '^LOOK idea-[a-z]+: [a-z-]+ and [a-z-]+ \((light|dark)\) may be taken' "$out"
+# two projects made at the same time never see each other's directions
+"$PETALS" system "$P/req/face.json" --write "$P/first.brand" >/dev/null 2>&1
+python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); r["name"]="tarn"; json.dump(r,open(sys.argv[2],"w"))' "$P/req/face.json" "$P/req/twin.json"
+out=$("$PETALS" system "$P/req/twin.json" --write "$P/second.brand" 2>&1); is "the owner's choice is still written" "$?" 0
+t "with a word about the project it resembles" '^LOOK tarn sets headings in Young Serif, as the recent project fernway does' "$out"
 finish

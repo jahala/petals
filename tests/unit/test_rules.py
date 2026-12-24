@@ -55,10 +55,10 @@ class Contrast(unittest.TestCase):
     def test_the_floor_follows_the_size(self):  # 60
         by = brand([("colors.md", "| 4.26 | large |", "| 4.26 | labels |")])
         pair = "color:#9A6A12;background:%s" % PAPER
-        self.assertEqual(css(".a{%s;font-size:13px}" % pair, by=by), ["error color/contrast 1"])
+        self.assertEqual(css(".a{%s;font-size:0.75rem}" % pair, by=by), ["error color/contrast 1"])
         self.assertEqual(css(".a{%s}" % pair, by=by), ["warning color/contrast 1"])
-        self.assertEqual(css(".a{%s;font-size:1.5rem}" % pair, by=by), [])
-        self.assertEqual(css(".a{%s;font-size:19px;font-weight:700}" % pair, by=by), [])
+        self.assertEqual(css(".a{%s;font-size:2rem}" % pair, by=by), [])
+        self.assertNotIn("color/contrast", " ".join(css(".a{%s;font-size:19px;font-weight:700}" % pair, by=by)))
 
 
 class Surface(unittest.TestCase):
@@ -125,6 +125,21 @@ class Typography(unittest.TestCase):
         self.assertEqual(judge("p.html", (page % "html{font-synthesis:none}").replace("400}", "700}"), by=by), ["error typography/faux-style 1"])
 
 
+    def test_a_size_off_the_scale_in_plain_css(self):
+        for off in ("font-size:2.3rem", "font-size:19px", "font:600 19px/1.2 Fraunces, serif"):
+            self.assertEqual(css("h1{%s}" % off), ["warning typography/type-scale 1"], off)
+        for on in ("font-size:3rem", "font-size:48px", "font-size:1.2em", "font-size:var(--larch-text-h1)", "font:400 1rem/1.7 Inter, sans-serif"):
+            self.assertEqual(css("h1{%s}" % on), [], on)
+
+    def test_the_root_size_is_the_ruler_not_a_step(self):
+        self.assertEqual(css("html{font-size:17px}"), [])
+        self.assertEqual(css("@media (max-width: 640px){:root{font-size:17px}}"), [])
+
+    def test_a_phone_size_the_brand_states_is_on_the_scale(self):
+        self.assertEqual(css("h1{font-size:2.25rem}"), [])
+        self.assertEqual(css("h1{font-size:2.25rem}", by=brand([("typography.md", "| 2.25rem |", "| 2rem |")])), ["warning typography/type-scale 1"])
+
+
 class Tokens(unittest.TestCase):
     TOKENS = {"tokens.css": ":root {\n  --larch-primary: #2F6B4F;\n  --larch-accent: #C98A1B;\n}\n[data-theme=\"dark\"] {\n  --larch-primary: #7FC29B;\n}\n"}
 
@@ -142,6 +157,16 @@ class Tokens(unittest.TestCase):
 
 
 class Access(unittest.TestCase):
+    BUTTON = '<%s><li><button type="button"></button></li></%s>'
+
+    def test_a_script_names_what_a_template_holds(self):
+        self.assertEqual(judge("p.html", self.BUTTON % ("ul", "ul")), ["error access/unnamed-button 1"])
+        self.assertEqual(judge("p.html", self.BUTTON % ("template", "template")), [])
+        self.assertEqual(judge("p.html", "<template><p></p></template>" + self.BUTTON % ("ul", "ul")), ["error access/unnamed-button 1"])
+
+    def test_a_vue_template_is_the_page_itself(self):
+        self.assertEqual(judge("p.vue", self.BUTTON % ("template", "template")), ["error access/unnamed-button 1"])
+
     def test_focus_taken_away_where_it_arrives(self):  # 41
         away = ".p:focus-visible{outline:none}.q:focus-visible{outline:2px solid #2F6B4F}"
         self.assertEqual(css(away), ["error access/focus-removed 1"])

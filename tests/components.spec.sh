@@ -26,6 +26,10 @@ done
 is "eight contracts" "$(LC_ALL=C ls "$R/.brand/components" | tr '\n' ' ')" "button.md checkbox.md input.md link.md radio.md select.md textarea.md toggle.md "
 
 # ---- a contract, its stylesheet and its page say the same ----
+sized=$(awk '/^\.check, \.radio, \.toggle [{]/ { on = 1 } on && /(width|height): 1\.5em/ { n++ } /^[}]/ { on = 0 } END { print n + 0 }' "$R/src/controls.css")
+is "a tick box is a target of 24 pixels" "$sized" 2
+last=$(grep -nE '^\.input(\[aria-invalid="true"\])?(:focus-visible)? \{.*border-color' "$R/src/controls.css" | tail -1)
+t "a wrong field stays marked while it has the focus" 'aria-invalid="true"\]:focus-visible \{.*--fernway-error' "$last"
 t "a contract names the home it was given" '\| src/controls\.css \| \.check \| input\[type=checkbox\]' "$(cat "$R/.brand/components/checkbox.md")"
 said=$(python3 -B - "$R" petals/lib <<'PY'
 import re, sys

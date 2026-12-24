@@ -433,9 +433,17 @@ def directions(argv, about):
     print("directions: %s\nstop:       petals review --stop\nWhen the owner has picked one:" % url)
     for path in a.request:
         print("  petals system %s%s --write %s" % (_shown(path), " --brief " + _shown(a.brief) if a.brief else "", _shown(os.path.join(root, project.FOLDER))))
+    _look_twice(made)
     if not a.no_open:
         webbrowser.open(url)
     return 0
+
+
+def _look_twice(made):
+    """Name the colours of each system that people may take for one."""
+    for label, system_ in made.items():
+        for x in system_["look"]:
+            print("LOOK %s: %s and %s (%s) may be taken for one colour: %.1f" % (label, *x["roles"], x["theme"], x["apart"]))
 
 
 def system(argv, about):
@@ -470,8 +478,10 @@ def system(argv, about):
     except OSError as why:
         _say("petals system: the brand is whole, but the history of directions could not be kept: %s" % why)
     print("wrote %s: %d files" % (_shown(a.write), len(written)))
-    for x in made["look"]:
-        print("LOOK %s and %s (%s) may be taken for one colour: %.1f" % (*x["roles"], x["theme"], x["apart"]))
+    _look_twice({made["name"]: made})
+    # another project may have been written since the owner saw the directions
+    for close in spread.refusals({made["name"]: made}, history, brief.get("fixed_face", "")):
+        print("LOOK " + close)
     return 0
 
 

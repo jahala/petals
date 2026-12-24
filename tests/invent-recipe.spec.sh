@@ -44,7 +44,7 @@ for field, choices in new_brand.CHOICES.items():
     told = [w for w in re.findall(r"`([a-z]+)`", row.group(1))] if row else []
     if told != choices:
         print("%s: told %s, petals takes %s" % (field, told, choices))
-for field in list(new_brand.FIELDS) + list(brand_writer.BRIEF) + list(brand_writer.FOR_THE_CHOICE) + list(brand_writer.SAMPLE):
+for field in list(new_brand.FIELDS) + list(new_brand.OPTIONAL) + list(brand_writer.BRIEF) + list(brand_writer.FOR_THE_CHOICE) + list(brand_writer.SAMPLE):
     if '"%s"' % field not in doc and "`%s`" % field not in doc:
         print("%s is never mentioned" % field)
 PY

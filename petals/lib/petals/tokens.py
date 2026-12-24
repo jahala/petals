@@ -278,7 +278,7 @@ def _untrue_pairs(brand):
     for p in brand.pairings:
         ratio = colour.contrast(p.foreground, p.background)
         shown = "PAIR colors.md Contrast Pairings: %s on %s is %.2f:1" % (p.foreground, p.background, ratio)
-        floor = {"reading": colour.READING, "large": colour.LARGE}.get(p.kind, 0)
+        floor = brand.floors.get(p.kind, 0)
         if ratio < floor:
             out.append("%s, and %s text needs %.1f:1" % (shown, p.kind, floor))
         stated = re.match(r"~?\s*(\d+(?:\.(\d+))?)(?::1)?(?![\w.])", p.stated)

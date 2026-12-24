@@ -21,7 +21,7 @@ Picks one of several known choices.
 |-------|--------------|--------|
 | default | A bordered box on the page's colour | --p-bg, --p-text, --p-text-soft, --p-stroke-hairline, --p-radius-sm |
 | hover | The border darkens | --p-text |
-| focus visible | An outline on the border | --p-stroke-emphasis, --p-{{FOCUS}} |
+| focus visible | An outline on the border; a wrong value keeps the error colour, and the outline grows | --p-stroke-emphasis, --p-{{FOCUS}} |
 | invalid | The border turns to the error colour, with an outline to match; the message says what to do | --p-error, --p-stroke-hairline |
 | disabled | Quiet fill and border; still readable | --p-surface, --p-border, --p-text-soft |
 

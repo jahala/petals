@@ -12,7 +12,7 @@ _DUMMIES = (  # what gives a dummy away, its rule, and what to say of it
     (re.compile(r"(?<!\d)(?:\(555\) ?|555[-. ])\d{3,4}(?:[-. ]\d{4})?(?!\d)"),
      "content/dummy-contact", "{} is a dummy phone number (555). Use a real one,"),
     (re.compile(r"[a-z0-9._%+-]+@example\.(?:com|org|net)", re.I),
-     "content/dummy-contact", "{} is a dummy address (example.com). Use a real one,"),
+     "content/dummy-contact", "{} is a dummy address. Use a real one,"),
     (re.compile(r"(?<![a-z])(?:john|jane) doe(?![a-z])", re.I),
      "content/dummy-contact", "John or Jane Doe is a dummy name. Use a real one,"),
 )
