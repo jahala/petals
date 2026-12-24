@@ -84,7 +84,8 @@
      is the brand's rule for the pair: reading, large or decorative.
      petals check holds a page to the class: a reading pair under 4.5:1 or a
      large pair under 3.0:1 is an error, and a decorative pair set as words
-     is always an error. -->
+     is always an error. petals tokens --check names a row whose colours miss
+     its class, or whose ratio is not the measured one. -->
 
 Classes: **reading** at least 4.5:1 (body copy, captions, labels, anything under 24px), **large** at least 3.0:1 (type from 24px, or from 18.66px in bold), **decorative** never words (marks, fills, washes).
 

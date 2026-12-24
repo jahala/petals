@@ -15,6 +15,8 @@ from . import colour, css, cssvalues, markdown
 Accent = namedtuple("Accent", "product light night plate")
 Recipe = namedtuple("Recipe", "name value night")
 Face = namedtuple("Face", "role family weights styles synthesis")
+# One contrast pair as its row states it; kind is reading, large, decorative or "".
+Pairing = namedtuple("Pairing", "foreground background kind stated")
 Contract = namedtuple("Contract", "path home names covers")
 
 _LIGHT_ROOT = re.compile(r":root|html|:host|\.light|(?:html|:root)?\[data-theme=[\"']?light[\"']?\]")
@@ -231,15 +233,21 @@ class Brand:
         return owners
 
     @cached_property
-    def pairs(self):
-        """{(foreground, background): class} from Contrast Pairings."""
-        out = {}
+    def pairings(self):
+        """Every row of Contrast Pairings that names two colours."""
+        out = []
         for table in markdown.tables_under(self.text("colors.md"), "Contrast Pairings"):
+            ratio = table.column("ratio", "contrast")
             for row in table.rows:
                 hexes = _stated(" ".join(row))
                 if len(hexes) >= 2 and " on " in " ".join(row):
-                    out[hexes[0], hexes[1]] = _pair_class(row[-1])
+                    out.append(Pairing(hexes[0], hexes[1], _pair_class(row[-1]), row[ratio] if ratio is not None and len(row) > ratio else ""))
         return out
+
+    @cached_property
+    def pairs(self):
+        """{(foreground, background): class} from Contrast Pairings."""
+        return {(p.foreground, p.background): p.kind for p in self.pairings}
 
     # ---- layout and surface -----------------------------------------------------------------------
 

@@ -154,7 +154,7 @@ def rules(argv, about):
 def tokens(argv, about):
     p = _parser("tokens", about)
     p.add_argument("brand", nargs="?", metavar="<brand-dir>", help="default: the project's .brand")
-    p.add_argument("--check", action="store_true", help="write nothing; exit 1 and list every token the files and the markdown disagree on")
+    p.add_argument("--check", action="store_true", help="write nothing; exit 1 and list every token the files and the markdown disagree on, and every contrast pair whose row is not true")
     a = p.parse_args(argv)
     from . import tokens as engine
 

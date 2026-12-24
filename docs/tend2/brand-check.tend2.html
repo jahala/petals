@@ -85,6 +85,8 @@ Over a two-week period, PRs with agent-generated output have zero violations tha
 - [x] (code) The check judges the accessibility a page's source shows, each rule an error in every stage: an image without alt, a field without a label, a button without a name, focus removed with no :focus-visible style, zoom blocked, a clickable div; each accepted form beside them stays quiet · tests/access.spec.sh @0cad693e92d916 · by cli
 - [x] (code) Page colours written as oklch(), oklab(), rgb() or hsl() are judged like hex, on the palette and in contrast pairs; a colour outside sRGB gets its own message, and the oklch conversion is the one petals system uses (issue #42) · tests/colour-notations.spec.sh @07b4513ae8ffc4 · by cli
 - [x] (code) In an HTML page, a <script> block is program data: its colours and object literals are not judged, while style blocks, style attributes and all-script files (.tsx) stay judged (issue #74) · tests/script-scope.spec.sh @eb071ec6b226c2 · by cli
+- [ ] (code) A stylesheet kept in a script's template string is judged as CSS, a value the script fills in is not guessed, and petals gate judges a .ts, .js or .mjs file that holds one (issue #102) · tests/gate.spec.sh
+- [ ] (code) The edit-time hook, run as the guide prints it, hands findings to the agent, says when petals could not judge a page, and is silent on a clean one (issue #105) · tests/edit-hook.spec.sh
 
 ## For #shipping-developer #ai-agent
 ## Needs #ground

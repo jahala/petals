@@ -70,4 +70,18 @@ q add -A && q commit -qm change
 pq=$(cd "$Q" && "$PETALS" gate --base main~1 --format sarif 2>"$P/q.err" | python3 -I -c 'import json,sys; [print(r["ruleId"], r["locations"][0]["physicalLocation"].get("region",{}).get("startLine")) for r in json.load(sys.stdin)["runs"][0]["results"]]')
 t "a product repo: an off-palette colour fails" 'color/off-palette 1' "$pq"
 absent "a product repo: the umbrella's palette is read, so its green passes" 'color/off-palette 2' "$pq"
+
+# a script that keeps a stylesheet is a UI file (#102); its other colours are data
+S="$P/scripts"; mkdir -p "$S/src"
+s() { git -C "$S" -c user.name=t -c user.email=t@t "$@"; }
+s init -q -b main
+cp -R test/fixtures/brand-template/.brand "$S/.brand"
+s add -A && s commit -qm base
+printf 'export const CSS = `.a{color:#ff0000;\n  padding:13px}`;\n' > "$S/src/theme.ts"
+printf 'export const chart = ["#ff0000"];\n' > "$S/src/data.ts"
+s add -A && s commit -qm change
+out=$(cd "$S" && "$PETALS" gate --base main~1 --format text); is "a stylesheet in a .ts file is judged" "$?" 1
+t "its colours" 'line 1: #ff0000' "$out"
+t "and its spacing" 'line 2: .*13px' "$out"
+absent "a script without a stylesheet is left alone" 'data\.ts' "$out"
 finish

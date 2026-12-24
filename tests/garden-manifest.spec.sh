@@ -9,6 +9,8 @@ cd "$(dirname "$0")/.." || exit 1
 . tests/lib/tap.sh
 python3 -I - <<'PY'
 import json, re, subprocess, os, sys
+sys.path.insert(0, "petals/lib")
+from petals import gate
 fails = 0
 def ok(c, n):
     global fails
@@ -33,7 +35,7 @@ rev = m.get("install", {}).get("git", {}).get("rev", "")
 ok(re.fullmatch(r"[0-9a-f]{40}", rev) is not None and subprocess.run(["git", "cat-file", "-e", rev + "^{commit}"]).returncode == 0, "the git pin is a full sha this repository has")
 ok("upfront_tokens" in m.get("context", {}), "the context cost is declared (null when unmeasured)")
 cov = m.get("coverage", {})
-ok(isinstance(cov.get("languages"), list) and isinstance(cov.get("kinds"), list) and "html" in cov["kinds"], "coverage names the file kinds petals judges")
+ok(isinstance(cov.get("languages"), list) and ["." + k for k in cov.get("kinds", [])] == list(gate.ENDINGS + gate.SCRIPTS), "coverage names the file kinds petals judges")
 ok(all({"what", "why"} <= set(f) for f in m.get("flagged", [])), "every flagged unknown says what and why")
 sys.exit(fails)
 PY

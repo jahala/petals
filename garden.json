@@ -6,7 +6,7 @@
     "gate",
     "capability"
   ],
-  "version": "0.3.1",
+  "version": "0.3.2",
   "install": {
     "git": {
       "url": "https://github.com/jahala/petals",
@@ -40,7 +40,10 @@
       "tsx",
       "vue",
       "svelte",
-      "astro"
+      "astro",
+      "ts",
+      "js",
+      "mjs"
     ]
   },
   "flagged": [

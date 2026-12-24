@@ -24,10 +24,15 @@ The hook gets the edit as JSON on stdin. `.claude/hooks/petals-check.sh`:
 file=$(jq -r '.tool_input.file_path')
 case $file in *.html|*.css|*.scss|*.jsx|*.tsx|*.vue|*.svelte|*.astro) ;; *) exit 0 ;; esac
 found=$(petals check "$file" 2>&1)
-[ $? -eq 1 ] || exit 0
-printf '%s\n' "$found" | grep -E '^(ERROR|WARNING)' >&2
+case $? in
+  0) exit 0 ;;
+  1) printf '%s\n' "$found" | grep -E '^(ERROR|WARNING)' >&2 ;;
+  *) printf 'petals did not judge %s: %s\n' "$file" "$found" >&2 ;;
+esac
 exit 2   # exit 2 shows stderr to the agent; the edit stands
 ```
+
+A clean page says nothing. When petals could not judge the page, the hook says so, because silence would read as a pass.
 
 ## At commit
 
@@ -36,6 +41,8 @@ exit 2   # exit 2 shows stderr to the agent; the edit stands
 ## At merge
 
 `petals gate [--base <ref>] [--format text|sarif]` judges the UI files a change touches and writes one report. With `--base` it judges what changed since that ref; without it, everything not yet committed. The brand and `.petalsrc` are read as the base has them, so a change cannot loosen its own rules.
+
+A `.ts`, `.js` or `.mjs` file counts as a UI file when it keeps a stylesheet in a template string, as in ``export const CSS = `.card { … }` ``. petals reads that string as CSS. A value the script fills in (`${size}`) is not judged. Neither is a stylesheet joined from several strings with `+`: keep it in one template, or in a `.css` file. Other program files are left alone, since the colours in them are often data.
 
 ```yaml
 - uses: actions/checkout@v6

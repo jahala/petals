@@ -37,3 +37,10 @@ petals needs python3 (3.9 or later) and git, and nothing else.
 ## In CI
 
 A CI job clones petals at a version tag and runs `petals gate`; `references/guardrails.md` has the job. A repository that has to keep its own copy takes one with `petals vendor <repository>` from a clean petals checkout. That stamps the copy with a `VERSION` file: the commit, its tag and a checksum for each file. In that repository's CI, `petals/bin/petals vendor --check .` fails when somebody edited the copy by hand.
+
+Update such a repository in two pull requests when its required check runs the copy from the base branch:
+
+1. The new copy of petals, and nothing else. The old copy judges it.
+2. The files the new copy writes differently: run `petals tokens` and commit `tokens.css` and `tokens.json`.
+
+In one pull request the old copy would judge token files it did not write, and refuse them. Merge the second right after the first. Between the two, every other pull request fails its token check.

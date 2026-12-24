@@ -23,8 +23,10 @@ def check(subject):
     level = "note" if subject.stage == "mockup" else "error"
     if page.kind == "css":
         return
-    for at, text in [(0, page.words)] + page.shown_attributes:
+    for at, text, name in [(0, page.words, "")] + page.shown_attributes:
         for pattern, rule, message in _DUMMIES:
+            if name == "placeholder" and rule == "content/dummy-contact":
+                continue  # an empty field shows an example, and example.com is reserved for them
             for m in pattern.finditer(text):
                 yield finding(rule, level, page.line(at + m.start()), message.replace("{}", m.group(0)) + _KEEP)
     for tag in page.live_tags:
