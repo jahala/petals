@@ -2,6 +2,10 @@
 
 Newest first. A decision changes only through a new entry that names the one it replaces. "Owner" means Jan said it; "lead" means whoever was leading the work decided.
 
+## D-13 · The lead decides releases · accepted (owner, 2026-12-24)
+
+The owner: "you are the guy who decides releases ... you are the tech lead". Until then each release waited for the owner's yes, which held up a fix for a crash in 0.3.0. The lead now releases when master is green and the built file has judged every file of real projects (`scripts/sweep.sh`). 0.3.0 crashed on JSX because the comparison on real pages was not run again after the last change.
+
 ## D-12 · One Python package replaces the scripts · accepted (lead, 2026-12-24)
 
 The check was a 1,300-line shell script with awk inside it, and the commands around it each read the brand their own way. The same colour table had four readers, so a fix in one left three wrong. Now `petals/lib/petals/` holds one reader for each thing, and `petals` is the only command. The scripts are gone, with no shims. Projects that pinned an older version keep it until they move.

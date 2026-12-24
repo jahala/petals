@@ -37,7 +37,7 @@ Write the failing test first. An issue's own example is the best test there is.
 
 ## Releases
 
-A release is a git tag `v<version>` plus the file `scripts/build-release.sh` makes. Jan decides when. The version is in `petals/lib/petals/__init__.py`, and the README and `garden.json` repeat it; their specs fail when they differ.
+A release is a git tag `v<version>` plus the file `scripts/build-release.sh` makes. The lead decides when ([D-13](decisions.md)). Before it goes out, run the built file over real projects with `scripts/sweep.sh <petals> <folder>...`, JSX apps among them; one file it could not judge stops the release. The version is in `petals/lib/petals/__init__.py`, and the README and `garden.json` repeat it; their specs fail when they differ.
 
 ## Before you merge
 
@@ -61,6 +61,7 @@ A release is a git tag `v<version>` plus the file `scripts/build-release.sh` mak
 | Python has no unused or undefined names and no silent traps | `tests/lint.spec.sh` |
 | Workflows start on a change to the code only, have a time limit, and give way to a newer push | `tests/workflows.spec.sh` |
 | A release is the same bytes for the same commit | `tests/release.spec.sh` |
+| The sweep before a release fails on a file nobody could judge | `tests/sweep.spec.sh`; running it is up to the lead |
 | petals' own messages follow its brand's voice | `tests/own-voice.spec.sh` |
 | General rules only; comments; the merge questions | The person who reviews |
 
