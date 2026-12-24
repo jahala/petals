@@ -26,13 +26,13 @@
 
 ## Shadow Recipes
 
-Shadows are ink-tinted: `rgba(31, 42, 36, …)`, never pure black.
+Shadows are ink-tinted: `rgba(31, 42, 36, …)` by day and `rgba(5, 8, 6, …)` at night, never pure black.
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| shadow-rest | `0 1px 2px rgba(31, 42, 36, 0.08)` | Resting panes |
-| shadow-lift | `0 4px 16px rgba(31, 42, 36, 0.12)` | Hover lift |
-| shadow-float | `0 12px 32px rgba(31, 42, 36, 0.16)` | Floating panels |
+| Token | Value | Night | Usage |
+|-------|-------|-------|-------|
+| shadow-rest | `0 1px 2px rgba(31, 42, 36, 0.08)` | `0 1px 2px rgba(5, 8, 6, 0.4)` | Resting panes |
+| shadow-lift | `0 4px 16px rgba(31, 42, 36, 0.12)` | `0 4px 16px rgba(5, 8, 6, 0.5)` | Hover lift |
+| shadow-float | `0 12px 32px rgba(31, 42, 36, 0.16)` | | Floating panels |
 
 ## Motion Tokens
 

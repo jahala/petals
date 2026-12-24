@@ -62,12 +62,12 @@
 <!-- One row per text colour on a background it is used on, in both themes.
      The first cell names both colours with their hex, foreground first, as
      "Name #HEX on Name #HEX". Ratio is the measured WCAG 2.x contrast. Class
-     is the brand's rule for the pair: reading, labels or decorative.
-     check.sh holds a page to the class: a reading pair under 4.5:1 or a
-     labels pair under 3.0:1 is an error, and a decorative pair set as words
+     is the brand's rule for the pair: reading, large or decorative.
+     petals check holds a page to the class: a reading pair under 4.5:1 or a
+     large pair under 3.0:1 is an error, and a decorative pair set as words
      is always an error. -->
 
-Classes: **reading** at least 4.5:1 (body copy, captions), **labels** at least 3.0:1 (labels, tags, type of 24px and up), **decorative** never words (marks, fills, washes).
+Classes: **reading** at least 4.5:1 (body copy, captions, labels, anything under 24px), **large** at least 3.0:1 (type from 24px, or from 18.66px in bold), **decorative** never words (marks, fills, washes).
 
 | Foreground on background | Ratio | Class |
 |---|---|---|

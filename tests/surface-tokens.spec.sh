@@ -2,11 +2,8 @@
 # Spec: border and outline widths must be stroke tokens, and a box-shadow must
 # be a var(), none, or a documented recipe. Prints TAP.
 cd "$(dirname "$0")/.." || exit 1
-SCRIPT=petals/scripts/check.sh
+. tests/lib/tap.sh
 BRAND=test/fixtures/brand-plotplot-v1.9.0/.brand
-fails=0
-t() { if echo "$3" | grep -qE -e "$2"; then echo "ok - $1"; else echo "not ok - $1 — wanted /$2/"; fails=$((fails+1)); fi }
-n() { if echo "$3" | grep -qE -e "$2"; then echo "not ok - $1 — did not want /$2/"; fails=$((fails+1)); else echo "ok - $1"; fi }
 PROBE=$(mktemp -d); trap 'rm -rf "$PROBE"' EXIT
 cat > "$PROBE/surface.css" <<'CSS'
 .a { border: 3px solid #E2D8C0; }
@@ -22,7 +19,7 @@ cat > "$PROBE/surface.css" <<'CSS'
 .k { box-shadow:inset 0 0 0 1.5px var(--pp-border); }
 .l { box-shadow: inset 0 0 0 3px var(--bloom); }
 CSS
-out=$(bash "$SCRIPT" "$PROBE/surface.css" --brand "$BRAND" 2>&1)
+out=$("$PETALS" check "$PROBE/surface.css" --brand "$BRAND" 2>&1)
 t "a 3px border is off the stroke tokens" 'WARNING \[surface\] line 1: 3px border is off the stroke tokens' "$out"
 n "a hairline border passes" 'line 2: .*stroke' "$out"
 n "an emphasis border passes" 'line 3: .*stroke' "$out"
@@ -32,10 +29,10 @@ t "a made-up shadow warns" 'WARNING \[surface\] line 6: box-shadow matches no sh
 n "a shadow token reference passes" 'line 7: .*shadow' "$out"
 n "a documented recipe written out passes" 'line 8: .*shadow' "$out"
 # v1.9.0 states no Night column, so a soil-night shadow is a recipe it never
-# wrote; check.sh no longer swaps plotplot's ink for it (#64)
+# wrote; petals check no longer swaps plotplot's ink for it (#64)
 t "a night shadow the brand never stated warns" 'WARNING \[surface\] line 9: box-shadow matches no shadow recipe' "$out"
-n "none is not a shadow or an outline" 'line 10:' "$out"
+n "none is not a shadow or an outline" 'surface\] line 10:' "$out"
 n "an inset ring at a stroke width is a stroke, not a shadow" 'line 11:' "$out"
 t "an inset ring at an off-token width warns as a stroke" 'WARNING \[surface\] line 12: 3px ring is off the stroke tokens' "$out"
 n "an inset ring is not judged as a shadow" 'line 12: box-shadow matches no shadow recipe' "$out"
-echo; echo "$fails failure(s)"; exit "$fails"
+finish

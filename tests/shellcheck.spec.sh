@@ -1,22 +1,23 @@
 #!/usr/bin/env bash
-# Spec: every shell script petals ships or tests with is free of shellcheck
-# errors (for example `local` outside a function, which stops a script under
-# set -e). Prints TAP. Run from the repo root: bash tests/shellcheck.spec.sh
+# Spec: every shell script here is free of shellcheck errors, and the specs
+# share one set of helpers and edit files the same way on macOS and Linux.
+# Prints TAP. Run from the repo root: bash tests/shellcheck.spec.sh
 cd "$(dirname "$0")/.." || exit 1
+. tests/lib/tap.sh
 command -v shellcheck >/dev/null || { echo "shellcheck is not installed"; exit 127; }
-fails=0
-for f in scripts/*.sh petals/scripts/*.sh petals/scripts/lib/*.sh tests/*.sh tests/book/*.sh petals/bin/petals; do
-  if out=$(shellcheck -S error "$f" 2>&1); then echo "ok - $f has no shellcheck errors"
-  else echo "not ok - $f has shellcheck errors"; printf '%s\n' "$out" | sed 's/^/# /'; fails=$((fails+1)); fi
-done
+scripts=(scripts/*.sh tests/*.sh tests/lib/*.sh tests/book/*.sh)
+out=$(printf '%s\0' "${scripts[@]}" | xargs -0 -n 8 -P 4 shellcheck -S error -f gcc 2>&1); rc=$?
+is "${#scripts[@]} shell scripts have no shellcheck errors" "$out$([ "$rc" -eq 0 ] || echo " (exit $rc)")" ""
+
+specs=(tests/*.spec.sh tests/book/*.spec.sh)
 # sed -i takes its arguments differently on macOS and Linux, so a test that
 # edits a file with it passes on one and silently edits nothing on the other
-hits=$(grep -nE '(^|[^-a-z])sed -i' tests/*.sh | grep -v '^tests/shellcheck.spec.sh:' | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#')
-if [ -z "$hits" ]; then echo "ok - no test edits files with sed -i"
-else echo "not ok - no test edits files with sed -i"; printf '%s\n' "$hits" | sed 's/^/# /'; fails=$((fails+1)); fi
-# gawk (Linux) warns on stderr at an escaped quote in a regex bracket, which
-# macOS awk accepts silently; awk code writes the quote as \042 instead
-hits=$(grep -nE '\[\^?\\"' petals/scripts/*.sh)
-if [ -z "$hits" ]; then echo "ok - no awk bracket escapes a double quote (write it as \\042)"
-else echo "not ok - no awk bracket escapes a double quote (write it as \\042)"; printf '%s\n' "$hits" | sed 's/^/# /'; fails=$((fails+1)); fi
-echo; echo "$fails failure(s)"; exit "$fails"
+is "no spec edits a file with sed -i" "$(grep -nE '(^|[^-a-z])sed -i' "${specs[@]}" | grep -vE '^tests/shellcheck|^[^:]+:[0-9]+:[[:space:]]*#')" ""
+# one home for the helpers and for how a spec ends (issue #80)
+is "every spec sources tests/lib/tap.sh" "$(grep -L '^\. tests/lib/tap\.sh$' "${specs[@]}")" ""
+is "every spec ends with finish" "$(for s in "${specs[@]}"; do [ "$(tail -1 "$s")" = finish ] || echo "$s"; done)" ""
+is "no spec defines a helper of its own over a shared one" "$(grep -nE '^(ok|pass|fail|holds|is|t|n|absent|finish|subst)\(\)' "${specs[@]}")" ""
+# a crashed check must not read as "found nothing" (issue #87)
+out=$(PETALS=/usr/bin/false; n "x" 'y' "$("$PETALS" check page.html 2>&1)")
+is "an absence check fails when the check did not run" "$out" "not ok - x: the check did not finish"
+finish

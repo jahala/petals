@@ -6,6 +6,7 @@
 # contracts/manifest.schema.json (draft 2020-12) outside this dependency-free
 # spec; see the commit that added this file. Prints TAP.
 cd "$(dirname "$0")/.." || exit 1
+. tests/lib/tap.sh
 python3 -I - <<'PY'
 import json, re, subprocess, os, sys
 fails = 0
@@ -34,5 +35,7 @@ ok("upfront_tokens" in m.get("context", {}), "the context cost is declared (null
 cov = m.get("coverage", {})
 ok(isinstance(cov.get("languages"), list) and isinstance(cov.get("kinds"), list) and "html" in cov["kinds"], "coverage names the file kinds petals judges")
 ok(all({"what", "why"} <= set(f) for f in m.get("flagged", [])), "every flagged unknown says what and why")
-print(); print("%d failure(s)" % fails); sys.exit(fails)
+sys.exit(fails)
 PY
+fails=$((fails + $?))
+finish

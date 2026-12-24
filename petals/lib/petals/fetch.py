@@ -1,0 +1,119 @@
+"""Fetching a brand: the .brand folder of another repository into this project.
+
+A source is a folder on this machine or a git address. Both end as the same
+files. What the project itself commits under .brand is canonical there, so a
+fetch never touches it.
+"""
+import base64
+import os
+import re
+import shutil
+import tempfile
+
+from . import files, git, project
+from .brand import Brand, read_folder
+
+_TAG = re.compile(r"refs/tags/(v?(\d+)\.(\d+)\.(\d+))$", re.M)
+
+
+class FetchError(Exception):
+    def __init__(self, code, why):
+        super().__init__(why)
+        self.code = code
+
+
+NOT_A_BRAND, UNREACHABLE, NO_ACCESS = 1, 2, 3
+
+
+def local_path(source):
+    """The folder a source names, or None when it is an address."""
+    path = source[len("file://"):] if source.startswith("file://") else source
+    return os.path.abspath(path) if os.path.isdir(path) or source.startswith(("file://", "/", ".")) else None
+
+
+def _environment(source):
+    """Never ask for a password at a prompt. A GITHUB_TOKEN goes to git through
+    its environment, so it is on no command line."""
+    env = {"GIT_TERMINAL_PROMPT": "0"}
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token and source.startswith("https://github.com/"):
+        basic = base64.b64encode(("x-access-token:" + token).encode()).decode()
+        env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="http.https://github.com/.extraheader", GIT_CONFIG_VALUE_0="Authorization: Basic " + basic)
+    return env
+
+
+def latest_tag(source, cwd="."):
+    """The highest version tag of a git source, or ''. FetchError when it cannot be reached."""
+    try:
+        listing = git.run(["ls-remote", "--tags", source], cwd, _environment(source)).decode("utf-8", "replace")
+    except git.GitError as why:
+        raise _unreachable(source, str(why)) from why
+    tags = sorted(((int(a), int(b), int(c)), tag) for tag, a, b, c in _TAG.findall(listing))
+    return tags[-1][1] if tags else ""
+
+
+def _unreachable(source, why):
+    if re.search(r"authentication failed|could not read username|permission denied|repository not found|terminal prompts disabled", why, re.I):
+        return FetchError(NO_ACCESS, "no access to %s. Set GITHUB_TOKEN, or use an address your git can sign in to." % source)
+    return FetchError(UNREACHABLE, "cannot reach %s: %s" % (source, why.split("\n")[-1]))
+
+
+def fetch(source, ref, target):
+    """Copy the source's .brand into target; what was done, as a dict."""
+    _refuse_other_folders(target)
+    folder = local_path(source)
+    if folder and not os.path.isdir(folder):
+        raise FetchError(UNREACHABLE, "no such folder: %s" % folder)
+    if folder and not ref:
+        placed = _place(_brand_in(folder, source), target)
+        return dict(strategy="local", **placed)
+    with tempfile.TemporaryDirectory(prefix="petals-fetch-") as scratch:
+        address = folder or source
+        ref = ref or latest_tag(source)
+        checkout = os.path.join(scratch, "source")
+        try:
+            git.run(["clone", "--quiet", "--depth", "1"] + (["--branch", ref] if ref else []) + ["--", "file://" + folder if folder else address, checkout],
+                    scratch, _environment(source))
+        except git.GitError as why:
+            raise _unreachable(source, str(why)) from why
+        placed = _place(_brand_in(checkout, source), target)
+    return dict(strategy="git", ref=ref or "HEAD", **placed)
+
+
+def _brand_in(folder, source):
+    found = os.path.join(folder, project.FOLDER)
+    if not os.path.isdir(found) or not _listing(found):
+        raise FetchError(NOT_A_BRAND, "no .brand folder with files in %s" % source)
+    return found
+
+
+def _listing(folder):
+    return sorted(os.path.relpath(os.path.join(at, name), folder) for at, _, names in os.walk(folder) for name in names if name != ".DS_Store")
+
+
+def _refuse_other_folders(target):
+    """A fetch clears out what the brand no longer has, so its target has to be
+    a brand folder, or empty."""
+    if os.path.isdir(target) and _listing(target) and not any(os.path.exists(os.path.join(target, n)) for n in ("colors.md", "identity.md", "products")):
+        raise project.UsageError("%s holds files and is not a brand folder, so nothing is fetched into it" % target)
+
+
+def _place(source, target):
+    """Copy every file; keep what the project commits; put away what the brand
+    no longer has."""
+    os.makedirs(target, exist_ok=True)
+    tracked, theirs, ours = set(), set(), set(_listing(source))
+    in_git = git.ask(["rev-parse", "--is-inside-work-tree"], target) == "true"
+    if in_git:
+        tracked = set(git.paths(["ls-files", "-z"], target))
+        theirs = set(git.paths(["ls-files", "-z", "--others", "--exclude-standard"], target))
+    for name in sorted(ours - tracked):
+        os.makedirs(os.path.dirname(os.path.join(target, name)) or ".", exist_ok=True)
+        shutil.copy2(os.path.join(source, name), os.path.join(target, name))
+    # A leftover git ignores is fetched cache. One git would list as new is
+    # somebody's work: it stays and is named.
+    left = [n for n in _listing(target) if n not in ours and n not in tracked]
+    stale = [n for n in left if n not in theirs]
+    failed = {os.path.relpath(p, target) for p in files.trash([os.path.join(target, n) for n in stale])}
+    return {"version": Brand(read_folder(target)).version or "unknown", "files": len(_listing(target)),
+            "kept": sorted(ours & tracked), "removed": sorted(set(stale) - failed), "left": sorted((set(left) - set(stale)) | failed)}

@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # Spec: a hand-built control page with one known violation per rule fails on
-# every rule check.sh declares. The rule list comes from the SARIF driver, so
+# every rule petals check declares. The rule list comes from the SARIF driver, so
 # a rule added without a violation on the control page fails here. Prints TAP.
 cd "$(dirname "$0")/.." || exit 1
-SCRIPT=petals/scripts/check.sh
+. tests/lib/tap.sh
 PAGE=test/fixtures/control/control.html
 BRAND=test/fixtures/brand-plotplot-v1.9.0/.brand
 P=$(mktemp -d); trap 'rm -rf "$P"' EXIT
-# the frozen brand plus the control's own component contract, so the reuse rule has one to break
+# the frozen brand plus what it lacks: a component contract, so the reuse rule has
+# one to break, and a bold cut of the heading face that headings are not set in
 cp -R "$BRAND" "$P/brand" && cp -R test/fixtures/control/components "$P/brand/components"
-bash "$SCRIPT" "$PAGE" --brand "$P/brand" --product petals --format sarif > "$P/log.sarif"; rc=$?
+subst "$P/brand/typography.md" '| Body | Hanken Grotesk | 400, 500, 600, 700 | normal |' '| Body | Hanken Grotesk | 400, 500, 600, 700 | normal |
+| Posters | Protest Riot | 700 | normal |'
+"$PETALS" check "$PAGE" --brand "$P/brand" --product petals --format sarif > "$P/log.sarif"; rc=$?
 python3 -I - "$P/log.sarif" "$rc" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1], encoding="utf-8")); rc = int(sys.argv[2])
@@ -23,5 +26,7 @@ for rid in declared:
     fails += not hit
 ok = rc != 0
 print(("ok - " if ok else "not ok - ") + "the control page fails the check"); fails += not ok
-print(); print("%d failure(s)" % fails); sys.exit(fails)
+sys.exit(fails)
 PY
+fails=$((fails + $?))
+finish
