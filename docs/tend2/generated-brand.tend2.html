@@ -17,7 +17,7 @@
 - [x] (code) The generator's contrast and colour-distance answers equal petals check's on every generated direction, so no brand is written that its own check fails (issue #5) · tests/directions.spec.sh @c2725d7b3da5cc · by cli
 - [x] (code) A generated brand writes the same .brand/ files as an extracted one with every generated value marked, and the check runs on it unchanged (issue #5) · tests/init-new.spec.sh @7eedb7eae484e8 · by cli
 - [x] (code) The review page offers the three directions, and choosing one writes it as the project's .brand/ (issue #5) · tests/directions-choose.spec.sh @506b6f877a1d20 · by cli
-- [ ] (code) A mark candidate off the palette, unreadable at 16 pixels, under 3:1 on either background, or not a clean SVG fails; each that passes gets its night version and favicon tile derived (issue #5) · tests/logo.spec.sh
+- [x] (code) A mark candidate off the palette, unreadable at 16 pixels, under 3:1 on either background, or not a clean SVG fails; each that passes gets its night version and favicon tile derived (issue #5) · tests/logo.spec.sh @c3579e6e49817d · by cli
 - [ ] (human) Shown the three directions for a real project, the owner would ship one of them
 - [ ] (human) Shown three marks for a real project, the owner would use one of them
 - [ ] (agent) Kill test: pages from two bootstrapped projects, three each from separate agent sessions, are judged distinct against the written rubric (issue #5) · tests/kill-test/rubric.md
@@ -36,5 +36,6 @@
 - 2026-12-24 cli: step 3 landed: petals system --write fills the brand forms from a direction and a brief. Reading whole brands found what the first spec missed (empty spacing and breakpoint tables, marks lost on inserted lines, a seed marked as petals' choice), and each is now an assertion
 - 2026-12-24 cli: step 4 landed: petals directions shows three directions as pages in their own tokens, day and night, behind a plain index. It refuses three that share a heading face, a look-alike key colour, or all but one of loudness, neutrals, shape and density, and it refuses one too close to the last twenty projects. "At least two of four differ" is a dial, to be judged by the kill test. Colour alone is not held against a new project, because twenty projects would use up every hue
 - 2026-12-24 cli: the first real project tried was DovreFall, and petals refused its name: it took lowercase letters only. A name is now written as its owner writes it, and the token prefix is derived from it
+- 2026-12-24 cli: step 5 landed: petals marks shows three drawings and --use keeps one, with its night files, browser-tab tile, the name as outlines and the rules in identity.md. Thin lines are found by drawing the mark at tab size, not by reading stroke widths, so a gap between two shapes counts too. The first outline reader matched HarfBuzz on two faces and was wrong on three of the next twelve (older kern tables, rules for another script), so faces are now compared by the dozen
 </script>
 <script src="loop.js"></script>

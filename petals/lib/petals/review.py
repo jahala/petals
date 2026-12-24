@@ -8,14 +8,13 @@ it mid-review. stop() ends the server and puts the folder in the trash.
 import html
 import json
 import os
-import re
 import signal
 import socket
 import subprocess
 import sys
 import time
 
-from . import files, git, markdown, project
+from . import files, git, project
 
 FOLDER = ".petals-review"
 
@@ -54,14 +53,22 @@ _INDEX = """<!doctype html>
 """
 
 
+# Python's own server lets five requests wait and cuts off the rest, so on a
+# busy machine a page would lose pictures.
+_SERVER = """import functools, http.server, sys
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128
+Server(("127.0.0.1", int(sys.argv[1])), functools.partial(http.server.SimpleHTTPRequestHandler, directory=sys.argv[2])).serve_forever()
+"""
+
+
 def index(name, brand, entries):
     """The index page, styled with the brand's own tokens and fonts."""
     items = []
     for path, note in entries:
         items.append('      <li><a href="../%s">%s</a>%s</li>' % (
             html.escape(path, quote=True), html.escape(path), '\n        <p class="note">%s</p>' % html.escape(note) if note else ""))
-    links = [m.group(0) for body in markdown.fences(brand.text("typography.md")) for m in re.finditer(r"<link\s[^>]*>", body)]
-    return _INDEX.format(project=html.escape(name), items="\n".join(items), fonts="".join("  %s\n" % l for l in links), prefix=brand.prefix,
+    return _INDEX.format(project=html.escape(name), items="\n".join(items), fonts="".join("  %s\n" % l for l in brand.font_links), prefix=brand.prefix,
                          soft=brand.token("text-soft"), **{role: brand.token(role) for role in ("bg", "text", "border", "primary")})
 
 
@@ -88,7 +95,7 @@ def _serve(root, folder):
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     with open(os.path.join(folder, "server.log"), "ab") as log:
-        server = subprocess.Popen([sys.executable, "-I", "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", root],
+        server = subprocess.Popen([sys.executable, "-I", "-c", _SERVER, str(port), root],
                                   stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
     for _ in range(300):  # a limit that only catches a hang
         with socket.socket() as s:

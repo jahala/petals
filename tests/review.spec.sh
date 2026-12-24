@@ -32,6 +32,32 @@ grep -qx '.petals-review/' "$R/.git/info/exclude"; ok "the review folder stays o
 index=$(curl -fsS "$url" 2>/dev/null)
 t "re-running adds to the same index on the same server" 'drafts/two\.html' "$index"
 t "re-running keeps the first page" 'drafts/bed\.html' "$index"
+# a browser asks for every picture at once, and a busy machine answers late:
+# hold the server still, knock forty times, let it go, and count the answers
+got=$(python3 -I - "$R/.petals-review/state.json" <<'PY'
+import json, os, signal, socket, sys
+state = json.load(open(sys.argv[1]))
+os.kill(state["pid"], signal.SIGSTOP)
+try:
+    calls = [socket.socket() for _ in range(40)]
+    for s in calls:
+        s.setblocking(False)
+        s.connect_ex(("127.0.0.1", state["port"]))
+finally:
+    os.kill(state["pid"], signal.SIGCONT)
+answered = 0
+for s in calls:
+    s.settimeout(60)  # catches a hang only
+    try:
+        s.sendall(b"GET /drafts/bed.html HTTP/1.0\r\n\r\n")
+        answered += s.recv(64).startswith(b"HTTP/1.0 200")
+    except OSError:
+        pass
+    s.close()
+print(answered)
+PY
+)
+is "forty requests at once are all answered" "$got" 40
 out=$("$PETALS" check "$R/.petals-review/index.html" --brand "$R/.brand" --product - 2>&1)
 t "the index page passes petals check against the brand" '^Result: PASS' "$out"
 # the index loads the brand's own fonts, so its heading and body faces are the brand's

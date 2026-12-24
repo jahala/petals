@@ -159,10 +159,9 @@ browser tab, beside the wordmark. The owner picks one, or asks for three
 more.
 
 Rules follow the choice. Once the owner picks, petals writes down how that
-mark is built (its grid, its weights, its inks) in `DESIGN.md`, so later
-icons and product marks match it. The chosen files go into `.brand/assets/`,
-and `identity.md` gets clear space, minimum size and what not to do, all
-marked generated.
+mark is built (its grid, its weights, its inks) in `identity.md`, so later
+icons and product marks match it, with clear space, minimum size and what not
+to do, all marked generated. The chosen files go into `.brand/assets/`.
 
 The page-level rule stays: an agent building a page uses the logo files in
 `.brand/assets/` and never draws a logo inline.
