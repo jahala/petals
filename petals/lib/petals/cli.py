@@ -285,8 +285,11 @@ def directions(argv, about):
     from . import git, new_brand, review as shown, specimen, spread
 
     labels = [os.path.splitext(os.path.basename(path))[0] for path in a.request]
-    if len(set(labels)) < len(labels) or "index" in labels:
-        raise project.UsageError("give the three files names of their own; the owner picks by name")
+    if len(set(labels)) < len(labels) or not all(re.fullmatch(r"(?!index$)[\w-]+", x) for x in labels):
+        raise project.UsageError("name each file with a word of its own (letters, digits, hyphens); the owner picks by that name")
+    root = git.ask(["rev-parse", "--show-toplevel"], ".") or os.getcwd()
+    if os.path.isdir(os.path.join(root, project.FOLDER)):
+        raise project.UsageError("%s has a brand already, and petals only reads a brand that exists" % root)
     brief, families, (_, history) = _brief(a.brief), _families(), _history()
     try:
         made = {label: _system(path, families) for label, path in zip(labels, a.request)}
@@ -301,7 +304,6 @@ def directions(argv, about):
         return 1
     pages = {label + ".html": specimen.page(x, brief, _whole_brand(x, brief)["tokens.css"]) for label, x in made.items()}
     name = next(iter(made.values()))["name"]
-    root = git.ask(["rev-parse", "--show-toplevel"], ".") or os.getcwd()
     url = shown.show(root, "directions", dict(pages, **{"index.html": specimen.board(name, made)}))
     print("directions: %s\nstop:       petals review --stop\nWhen the owner has picked one:" % url)
     for path in a.request:
@@ -337,8 +339,11 @@ def system(argv, about):
     os.makedirs(a.write)
     for name, text in written.items():
         _write(os.path.join(a.write, name), text)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    _write(path, json.dumps(spread.remember(history, made), indent=1) + "\n")
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        _write(path, json.dumps(spread.remember(history, made), indent=1) + "\n")
+    except OSError as why:
+        _say("petals system: the brand is whole, but the history of directions could not be kept: %s" % why)
     print("wrote %s: %d files" % (_shown(a.write), len(written)))
     for x in made["look"]:
         print("LOOK %s and %s (%s) may be taken for one colour: %.1f" % (*x["roles"], x["theme"], x["apart"]))
