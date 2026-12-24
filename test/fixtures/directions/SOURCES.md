@@ -1,7 +1,7 @@
 # directions
 
 Four direction requests written for `tests/directions.spec.sh` on 2026-11-11,
-each beside the system `petals/scripts/new-brand.py system` prints for it. The
+each beside the system `petals system` prints for it. The
 names are invented.
 
 - `seeded-exact`: the owner's yellow held exact. It is too light for words on
@@ -13,5 +13,5 @@ names are invented.
 
 The spec requires each stored system to equal what the script prints now. A
 change to the script's rules changes the systems; regenerate them with
-`python3 -I petals/scripts/new-brand.py system <name>.request.json > <name>.system.json`
+`petals/bin/petals system <name>.request.json > <name>.system.json`
 and read the diff before committing it.

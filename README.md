@@ -4,7 +4,7 @@ Brand that agents read. petals carries your brand into everything a coding
 agent builds, and checks what came out: a skill the agent reads before it
 writes a line, and a deterministic check after, with no model in the loop.
 
-**[Landing page](https://jahala.github.io/petals/) · [Feature map](https://jahala.github.io/petals/docs/tend2/garden.tend2.html)**
+**[plotplot.ai/petals](https://plotplot.ai/petals/)**
 
 ## Try it
 
@@ -20,10 +20,11 @@ petals/bin/petals check test/fixtures/landing/hero.html \
 ```
 
 ```
+petals check: judged by plotplot v1.11.0 in test/fixtures/brand-plotplot-v1.11.0/.brand, product petals (--product)
 WARNING [layout] line 3: 13px is outside the spacing scale. Did you mean 12px or 16px?
 WARNING [surface] line 3: 7px is off the radius scale. Did you mean 6px or 8px?
-ERROR [typography] line 4: "Inter" is not a typography.md family (Protest Riot, Hanken Grotesk, JetBrains Mono).
 ERROR [color] line 4: #3B82F6 is not in the palette. Did you mean #4E88A6?
+ERROR [typography] line 4: "Inter" is not a typography.md family (Protest Riot, Hanken Grotesk, JetBrains Mono).
 ERROR [color] line 5: #000 is not in the palette. Did you mean #1C1610?
 WARNING [surface] line 5: shadow uses pure black. Brand shadows are ink-tinted (components.md Shadow Recipes).
 ERROR [content] line 7: placeholder copy. Write the real words, or keep this page under a mockup path.
@@ -39,6 +40,7 @@ Typography: 1 error(s), 0 warning(s) (families; heading and body roles stay with
 Content:  2 error(s), 0 warning(s), 0 note(s) (production stage)
 Access:   0 error(s), 0 warning(s) (what the source shows; rendered checks stay with a browser)
 Reuse:    no contracts (.brand/components/ holds none)
+Tokens:   0 error(s), 0 warning(s)
 Result: FAIL (6 error(s) to fix, 3 warning(s) to review).
 ```
 
@@ -47,7 +49,9 @@ The run takes milliseconds, makes no network calls and exits 1. Add
 
 ## Install
 
-petals needs bash, awk, git and python3. There is no build and no account.
+petals needs python3 (3.9 or later) and git. There is no build and no account.
+The inner `petals/` folder is the skill, with the command inside it, so that
+folder is what you link:
 
 ```
 git clone https://github.com/jahala/petals
@@ -74,10 +78,11 @@ writes copy.
 
 | Dimension  | Against        | Finds                                                              |
 |------------|----------------|--------------------------------------------------------------------|
-| color      | colors.md      | off-palette colours in hex, `oklch()`, `oklab()`, `rgb()` or `hsl()` (with the nearest match), colours outside sRGB, contrast below the minimum in each theme |
-| typography | typography.md  | fonts the brand does not use, weights or italics a face does not ship |
+| color      | colors.md      | off-palette colours in hex, `oklch()`, `oklab()`, `rgb()` or `hsl()` (with the nearest match), colours outside sRGB, contrast below the minimum in each theme, another product's accent |
+| typography | typography.md  | fonts the brand does not use, weights or italics a face does not ship, sizes off the type scale |
 | layout     | layout.md      | spacing and breakpoints off the scale                              |
-| surface    | components.md  | radii, strokes and shadows off the tokens                          |
+| surface    | components.md  | radii, strokes, shadows and easings off the tokens                 |
+| tokens     | tokens.css     | a custom property nobody defines, or one with another value than the brand's |
 | voice      | voice.md       | forbidden terms with their replacements, banned synonyms, em dashes |
 | content    | the stage      | placeholder copy, dummy contacts, dead links                       |
 | reuse      | components/    | a control rebuilt by hand where a component contract covers it     |
@@ -95,9 +100,12 @@ right face, and tone.
 | `petals guard pre-commit` | judges what is staged when a commit is made, and refuses the commit over an error |
 | `petals review <page>` | opens pages in your browser behind an index, and leaves nothing behind |
 
-Exit 0 is clean or warnings only, exit 1 is at least one error, and exit 3
-means the check could not judge (no brand, for example) and says why. Exit 3
-is a refusal, not a pass.
+Exit 0 is clean or warnings only, and exit 1 is at least one error. Any other
+code means petals could not judge, and says why: 2 for a command it cannot run
+as typed, 3 for no brand or no file, 4 for a brand that contradicts itself.
+
+`petals --help` lists the rest: deriving tokens and night marks from the
+brand, fetching a brand and seeing when it moved on, and more.
 
 To check every commit, plant the hooks:
 
@@ -154,14 +162,15 @@ new version flags that the old one did not.
 ## Development
 
 ```
-bash tests/run-all.sh        # every spec suite, as TAP
+JOBS=8 bash tests/run-all.sh        # every spec, as TAP
+bash tests/run-all.sh gate          # the specs with "gate" in their name
 ```
 
-petals is mapped with [tend2](docs/tend2/garden.tend2.html): every
-capability is a loop with checks, and only the verifier marks a check as
-passed. petals is also its own first user: the landing page passes its own
-check (`tests/self-check.spec.sh`), and this README's output above is held
-to a real run (`tests/readme.spec.sh`).
+[docs/architecture.md](docs/architecture.md) says how petals is built,
+[docs/engineering.md](docs/engineering.md) how we work on it, and
+[docs/decisions.md](docs/decisions.md) why it is the way it is. petals checks
+itself too: this README passes `petals check`, and the output above comes from
+a real run (`tests/readme.spec.sh`).
 
 ## Support
 
@@ -173,4 +182,4 @@ MIT
 
 ---
 
-Version 0.2.0 · part of the plotplot garden.
+Version 0.3.0 · part of the plotplot garden.

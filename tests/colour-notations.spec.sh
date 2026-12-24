@@ -140,7 +140,7 @@ cat > "$PROBE/shadows.css" <<'CSS'
 .b { color: rgba(8,6,4,0.3); }
 .c { box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
 CSS
-out=$("$PETALS" check "$PROBE/shadows.css" --brand test/fixtures/brand-plotplot-v1.15.0/.brand 2>&1)
+out=$("$PETALS" check "$PROBE/shadows.css" --brand test/fixtures/brand-plotplot-v1.15.0/.brand --product - 2>&1)
 n "a Shadow Recipes tint in a shadow custom property passes" 'ERROR \[color\] line 1: ' "$out"
 n "a Shadow Recipes tint in a box-shadow passes, as hex too" 'ERROR \[color\] line 2: ' "$out"
 t "a Shadow Recipes tint outside a shadow is off the palette" 'ERROR \[color\] line 3: rgba\(8,6,4,0\.3\) \(#080604\) is not in the palette' "$out"

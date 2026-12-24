@@ -298,7 +298,8 @@ class Brand:
         when the palette does not hold it. "rgba(5, 8, 6, …)" leaves alpha open."""
         text = markdown.section(self.text("components.md"), "Shadow Recipes")
         triples = re.findall(r"rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)", text)
-        return set(_hexes(text)) | {"#%02X%02X%02X" % tuple(map(int, t)) for t in triples if max(map(int, t)) <= 255}
+        functions = {c.hex for c in map(colour.parse, colour.FUNCTION.findall(text)) if c and c.hex}
+        return functions | set(_hexes(text)) | {"#%02X%02X%02X" % tuple(map(int, t)) for t in triples if max(map(int, t)) <= 255}
 
     @cached_property
     def easings(self):

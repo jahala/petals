@@ -54,7 +54,6 @@ PY
 [ "${PIPESTATUS[0]}" -eq 0 ]; ok "every :root token has its value in tokens.json"
 
 # 5. a markdown change the tokens did not follow is caught by name
-# replace text in a file, the same on macOS and Linux (sed -i differs between them)
 subst "$P/v19/colors.md" '--pp-petals: #CC6A37;' '--pp-petals: #CC6A38;'
 subst "$P/v19/colors.md" '| petals | #CC6A37 |' '| petals | #CC6A38 |'
 out=$("$PETALS" tokens "$P/v19" --check 2>&1); rc=$?

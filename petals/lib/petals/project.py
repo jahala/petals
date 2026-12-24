@@ -110,13 +110,17 @@ def read_rc(root):
 # ---- the brand ------------------------------------------------------------------------------------
 
 def choose_product(brand, asked, rc):
-    """(the product layer to judge by, where that came from). "-" asks for the
-    umbrella alone. UsageError with several layers and none chosen: nothing is
-    guessed."""
-    named = asked or setting(rc, "brand", "product")
+    """(the product to judge by, where that came from). "-" asks for the
+    umbrella alone. UsageError for a product the brand does not know, or with
+    several layers and none chosen: nothing is guessed."""
+    named, source = (asked, "--product") if asked else (setting(rc, "brand", "product"), RC)
+    if named == "-":
+        return "", source + " -"
     if named:
-        source = "--product" if asked else "%s product:" % RC
-        return ("", source + " -") if named == "-" else (named, source.rstrip(":").replace(" product", ""))
+        known = sorted(set(brand.layers) | {a.product.lower() for a in brand.accents})
+        if named not in known:
+            raise UsageError("this brand has no product \"%s\" (%s). It has: %s." % (named, source, ", ".join(known) or "none"))
+        return named, source
     if len(brand.layers) == 1:
         return brand.layers[0], "the only layer"
     if brand.layers:
@@ -132,12 +136,14 @@ def need_umbrella(files, where):
     return files
 
 
-def load_brand(folder, asked="", rc=None):
-    """(Brand, where its product came from) from a brand folder on disk."""
+def load_brand(folder, asked="", root=None):
+    """(Brand, where its product came from) from a brand folder on disk. The
+    project's .petalsrc speaks of the project's own brand folder only."""
     if not os.path.isdir(folder):
         raise CannotJudge("no brand at %s. Run /petals init first." % folder)
     files = need_umbrella(read_folder(folder), folder)
-    product, source = choose_product(Brand(files), asked, rc or {})
+    own = root and os.path.realpath(folder) == os.path.realpath(os.path.join(root, FOLDER))
+    product, source = choose_product(Brand(files), asked, read_rc(root) if own else {})
     return Brand(files, product), source
 
 

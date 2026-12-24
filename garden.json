@@ -6,7 +6,7 @@
     "gate",
     "capability"
   ],
-  "version": "0.2.0",
+  "version": "0.3.0",
   "install": {
     "git": {
       "url": "https://github.com/jahala/petals",
@@ -45,8 +45,8 @@
   },
   "flagged": [
     {
-      "what": "bash and python3 are runtime dependencies",
-      "why": "petals is shell and Python scripts with no compiled binary; the planter's host must provide both"
+      "what": "python3 (3.9 or later), git and bash are runtime dependencies",
+      "why": "petals is one Python package that uses the standard library only, and the release unpacks it with a bash launcher; the planter's host must provide all three"
     },
     {
       "what": "context.upfront_tokens is not measured yet",

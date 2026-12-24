@@ -12,7 +12,7 @@ cat > "$PROBE/themes.css" <<'CSS'
 :root{--y:#E8E8E8}[data-theme="dark"]{--y:#000000}
 .u { color: var(--y); background: #FAF5E9; }
 CSS
-out=$("$PETALS" check "$PROBE/themes.css" --brand "$BRAND" 2>&1)
+out=$("$PETALS" check "$PROBE/themes.css" --brand "$BRAND" --product petals 2>&1)
 t "the light value fails on paper, named as light" 'ERROR \[color\] line 3: #E8E8E8 on #FAF5E9 .*\(light theme\)' "$out"
 n "the dark value passes" 'line 3: #000000 on #FAF5E9' "$out"
 t "minified blocks on one line resolve per theme too" 'ERROR \[color\] line 5: #E8E8E8 on #FAF5E9 .*\(light theme\)' "$out"
@@ -21,7 +21,7 @@ cat > "$PROBE/darkonly.css" <<'CSS'
 [data-theme="dark"] { --ink: #F0F0F0; }
 [data-theme="dark"] .card { color: var(--ink); background: #FAF5E9; }
 CSS
-out=$("$PETALS" check "$PROBE/darkonly.css" --brand "$BRAND" 2>&1)
+out=$("$PETALS" check "$PROBE/darkonly.css" --brand "$BRAND" --product petals 2>&1)
 t "a rule inside the dark theme is judged with dark values" 'ERROR \[color\] line 3: #F0F0F0 on #FAF5E9 .*\(dark theme\)' "$out"
 n "a rule inside the dark theme is not judged with light values" 'line 3: #000000 on #FAF5E9' "$out"
 finish

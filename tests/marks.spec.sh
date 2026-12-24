@@ -7,7 +7,6 @@ cd "$(dirname "$0")/.." || exit 1
 EXP=test/fixtures/marks/expected
 P=$(mktemp -d); trap 'rm -rf "$P"' EXIT
 fresh() { rm -rf "$P/b"; cp -R test/fixtures/brand-plotplot-v1.9.0/.brand "$P/b"; }
-# replace text in a file, the same on macOS and Linux (sed -i differs between them)
 fresh
 out=$("$PETALS" marks --brand "$P/b" --check 2>&1); rc=$?
 [ "$rc" -eq 0 ] && [ "$out" = "$(cat "$EXP/check.txt")" ]; ok "--check at v1.9.0 prints plotplot's message exactly" "(rc $rc): $out"
@@ -43,4 +42,18 @@ t "the bed count follows the brand's product layers" 'marks: 13 beds, rules hold
 fresh; subst "$P/b/DESIGN.md" 'Lines are 2 units' 'Lines are 3 units'
 out=$("$PETALS" marks --brand "$P/b" --check 2>&1)
 t "the stroke rule is read from DESIGN.md" 'stroke widths other than 3' "$out"
+# a brand made from the templates: its own prefix, its own dark selector, its
+# roles under other names, and the drawing rules in identity.md (#91)
+L="$P/larch"; cp -R test/fixtures/brand-template/.brand "$L"; mkdir -p "$L/products/nara/assets" "$L/assets"
+subst "$L/colors.md" '[data-theme="dark"] {' '.dark {'
+printf '\n## Token Roles\n\n| Role | Token |\n|---|---|\n| term-bg | --larch-text |\n| term-text | --larch-surface |\n' >> "$L/colors.md"
+printf '\n## Marks\n\nA 24-unit square. Lines are 2 units. A product sits on a tile (radius 5, the drawing scaled to 72 percent).\n' >> "$L/identity.md"
+ink=$(sed -n 's/.*--larch-surface: \(#[0-9A-F]*\);.*/\1/p' "$L/colors.md" | head -1)
+printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">\n<path d="M12 22V8" stroke="#2F6B4F" stroke-width="2"/>\n<circle cx="12" cy="6" r="3" fill="#C98A1B"/>\n</svg>\n' > "$L/assets/larch-mark.svg"
+printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">\n<rect width="24" height="24" rx="5" fill="#7A4E8C"/>\n<path d="M12 18V8" stroke="%s" stroke-width="2"/>\n</svg>\n' "$ink" > "$L/products/nara/assets/nara-mark.svg"
+"$PETALS" tokens "$L" >/dev/null
+out=$("$PETALS" marks --brand "$L" 2>&1); is "larch's marks keep the rules" "$?" 0 || echo "# $out"
+t "a product's night mark takes its dark accent" '#B58CC6' "$(cat "$L/products/nara/assets/nara-mark-night.svg" 2>/dev/null)"
+t "the umbrella's night mark takes the dark primary" '#7FC29B' "$(cat "$L/assets/larch-mark-night.svg" 2>/dev/null)"
+"$PETALS" marks --brand "$L" --check >/dev/null 2>&1; is "and --check agrees" "$?" 0
 finish

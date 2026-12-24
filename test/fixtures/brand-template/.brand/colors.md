@@ -5,10 +5,12 @@
   Every colour value must be stated in the source materials as a hex, RGB or
   CMYK value. Do not infer a hex from a colour name or a visual sample.
 
-  petals' scripts read this file. check.sh judges pages against every hex in
-  it and against the Contrast Pairings table. export-tokens.sh derives the
-  colour tokens from the CSS block at the end. Keep the headings and the table
-  columns as they are, and write each hex with six digits.
+  petals reads this file. petals check judges pages by every colour in it and
+  by the Contrast Pairings table. petals tokens derives the colour tokens from
+  the CSS block at the end. Keep the headings and the table columns as they
+  are. A colour may be a hex, rgb(), hsl(), oklch() or oklab(): write it as the
+  source does. A colour outside sRGB is reported by name.
+  A section marked Optional stays only when the brand needs it.
 -->
 
 ## Primary Palette
@@ -45,6 +47,13 @@
 | Background | #F6F3EA | #141A16 |
 | Surface | #EDE8DA | #1D2520 |
 | Border | #D6CFBC | #34403A |
+
+## Product Accents
+
+| Product | Accent | Dark | Plate text |
+|---------|--------|------|------------|
+| nara | #7A4E8C | #B58CC6 | paper |
+| kori | #2E6E8E | | ink |
 
 ## Usage Rules
 

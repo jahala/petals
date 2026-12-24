@@ -19,7 +19,7 @@ cat > "$PROBE/surface.css" <<'CSS'
 .k { box-shadow:inset 0 0 0 1.5px var(--pp-border); }
 .l { box-shadow: inset 0 0 0 3px var(--bloom); }
 CSS
-out=$("$PETALS" check "$PROBE/surface.css" --brand "$BRAND" 2>&1)
+out=$("$PETALS" check "$PROBE/surface.css" --brand "$BRAND" --product petals 2>&1)
 t "a 3px border is off the stroke tokens" 'WARNING \[surface\] line 1: 3px border is off the stroke tokens' "$out"
 n "a hairline border passes" 'line 2: .*stroke' "$out"
 n "an emphasis border passes" 'line 3: .*stroke' "$out"

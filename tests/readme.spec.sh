@@ -21,7 +21,7 @@ if [ "${1:-}" = "--write" ]; then
 fi
 holds "the command prints exactly what the README shows" [ "$real" = "$shown" ]
 [ "$real" = "$shown" ] || diff <(echo "$shown") <(echo "$real") | sed 's/^/# /'
-ver=$(bash petals/bin/petals --version | awk '{print $NF}')
+ver=$("$PETALS" --version | awk '{print $NF}')
 holds "the README's version is petals --version ($ver)" grep -q "^Version $ver " README.md
 out=$("$PETALS" check README.md --brand "$BRAND" --product petals 2>&1)
 holds "the README passes petals check" grep -q '^Result: PASS' <<<"$out"

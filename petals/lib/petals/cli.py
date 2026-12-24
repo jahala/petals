@@ -72,7 +72,7 @@ def check(argv, about):
     root = project.find_root(os.path.dirname(os.path.abspath(a.file))) or project.find_root(".")
     folder = a.brand or os.path.join(root or ".", project.FOLDER)
     rc = project.read_rc(root)
-    brand, source = project.load_brand(folder, a.product or "", rc)
+    brand, source = project.load_brand(folder, a.product or "", root)
     path = _inside(a.file, root)
     stage = a.stage or project.stage_of(path, rc)
     findings, complaints = engine.judge(a.file, text, brand, stage, _inside(a.file, os.path.dirname(os.path.abspath(folder))))

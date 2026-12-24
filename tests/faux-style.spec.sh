@@ -7,9 +7,9 @@ cd "$(dirname "$0")/.." || exit 1
 BRAND=test/fixtures/brand-plotplot-v1.9.0/.brand
 FX=test/fixtures/typography
 
-out=$("$PETALS" check "$FX/reference-product-v1.7.0.html" --brand "$BRAND" 2>&1)
+out=$("$PETALS" check "$FX/reference-product-v1.7.0.html" --brand "$BRAND" --product petals 2>&1)
 t "v1.7.0 page: the heading face is asked for a weight it lacks" 'ERROR \[typography\] line [0-9]+: .*"Protest Riot" has no weight 520' "$out"
-out=$("$PETALS" check "$FX/reference-product-v1.9.0.html" --brand "$BRAND" 2>&1)
+out=$("$PETALS" check "$FX/reference-product-v1.9.0.html" --brand "$BRAND" --product petals 2>&1)
 n "v1.9.0 page: font-synthesis none covers it" 'has no (weight|italic)' "$out"
 
 PROBE=$(mktemp -d); trap 'rm -rf "$PROBE"' EXIT
@@ -25,7 +25,7 @@ h2 { font-family: var(--font-heading); }
 }
 @media (min-width: 880px) { .e { font-family: "JetBrains Mono"; font-weight: bold; } }
 CSS
-out=$("$PETALS" check "$PROBE/rules.css" --brand "$BRAND" 2>&1)
+out=$("$PETALS" check "$PROBE/rules.css" --brand "$BRAND" --product petals 2>&1)
 n "a comment's braces do not become a rule" 'line 1:.*has no' "$out"
 t "a weight the face lacks is an error" 'ERROR \[typography\] line 2: "Hanken Grotesk" has no weight 800' "$out"
 n "a weight the face has passes" 'line 3:.*has no' "$out"
@@ -36,7 +36,7 @@ n "bold inside @media on a face with 700 passes" 'line 10:.*has no' "$out"
 
 cp "$FX/reference-product-v1.7.0.html" "$PROBE/page.html"
 "$PETALS" fix-typography "$PROBE/page.html" >/dev/null 2>&1
-out=$("$PETALS" check "$PROBE/page.html" --brand "$BRAND" 2>&1)
+out=$("$PETALS" check "$PROBE/page.html" --brand "$BRAND" --product petals 2>&1)
 n "after the fixer the faux findings are gone" 'has no (weight|italic)' "$out"
 "$PETALS" fix-typography "$PROBE/page.html" >/dev/null 2>&1
 t "the fixer is idempotent" '^1$' "$(grep -c 'font-synthesis:none' "$PROBE/page.html")"

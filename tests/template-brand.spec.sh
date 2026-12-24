@@ -11,7 +11,6 @@
 cd "$(dirname "$0")/.." || exit 1
 . tests/lib/tap.sh
 FX=test/fixtures/brand-template/.brand
-# replace text in a file, the same on macOS and Linux (sed -i differs between them)
 
 P=$(mktemp -d)
 mkdir -p "$P/fakebin" "$P/proj/drafts"
@@ -32,6 +31,11 @@ def norm(line):
     if s.startswith("|"):
         return "|".join(c.strip() for c in s.strip("|").split("|"))
     return " ".join(s.split())
+
+def asked(text, filled):
+    """The template without the sections it marks as Optional and the filled
+    file leaves out."""
+    return re.sub(r"^(## [^\n]*)\n\n<!-- Optional:.*?(?=^## |\Z)", lambda m: m.group(0) if m.group(1) in filled.split("\n") else "", text, flags=re.M | re.S)
 
 def structure(text):
     lines = text.split("\n")
@@ -66,7 +70,7 @@ for name in ["DESIGN.md", "colors.md", "components.md", "identity.md", "layout.m
     tmpl = open(os.path.join(tdir, name), encoding="utf-8").read()
     filled = open(os.path.join(fdir, name), encoding="utf-8").read()
     have = structure(filled)
-    missing = [s for s in structure(tmpl) if not any(pattern(s).match(h) for h in have)]
+    missing = [s for s in structure(asked(tmpl, filled)) if not any(pattern(s).match(h) for h in have)]
     ok(not missing, "templates/%s: the filled file has every heading, table header and CSS property it writes" % name,
        ["missing: " + m for m in missing])
     ok("\u2014" not in tmpl, "templates/%s carries no em dash" % name)
@@ -194,5 +198,24 @@ if [ -n "$index" ] && [ -z "$undefined" ]; then pass "every token the index uses
 else echo "not ok - every token the index uses is one the brand defines"; printf '# undefined: %s\n' $undefined; fails=$((fails+1)); fi
 out=$("$PETALS" check "$P/proj/.petals-review/index.html" --brand "$P/proj/.brand" 2>&1)
 t "the index passes petals check against the larch brand" '^Result: PASS' "$out"
+
+# 5. a family of two products, its layers filled in from templates/products/
+fill() { sed -e "s/{{PRODUCT_NAME}}/$2/" -e 's/{{PRODUCT_CANONICAL_TERM}}/week plan/' -e 's/{{PRODUCT_AVOIDED_SYNONYMS}}/weekly schedule/' \
+  -e 's/{{PRODUCT_FORBIDDEN_TERM}}/crush it/' -e 's/{{[A-Z_]*}}/not specified/' "petals/templates/products/$1"; }
+cp -R "$FX" "$P/family"
+for product in nara kori; do
+  mkdir -p "$P/family/products/$product"
+  for f in identity.md voice.md; do fill $f $product > "$P/family/products/$product/$f"; done
+done
+printf '<p style="color: #2E6E8E">Your weekly schedule will crush it.</p>\n' > "$P/page.html"
+nara=$("$PETALS" check "$P/page.html" --brand "$P/family" --product nara 2>&1)
+t "another product's accent is warned about by name" "WARNING \\[color\\] line 1: #2E6E8E is kori's product accent" "$nara"
+t "the layer's forbidden term is an error" 'ERROR \[voice\] line 1: "crush it"' "$nara"
+t "the layer's terminology is a warning" 'WARNING \[voice\] line 1: .*week plan' "$nara"
+kori=$("$PETALS" check "$P/page.html" --brand "$P/family" --product kori 2>&1)
+n "a product's own accent passes" 'product accent' "$kori"
+"$PETALS" check "$P/page.html" --brand "$P/family" >/dev/null 2>&1; is "with two layers and none chosen, the check asks" "$?" 2
+"$PETALS" check "$P/page.html" --brand "$P/family" --product nora >/dev/null 2>&1; is "a product the brand does not have is refused, never judged" "$?" 2
+t "each product's accent is a token" '--larch-kori: #2E6E8E;' "$css"
 
 finish

@@ -69,7 +69,7 @@ class Surface(unittest.TestCase):
 
     def test_black_is_black_in_every_spelling(self):  # 63
         for black in ("rgba(0,0,0,0.1)", "rgb(0 0 0 / 0.1)", "#0000001a", "hsl(0 0% 0% / 10%)", "oklch(0 0 0 / 0.1)"):
-            self.assertIn("pure black", findings("p.css", ".a{box-shadow:0 1px 3px %s}" % black)[0].message, black)
+            self.assertTrue(any("pure black" in f.message for f in findings("p.css", ".a{box-shadow:0 1px 3px %s}" % black)), black)
         by = brand([("components.md", "`0 1px 2px rgba(31, 42, 36, 0.08)`", "`0 1px 2px rgba(0,0,0,0.1)`")])
         for black in ("rgba(0,0,0,0.1)", "rgb(0 0 0 / 0.1)"):
             self.assertEqual(css(".a{box-shadow:0 1px 2px %s}" % black, by=by), [], black)
@@ -114,8 +114,7 @@ class Typography(unittest.TestCase):
             self.assertEqual(css("pre{font-family:ui-monospace,monospace;font-weight:700}", by=by), [], cell)
 
     def test_synthesis_off_asks_for_the_rule(self):  # 94
-        by = brand([("typography.md", "| Role | Font Family | Weight | Style |\n|------|------------|--------|-------|\n| Heading | Fraunces | 400, 600 | normal |",
-                     "| Role | Font Family | Weight | Style | Synthesis |\n|------|------------|--------|-------|---|\n| Heading | Fraunces | 400 | normal | none |")])
+        by = brand([("typography.md", "| Heading | Fraunces | 400, 600 | normal | |", "| Heading | Fraunces | 400 | normal | off |")])
         page = "<style>%s h1{font-family:Fraunces,serif;font-weight:400}</style><h1>Hi</h1>"
         self.assertEqual(judge("p.html", page % "", by=by), ["error typography/faux-style 1"])
         self.assertEqual(judge("p.html", page % "html{font-synthesis:none}", by=by), [])

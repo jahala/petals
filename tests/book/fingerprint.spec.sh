@@ -9,7 +9,7 @@ BOOK=.brand/book.html
 
 # 4. the book carries a source fingerprint equal to sha256 over the canonical sources
 fp=$(grep -oE 'name="source-fingerprint" content="sha256:[0-9a-f]{64}"' "$BOOK" | grep -oE '[0-9a-f]{64}')
-want_fp=$(cat .brand/colors.md .brand/typography.md .brand/voice.md .brand/identity.md .brand/layout.md .brand/components.md .brand/products/*/*.md 2>/dev/null | shasum -a 256 | cut -d' ' -f1)
+want_fp=$(cat .brand/*.md .brand/products/*/*.md 2>/dev/null | shasum -a 256 | cut -d' ' -f1)
 if [ -z "$fp" ]; then fail "book carries a source-fingerprint meta tag (none found)"
 elif [ "$fp" = "$want_fp" ]; then ok "source fingerprint matches the canonical sources"
 else fail "source fingerprint matches the canonical sources (book is stale)"; fi

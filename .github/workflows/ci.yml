@@ -10,14 +10,12 @@ permissions:
 
 jobs:
   test:
-    # Skipped while the repository is private, so no paid minutes are spent;
-    # it runs on every push and pull request once petals is public.
+    # A private copy of this repository would pay for these minutes.
     if: ${{ !github.event.repository.private }}
     strategy:
       fail-fast: false
       matrix:
-        # macOS runs the scripts under its own /bin/bash 3.2, where empty
-        # arrays and other edge cases have bitten before.
+        # macOS brings bash 3.2 for the specs and the python3 a Mac user has
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
@@ -25,6 +23,8 @@ jobs:
         with:
           # garden.json pins an earlier commit, and its spec checks the pin exists
           fetch-depth: 0
+      - name: ruff
+        run: pipx install ruff==0.17.8
       - name: shellcheck on macOS
         if: runner.os == 'macOS'
         run: brew install shellcheck

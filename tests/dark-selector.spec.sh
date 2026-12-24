@@ -2,7 +2,7 @@
 # Spec: a brand names its own dark-theme selector (issue #52). The dark
 # selector is whatever selector colors.md's CSS block gives its dark
 # overrides: [data-theme="dark"], .dark, :root.dark, or :root inside
-# @media (prefers-color-scheme: dark). brand_dark_selector in lib/common.sh
+# @media (prefers-color-scheme: dark). Brand.dark_selectors
 # reads it once. petals tokens derives the dark tokens from that block and
 # writes tokens.css's dark block under the same selector; petals check holds a
 # page's rules under it to the dark theme. Two dark blocks with different
@@ -12,7 +12,6 @@
 cd "$(dirname "$0")/.." || exit 1
 . tests/lib/tap.sh
 FX=test/fixtures/brand-template/.brand
-# replace text in a file, the same on macOS and Linux (sed -i differs between them)
 # the value of one token in tokens.json, by its path, or "" when absent
 jval() { python3 -I -c 'import json, sys
 d = json.load(open(sys.argv[1]))

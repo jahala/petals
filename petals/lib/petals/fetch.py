@@ -31,6 +31,11 @@ def local_path(source):
     return os.path.abspath(path) if os.path.isdir(path) or source.startswith(("file://", "/", ".")) else None
 
 
+def address(source):
+    """What git gets: github.com/company/brand, as people write it, is https."""
+    return "https://" + source if re.match(r"[\w-]+(\.[\w-]+)+/", source) else source
+
+
 def _environment(source):
     """Never ask for a password at a prompt. A GITHUB_TOKEN goes to git through
     its environment, so it is on no command line."""
@@ -44,6 +49,7 @@ def _environment(source):
 
 def latest_tag(source, cwd="."):
     """The highest version tag of a git source, or ''. FetchError when it cannot be reached."""
+    source = address(source)
     try:
         listing = git.run(["ls-remote", "--tags", source], cwd, _environment(source)).decode("utf-8", "replace")
     except git.GitError as why:
@@ -55,7 +61,8 @@ def latest_tag(source, cwd="."):
 def _unreachable(source, why):
     if re.search(r"authentication failed|could not read username|permission denied|repository not found|terminal prompts disabled", why, re.I):
         return FetchError(NO_ACCESS, "no access to %s. Set GITHUB_TOKEN, or use an address your git can sign in to." % source)
-    return FetchError(UNREACHABLE, "cannot reach %s: %s" % (source, why.split("\n")[-1]))
+    first = next((line for line in why.split("\n") if line.startswith("fatal: ")), why.strip().split("\n")[-1])
+    return FetchError(UNREACHABLE, "cannot reach %s: %s" % (source, first.replace("fatal: ", "", 1)))
 
 
 def fetch(source, ref, target):
@@ -67,12 +74,12 @@ def fetch(source, ref, target):
     if folder and not ref:
         placed = _place(_brand_in(folder, source), target)
         return dict(strategy="local", **placed)
+    source = address(source)
     with tempfile.TemporaryDirectory(prefix="petals-fetch-") as scratch:
-        address = folder or source
         ref = ref or latest_tag(source)
         checkout = os.path.join(scratch, "source")
         try:
-            git.run(["clone", "--quiet", "--depth", "1"] + (["--branch", ref] if ref else []) + ["--", "file://" + folder if folder else address, checkout],
+            git.run(["clone", "--quiet", "--depth", "1"] + (["--branch", ref] if ref else []) + ["--", "file://" + folder if folder else source, checkout],
                     scratch, _environment(source))
         except git.GitError as why:
             raise _unreachable(source, str(why)) from why

@@ -33,7 +33,7 @@ Every state the component must show. A preview shows each one.
 
 ## Tokens
 
-Every value comes from a token the brand defines in `tokens.css`. Name each one; never write a raw value.
+Every value comes from a token the brand defines in `tokens.css`. Name each one; never write a raw value. A token with an opacity, such as `bg-primary/10`, is written `--pp-primary @ 10%`.
 
 | Use | Token |
 |-----|-------|

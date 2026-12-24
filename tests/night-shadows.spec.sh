@@ -10,7 +10,6 @@
 cd "$(dirname "$0")/.." || exit 1
 . tests/lib/tap.sh
 FX=test/fixtures/brand-template/.brand
-# replace text in a file, the same on macOS and Linux (sed -i differs between them)
 # the value of one token in tokens.json, by its path, or "" when absent
 jval() { python3 -I -c 'import json, sys
 d = json.load(open(sys.argv[1]))

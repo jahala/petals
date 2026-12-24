@@ -8,11 +8,11 @@
 
 ## Font Families
 
-| Role | Font Family | Weight | Style |
-|------|------------|--------|-------|
-| Heading | Fraunces | 400, 600 | normal |
-| Body | Inter | 400..700 | normal |
-| Code | Space Mono | 400, 700 | normal |
+| Role | Font Family | Weight | Style | Synthesis |
+|------|------------|--------|-------|-----------|
+| Heading | Fraunces | 400, 600 | normal | |
+| Body | Inter | 400..700 | normal | |
+| Code | Space Mono | 400, 700 | normal | |
 
 ## Weight Scale
 

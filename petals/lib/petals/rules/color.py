@@ -33,8 +33,6 @@ def _palette(subject):
                         "Use a palette colour." % literal.text)
         elif read.hex in brand.palette:
             yield from _other_accent(brand, literal, read.hex, line)
-        elif literal.property == "box-shadow" and read.hex == "#000000" and brand.shadows:
-            continue  # rules/surface.py holds it to the recipes, which may be black
         elif not ("shadow" in literal.property.lower() and read.hex in brand.shadow_tints):
             near = colour.nearest(read.hex, brand.palette)
             owners = brand.accent_owners.get(near)
