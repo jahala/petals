@@ -1,0 +1,201 @@
+"""What the check says of a page, by the larch brand. Each case is the known
+one from the issue it names."""
+import unittest
+
+from larch import brand, findings, judge
+from petals import check
+
+PAPER, INK = "#F6F3EA", "#1F2A24"
+ACCENTS = "\n## Product Accents\n\n| Tool | Bloom | Role |\n|---|---|---|\n| alpha | #C98A1B | a |\n| beta | %s | b |\n"
+
+
+def css(text, **more):
+    return judge("page.css", text, **more)
+
+
+class Colour(unittest.TestCase):
+    def test_an_anchor_is_no_colour(self):  # 45
+        self.assertEqual(judge("a.jsx", 'location.hash = "#beds"; go("#faded-note"); go("#add-one");'), [])
+        self.assertEqual(css(".a{color:#bed;}"), ["error color/off-palette 1"])
+
+    def test_alpha_is_part_of_the_judgement(self):  # 85
+        self.assertEqual(css(".a{color:#1F2A2410;background:%s}" % PAPER), ["error color/contrast 1"])
+        self.assertEqual(css(".a{color:rgb(31 42 36 / 6%%);background:%s}" % PAPER), ["error color/contrast 1"])
+        self.assertIn("error color/off-palette 1", css(".a{color:#abcd}"))
+
+    def test_a_definition_and_a_literal_get_the_same_hint(self):  # 77
+        by = brand([("colors.md", "\n## Semantic Roles", ACCENTS % "#C98B1C" + "\n## Semantic Roles")])
+        said = [findings("p.css", text, by)[0].message for text in (".a{color:#C98B1D}", ":root{--x:#C98B1D}")]
+        self.assertIn("beta's product accent", said[0])
+        self.assertEqual(said[0], said[1])
+
+    def test_a_tie_goes_to_the_primary(self):  # 83
+        by = brand([("colors.md", "| Primary | #2F6B4F |", "| Primary | #000002 |"), ("colors.md", "| Moss | #628C6C |", "| Moss | #000000 |")])
+        self.assertIn("Did you mean #000002", findings("t.css", ".a{border-color:#000001}", by)[0].message)
+
+    def test_a_shared_accent_belongs_to_both(self):  # 69
+        for product, want in (("alpha", []), ("beta", []), ("gamma", ["warning color/product-accent 1"])):
+            by = brand([("colors.md", "\n## Semantic Roles", ACCENTS % "#C98A1B" + "\n## Semantic Roles")], product=product)
+            self.assertEqual(css(".hi { background: #C98A1B; }", by=by), want, product)
+
+
+class Contrast(unittest.TestCase):
+    BAD = "color: #C98A1B; background: #F6F3EA"
+
+    def test_every_place_a_pair_is_written(self):  # 62
+        self.assertEqual(judge("p.html", '<p style="%s">text</p>' % self.BAD), ["error color/contrast 1"])
+        self.assertEqual(css("body{color:%s;background:%s}.x{%s}" % (INK, PAPER, self.BAD)), ["error color/contrast 1"])
+        self.assertEqual(judge("p.jsx", '<p style={{ color: "#C98A1B", background: "#F6F3EA" }}>x</p>'), ["error color/contrast 1"])
+
+    def test_one_reader_of_custom_properties(self):  # 76
+        page = ":root{--bg : #F6F3EA;--fg :\n #F6F3EA}\n.a{color:var(--fg);background:var(--bg)}\n"
+        self.assertEqual(css(page), ["error color/contrast 3"])
+        self.assertEqual(css(page + '[data-theme="dark"]{--zz:#141A16}'), ["error color/contrast 3"])
+
+    def test_the_floor_follows_the_size(self):  # 60
+        by = brand([("colors.md", "| 4.26 | large |", "| 4.26 | labels |")])
+        pair = "color:#9A6A12;background:%s" % PAPER
+        self.assertEqual(css(".a{%s;font-size:13px}" % pair, by=by), ["error color/contrast 1"])
+        self.assertEqual(css(".a{%s}" % pair, by=by), ["warning color/contrast 1"])
+        self.assertEqual(css(".a{%s;font-size:1.5rem}" % pair, by=by), [])
+        self.assertEqual(css(".a{%s;font-size:19px;font-weight:700}" % pair, by=by), [])
+
+
+class Surface(unittest.TestCase):
+    def test_every_listed_radius_is_on_the_scale(self):  # 57
+        by = brand([("components.md", "| radius-sm |", "| radius-2xl | 24px | big |\n| radius | 6px | plain |\n| radius-rem | 0.75rem | rem |\n| radius-sm |")])
+        self.assertEqual(css(".a{border-radius:24px}.b{border-radius:6px}.c{border-radius:12px}", by=by), [])
+        self.assertNotIn("99", findings("p.css", ".a{border-radius:11px}")[0].message)
+
+    def test_black_is_black_in_every_spelling(self):  # 63
+        for black in ("rgba(0,0,0,0.1)", "rgb(0 0 0 / 0.1)", "#0000001a", "hsl(0 0% 0% / 10%)", "oklch(0 0 0 / 0.1)"):
+            self.assertTrue(any("pure black" in f.message for f in findings("p.css", ".a{box-shadow:0 1px 3px %s}" % black)), black)
+        by = brand([("components.md", "`0 1px 2px rgba(31, 42, 36, 0.08)`", "`0 1px 2px rgba(0,0,0,0.1)`")])
+        for black in ("rgba(0,0,0,0.1)", "rgb(0 0 0 / 0.1)"):
+            self.assertEqual(css(".a{box-shadow:0 1px 2px %s}" % black, by=by), [], black)
+
+    def test_a_shadow_in_a_custom_property(self):  # 88
+        self.assertIn("warning surface/shadow 1", css(":root{--larch-shadow-x: 0 2px 4px rgba(31,42,36,0.9)}"))
+        self.assertEqual(css(":root{--larch-shadow-x: 0 1px 2px rgba(31, 42, 36, 0.08)}"), [])
+
+    def test_the_night_tint_belongs_to_shadows(self):  # 82
+        night = '[data-theme="dark"] .a{%s}'
+        self.assertEqual(css(night % "box-shadow:0 1px 2px rgba(5, 8, 6, 0.4)"), [])
+        self.assertEqual(css(night % "border-color:rgb(5, 8, 6)"), ["error color/off-palette 1"])
+        self.assertIn("error color/off-palette 1", css(night % "box-shadow:0 1px 2px rgba(9, 8, 6, 0.4)"))
+
+
+class Layout(unittest.TestCase):
+    def test_the_unit_is_the_brands(self):  # 13
+        by = brand([("layout.md", "multiple of 4px", "multiple of 8px"), ("layout.md", "| xs | 12px |", "| xs | 16px |"), ("layout.md", "| 3xs | 4px |", "| 3xs | 8px |")])
+        self.assertEqual(css(".a{padding:12px}", by=by), ["warning layout/spacing 1"])
+        self.assertEqual(css(".a{padding:12px}"), [])
+
+    def test_breakpoints_are_found_by_their_header(self):
+        self.assertEqual(css("@media (max-width: 700px){.a{margin:8px}}"), ["warning layout/breakpoint 1"])
+        swapped = brand([("layout.md", "| Breakpoint | Token | What changes |", "| Token | Breakpoint | What changes |"),
+                         ("layout.md", "| 1024px | wide |", "| wide | 1024px |"), ("layout.md", "| 640px | narrow |", "| narrow | 640px |")])
+        for by in (brand(), swapped):
+            self.assertEqual(css("@media (max-width: 640px){.a{margin:8px}}", by=by), [])
+            self.assertEqual(css("@media (max-width: 700px){.a{margin:8px}}", by=by), ["warning layout/breakpoint 1"])
+
+
+class Utilities(unittest.TestCase):
+    def test_tailwind_classes_are_judged(self):  # 43
+        self.assertEqual(sorted(judge("p.jsx", '<div className="bg-blue-500 text-[13px] p-[13px] border-[#3b82f6]">x</div>')),
+                         ["error color/off-palette 1", "error color/off-palette 1", "warning layout/spacing 1", "warning typography/type-scale 1"])
+        self.assertEqual(judge("p.jsx", '<div className="bg-primary p-[12px] text-[1rem] flex">x</div>'), [])
+
+
+class Typography(unittest.TestCase):
+    def test_a_system_face_has_every_weight(self):  # 66
+        for cell in ("not specified", "400"):
+            by = brand([("typography.md", "| Code | Space Mono | 400, 700 | normal |", "| Code | ui-monospace | %s | normal |" % cell)])
+            self.assertEqual(css("pre{font-family:ui-monospace,monospace;font-weight:700}", by=by), [], cell)
+
+    def test_synthesis_off_asks_for_the_rule(self):  # 94
+        by = brand([("typography.md", "| Heading | Fraunces | 400, 600 | normal | |", "| Heading | Fraunces | 400 | normal | off |")])
+        page = "<style>%s h1{font-family:Fraunces,serif;font-weight:400}</style><h1>Hi</h1>"
+        self.assertEqual(judge("p.html", page % "", by=by), ["error typography/faux-style 1"])
+        self.assertEqual(judge("p.html", page % "html{font-synthesis:none}", by=by), [])
+        self.assertEqual(judge("p.html", (page % "html{font-synthesis:none}").replace("400}", "700}"), by=by), ["error typography/faux-style 1"])
+
+
+class Tokens(unittest.TestCase):
+    TOKENS = {"tokens.css": ":root {\n  --larch-primary: #2F6B4F;\n  --larch-accent: #C98A1B;\n}\n[data-theme=\"dark\"] {\n  --larch-primary: #7FC29B;\n}\n"}
+
+    def test_a_name_defined_nowhere(self):  # 21
+        by = brand(files=self.TOKENS)
+        self.assertEqual(judge("p.html", "<style>.dot{background:var(--larch-nowhere)}</style>", by=by), ["error tokens/undefined 1"])
+        self.assertEqual(judge("p.html", "<style>.dot{background:var(--larch-nowhere, #1F2A24)}</style>", by=by), [])
+        self.assertEqual(judge("p.html", "<style>:root{--dot:#1F2A24}.dot{background:var(--dot)}</style>", by=by), [])
+
+    def test_an_inlined_token_keeps_its_value(self):  # 47
+        by = brand(files=self.TOKENS)
+        self.assertEqual(css(":root{--larch-primary:#C98A1B}", by=by), ["error tokens/drifted 1"])
+        self.assertEqual(css(':root{--larch-primary:#2F6B4F}[data-theme="dark"]{--larch-primary:#2F6B4F}', by=by), ["error tokens/drifted 1"])
+        self.assertEqual(css(":root{--larch-hue:4}", by=by), ["warning tokens/unknown 1"])
+
+
+class Access(unittest.TestCase):
+    def test_focus_taken_away_where_it_arrives(self):  # 41
+        away = ".p:focus-visible{outline:none}.q:focus-visible{outline:2px solid #2F6B4F}"
+        self.assertEqual(css(away), ["error access/focus-removed 1"])
+        self.assertEqual(css(away + ".p:focus-visible .plot{stroke:#2F6B4F}"), [])
+
+
+class Reuse(unittest.TestCase):
+    @staticmethod
+    def contract(home, names, covers):
+        return "# x\n\n## Home\n\n| File | Class | Covers |\n|---|---|---|\n| %s | %s | %s |\n" % (home, names, covers)
+
+    def test_the_most_specific_contract_answers(self):  # 72
+        by = brand(files={"components/aaa-input.md": self.contract("src/Input.tsx", "Input", "input"),
+                          "components/checkbox.md": self.contract("src/Checkbox.tsx", "Checkbox", "input[type=checkbox]")})
+        said = [f.message for f in findings("p.html", '<input type="checkbox" aria-label="Agree">', by) if f.rule.startswith("reuse")]
+        self.assertEqual(len(said), 1)
+        self.assertIn("Use Checkbox from src/Checkbox.tsx", said[0])
+
+    def test_a_component_with_parts(self):  # 71
+        by = brand(files={"components/dialog.md": self.contract("src/Dialog.tsx", "Dialog, DialogContent", "dialog")})
+        self.assertEqual(judge("p.jsx", '<Dialog><DialogContent>hi</DialogContent></Dialog>', by=by), [])
+        self.assertEqual(judge("p.jsx", '<dialog className="DialogContent">hi</dialog>', by=by), [])
+        self.assertEqual(judge("p.jsx", '<dialog>hi</dialog>', by=by), ["error reuse/rebuilt-component 1"])
+
+
+class Allowances(unittest.TestCase):
+    PAGE = "<p>We synergize daily.</p>"
+
+    def setUp(self):
+        self.by = brand(files={"voice.md": "# v\n\n## Forbidden Terms\n\n| Term | Reason | Use Instead |\n|---|---|---|\n| synergize | empty | join |\n"})
+
+    def test_a_marker_with_a_reason_makes_a_note(self):  # 50
+        for page in ("<!-- petals-allow voice/forbidden-term: a quote -->\n" + self.PAGE, self.PAGE + " <!-- petals-allow voice/forbidden-term: a quote -->"):
+            (found,) = findings("p.html", page, self.by)
+            self.assertEqual((found.level, found.reason), ("note", "a quote"))
+
+    def test_a_marker_covers_one_rule_on_one_line(self):
+        marked = "<!-- petals-allow voice/forbidden-term: a quote -->\n" + self.PAGE + "\n" + self.PAGE
+        self.assertEqual(judge("p.html", marked, by=self.by), ["note voice/forbidden-term 2", "error voice/forbidden-term 3"])
+        self.assertEqual(judge("p.html", "<!-- petals-allow color/contrast: no -->\n" + self.PAGE, by=self.by), ["error voice/forbidden-term 2"])
+
+    def test_a_marker_without_a_reason_allows_nothing(self):
+        found, complaints = check.judge("p.html", "<!-- petals-allow voice/forbidden-term -->\n" + self.PAGE, self.by)
+        self.assertEqual([f.level for f in found], ["error"])
+        self.assertIn("has no reason", complaints[0])
+
+
+class Voice(unittest.TestCase):
+    def test_copy_in_attributes(self):
+        by = brand([("voice.md", "- **Em dashes:** ", "- **Em dashes:** never use em dashes. ")])
+        for tag in ('<meta name="description" content="Plans — kept">', '<meta property="og:title" content="Plans — kept">', '<img src="a.png" alt="A plan — kept">',
+                    '<input aria-label="Plan — week" placeholder="x">', '<input aria-label="x" placeholder="Plan — week">', '<p title="Plans — kept">Plans</p>'):
+            self.assertIn("error voice/em-dash 1", judge("p.html", tag, by=by), tag)
+        for tag in ('<meta name="viewport" content="a — b">', '<a href="/a—b">Plans</a>', '<p data-x="a — b">Plans</p>'):
+            self.assertNotIn("error voice/em-dash 1", judge("p.html", tag, by=by), tag)
+
+    def test_quoted_output_is_not_copy(self):  # 15
+        by = brand(files={"voice.md": "# v\n\n## Forbidden Terms\n\n| Term | Reason | Use Instead |\n|---|---|---|\n| magic | vague | method |\n"})
+        for quoted in ("<pre>magic</pre>", "<code>magic</code>", "<kbd>magic</kbd>", '<p class="cmd"><span>weeder</span> magic</p>'):
+            self.assertEqual(judge("p.html", quoted, by=by), [], quoted)
+        self.assertEqual(judge("p.html", "<p>magic</p>", by=by), ["error voice/forbidden-term 1"])

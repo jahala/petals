@@ -15,7 +15,7 @@
   },
   "floors": {
     "reading": 4.5,
-    "labels": 3.0
+    "large": 3.0
   },
   "distance": 12.0,
   "light": {
@@ -116,14 +116,14 @@
       "fg": "accent",
       "bg": "bg",
       "theme": "light",
-      "class": "labels",
+      "class": "large",
       "ratio": 4.81
     },
     {
       "fg": "accent",
       "bg": "surface",
       "theme": "light",
-      "class": "labels",
+      "class": "large",
       "ratio": 4.41
     },
     {
@@ -249,14 +249,14 @@
       "fg": "accent",
       "bg": "bg",
       "theme": "dark",
-      "class": "labels",
+      "class": "large",
       "ratio": 8.04
     },
     {
       "fg": "accent",
       "bg": "surface",
       "theme": "dark",
-      "class": "labels",
+      "class": "large",
       "ratio": 7.31
     },
     {
@@ -433,14 +433,14 @@
       "theme": "light",
       "from": null,
       "to": "#3F69D3",
-      "why": "180 degrees round from the primary at loud chroma; meets the 3.0:1 labels floor on bg and surface (4.81:1 on bg, 65.89 from the primary)"
+      "why": "180 degrees round from the primary at loud chroma; meets the 3.0:1 large floor on bg and surface (4.81:1 on bg, 65.89 from the primary)"
     },
     {
       "role": "accent",
       "theme": "dark",
       "from": null,
       "to": "#81A8FF",
-      "why": "180 degrees round from the primary at loud chroma; meets the 3.0:1 labels floor on bg and surface (8.04:1 on bg, 56.08 from the primary)"
+      "why": "180 degrees round from the primary at loud chroma; meets the 3.0:1 large floor on bg and surface (8.04:1 on bg, 56.08 from the primary); sRGB holds 0.134 of the 0.170 chroma asked for at this lightness"
     },
     {
       "role": "error",
@@ -461,7 +461,7 @@
       "theme": "light",
       "from": null,
       "to": "#935200",
-      "why": "turned -12 degrees from the hue of its meaning, 0.04 further from the background in lightness; meets the 4.5:1 reading floor on bg and surface (5.83:1 on bg); nearest role primary-text at 12.04"
+      "why": "turned -12 degrees from the hue of its meaning, 0.04 further from the background in lightness; meets the 4.5:1 reading floor on bg and surface (5.83:1 on bg); nearest role primary-text at 12.04; sRGB holds 0.117 of the 0.160 chroma asked for at this lightness"
     },
     {
       "role": "warning",
@@ -489,14 +489,14 @@
       "theme": "light",
       "from": null,
       "to": "#00759F",
-      "why": "turned -24 degrees from the hue of its meaning; meets the 4.5:1 reading floor on bg and surface (4.96:1 on bg); nearest role accent at 13.80"
+      "why": "turned -24 degrees from the hue of its meaning; meets the 4.5:1 reading floor on bg and surface (4.96:1 on bg); nearest role accent at 13.80; sRGB holds 0.108 of the 0.160 chroma asked for at this lightness"
     },
     {
       "role": "info",
       "theme": "dark",
       "from": null,
       "to": "#00BAF9",
-      "why": "turned -24 degrees from the hue of its meaning; meets the 4.5:1 reading floor on bg and surface (8.41:1 on bg); nearest role accent at 16.28"
+      "why": "turned -24 degrees from the hue of its meaning; meets the 4.5:1 reading floor on bg and surface (8.41:1 on bg); nearest role accent at 16.28; sRGB holds 0.151 of the 0.160 chroma asked for at this lightness"
     }
   ]
 }

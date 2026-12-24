@@ -4,9 +4,7 @@
 # suppression. --strict reports it at its own level again. A trailer without
 # a reason allows nothing (issue #4, part B). Prints TAP.
 cd "$(dirname "$0")/.." || exit 1
-PETALS="$PWD/petals/bin/petals"
-fails=0
-t() { if echo "$3" | grep -qE -e "$2"; then echo "ok - $1"; else echo "not ok - $1 — wanted /$2/"; fails=$((fails+1)); fi }
+. tests/lib/tap.sh
 P=$(mktemp -d); trap 'rm -rf "$P"' EXIT
 R="$P/repo"; mkdir -p "$R"
 g() { git -C "$R" -c user.name=t -c user.email=t@t "$@"; }
@@ -38,4 +36,4 @@ printf '<p style="color:#3B82F6">launch blue</p>\n' > "$R/page.html"
 printf 'launch page\n\nPetals-allow: color/off-palette approved for the launch\n' > "$P/msg"
 out=$(cd "$R" && "$PETALS" gate --message-file "$P/msg" --format sarif 2>/dev/null | rows)
 t "--message-file allows at commit time" '^color/off-palette note external:approved for the launch' "$out"
-echo; echo "$fails failure(s)"; exit "$fails"
+finish

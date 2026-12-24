@@ -5,10 +5,12 @@
   Every colour value must be stated in the source materials as a hex, RGB or
   CMYK value. Do not infer a hex from a colour name or a visual sample.
 
-  petals' scripts read this file. check.sh judges pages against every hex in
-  it and against the Contrast Pairings table. export-tokens.sh derives the
-  colour tokens from the CSS block at the end. Keep the headings and the table
-  columns as they are, and write each hex with six digits.
+  petals reads this file. petals check judges pages by every colour in it and
+  by the Contrast Pairings table. petals tokens derives the colour tokens from
+  the CSS block at the end. Keep the headings and the table columns as they
+  are. A colour may be a hex, rgb(), hsl(), oklch() or oklab(): write it as the
+  source does. A colour outside sRGB is reported by name.
+  A section marked Optional stays only when the brand needs it.
 -->
 
 ## Primary Palette
@@ -46,6 +48,13 @@
 | Surface | #EDE8DA | #1D2520 |
 | Border | #D6CFBC | #34403A |
 
+## Product Accents
+
+| Product | Accent | Dark | Plate text |
+|---------|--------|------|------------|
+| nara | #7A4E8C | #B58CC6 | paper |
+| kori | #2E6E8E | | ink |
+
 ## Usage Rules
 
 - Primary colour occupies about 10% of the visible UI.
@@ -55,7 +64,7 @@
 
 ## Contrast Pairings
 
-Classes: **reading** at least 4.5:1 (body copy, captions), **labels** at least 3.0:1 (labels, tags, type of 24px and up), **decorative** never words (marks, fills, washes).
+Classes: **reading** at least 4.5:1 (body copy, captions, labels, anything under 24px), **large** at least 3.0:1 (type from 24px, or from 18.66px in bold), **decorative** never words (marks, fills, washes).
 
 | Foreground on background | Ratio | Class |
 |---|---|---|
@@ -65,7 +74,7 @@ Classes: **reading** at least 4.5:1 (body copy, captions), **labels** at least 3
 | Primary #2F6B4F on Background #F6F3EA | 5.67 | reading |
 | Background #F6F3EA on Primary #2F6B4F | 5.67 | reading |
 | Text #1F2A24 on Accent #C98A1B | 5.04 | reading |
-| Warning #9A6A12 on Background #F6F3EA | 4.26 | labels |
+| Warning #9A6A12 on Background #F6F3EA | 4.26 | large |
 | Accent #C98A1B on Background #F6F3EA | 2.65 | decorative |
 | Moss #628C6C on Background #F6F3EA | 3.45 | decorative |
 | Text #ECE8DC on Background #141A16 | 14.42 | reading |

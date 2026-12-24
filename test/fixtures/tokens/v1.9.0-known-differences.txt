@@ -34,3 +34,39 @@ DIFF json dark.color.well committed: (absent) derived: #58647E # plotplot commit
 DIFF json dark.color.upkeep committed: (absent) derived: #7D6021 # plotplot committed no dark overrides in tokens.json although colors.md declares them in its dark block
 DIFF json dark.color.pollen-ink committed: (absent) derived: #BD59D2 # plotplot committed no dark overrides in tokens.json although colors.md declares them in its dark block
 DIFF json dark.color.weeder-word committed: (absent) derived: #A37A6E # plotplot committed no dark overrides in tokens.json although colors.md declares them in its dark block
+DIFF css --pp-text-h1 committed: (absent) derived: clamp(3.4rem, 6vw, 4.6rem) # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-text-h2 committed: (absent) derived: 2.4rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-text-h3 committed: (absent) derived: 1.6rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-text-h4 committed: (absent) derived: 1.25rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-text-lead committed: (absent) derived: 1.3rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-text-body committed: (absent) derived: 1.0625rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-text-small committed: (absent) derived: 0.9375rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-text-stat committed: (absent) derived: 3.75rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-text-code committed: (absent) derived: 0.95rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-leading-h1 committed: (absent) derived: 1.04 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-leading-h2 committed: (absent) derived: 1.12 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-leading-h3 committed: (absent) derived: 1.2 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-leading-h4 committed: (absent) derived: 1.3 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-leading-lead committed: (absent) derived: 1.5 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-leading-body committed: (absent) derived: 1.65 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-leading-small committed: (absent) derived: 1.5 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-leading-stat committed: (absent) derived: 1.0 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF css --pp-leading-code committed: (absent) derived: 1.6 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json fontSize.h1 committed: (absent) derived: clamp(3.4rem, 6vw, 4.6rem) # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json fontSize.h2 committed: (absent) derived: 2.4rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json fontSize.h3 committed: (absent) derived: 1.6rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json fontSize.h4 committed: (absent) derived: 1.25rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json fontSize.lead committed: (absent) derived: 1.3rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json fontSize.body committed: (absent) derived: 1.0625rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json fontSize.small committed: (absent) derived: 0.9375rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json fontSize.stat committed: (absent) derived: 3.75rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json fontSize.code committed: (absent) derived: 0.95rem # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json lineHeight.h1 committed: (absent) derived: 1.04 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json lineHeight.h2 committed: (absent) derived: 1.12 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json lineHeight.h3 committed: (absent) derived: 1.2 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json lineHeight.h4 committed: (absent) derived: 1.3 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json lineHeight.lead committed: (absent) derived: 1.5 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json lineHeight.body committed: (absent) derived: 1.65 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json lineHeight.small committed: (absent) derived: 1.5 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json lineHeight.stat committed: (absent) derived: 1.0 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes
+DIFF json lineHeight.code committed: (absent) derived: 1.6 # typography.md's Type Scale states it; plotplot committed its tokens before petals derived type sizes

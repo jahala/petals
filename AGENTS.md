@@ -1,6 +1,14 @@
 # petals
 
-petals is an agent skill that gives coding agents a brand to work inside: it extracts or fetches `.brand/`, derives tokens, renders a brand book, and checks generated UI and copy against the brand. Read `README.md` and `petals/SKILL.md` first. The current plan is `docs/plans/2026-11-05-petals-roadmap.md`.
+petals is an agent skill and a command that give coding agents a brand to work inside. It extracts or fetches `.brand/`, derives tokens, and checks generated UI and copy against the brand.
+
+- Start with `README.md` and `docs/architecture.md`. The code is in `petals/lib/petals/`; its layers are in the architecture doc.
+- Before you change code, read `docs/engineering.md`. It has the test commands and says what holds each rule.
+- Before you reopen a choice, read `docs/decisions.md`.
+- The plan is `docs/plans/2026-11-05-petals-roadmap.md`. Open work is in the GitHub issues.
+- What an agent in another project reads is `petals/SKILL.md` and `petals/references/`. Every word there costs that agent context.
+- Test while you work with `bash tests/run-all.sh <name>`. Run everything once before you push, with `JOBS=8 bash tests/run-all.sh`.
+- Do not tag or release. Jan decides that.
 
 <!-- tend2:begin -->
 ## tend2 — this project plans on loops

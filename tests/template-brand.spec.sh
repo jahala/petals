@@ -3,27 +3,19 @@
 # read, whatever its token prefix. The fixture (test/fixtures/brand-template)
 # is the seven templates filled in for larch, a fictional brand whose prefix
 # is --larch-. The templates must write the headings, table columns and CSS
-# blocks the scripts parse; export-tokens.sh must derive every token from
-# them; check.sh must judge a page by them; and review.sh's index must use
+# blocks the scripts parse; petals tokens must derive every token from
+# them; petals check must judge a page by them; and petals review's index must use
 # the brand's own prefix. A brand that declares no single prefix gets no
 # token-drift comparison, said aloud, and no guessed prefix; everything else
 # is still judged. Prints TAP.
 cd "$(dirname "$0")/.." || exit 1
-EXPORT=petals/scripts/export-tokens.sh
-CHECK=petals/scripts/check.sh
-REVIEW="$PWD/petals/scripts/review.sh"
+. tests/lib/tap.sh
 FX=test/fixtures/brand-template/.brand
-fails=0
-t() { if echo "$3" | grep -qE -e "$2"; then echo "ok - $1"; else echo "not ok - $1: wanted /$2/"; fails=$((fails+1)); fi }
-n() { if echo "$3" | grep -qE -e "$2"; then echo "not ok - $1: did not want /$2/"; fails=$((fails+1)); else echo "ok - $1"; fi }
-is() { if [ "$2" = "$3" ]; then echo "ok - $1"; else echo "not ok - $1: wanted $3, got $2"; fails=$((fails+1)); fi }
-# replace text in a file, the same on macOS and Linux (sed -i differs between them)
-subst() { python3 -I -c 'import sys; p, a, b = sys.argv[1:]; s = open(p).read(); assert a in s, a; open(p, "w").write(s.replace(a, b))' "$1" "$2" "$3"; }
 
 P=$(mktemp -d)
 mkdir -p "$P/fakebin" "$P/proj/drafts"
 printf '#!/bin/sh\nfor a in "$@"; do mv "$a" "%s/.t-$(basename "$a")"; done\n' "$P" > "$P/fakebin/trash"; chmod +x "$P/fakebin/trash"
-cleanup() { (cd "$P/proj" && PATH="$P/fakebin:$PATH" bash "$REVIEW" --stop >/dev/null 2>&1); rm -rf "$P"; }
+cleanup() { (cd "$P/proj" && PATH="$P/fakebin:$PATH" "$PETALS" review --stop >/dev/null 2>&1); rm -rf "$P"; }
 trap cleanup EXIT
 
 # 1. the fixture is the templates filled in: every heading, table header and
@@ -39,6 +31,11 @@ def norm(line):
     if s.startswith("|"):
         return "|".join(c.strip() for c in s.strip("|").split("|"))
     return " ".join(s.split())
+
+def asked(text, filled):
+    """The template without the sections it marks as Optional and the filled
+    file leaves out."""
+    return re.sub(r"^(## [^\n]*)\n\n<!-- Optional:.*?(?=^## |\Z)", lambda m: m.group(0) if m.group(1) in filled.split("\n") else "", text, flags=re.M | re.S)
 
 def structure(text):
     lines = text.split("\n")
@@ -73,7 +70,7 @@ for name in ["DESIGN.md", "colors.md", "components.md", "identity.md", "layout.m
     tmpl = open(os.path.join(tdir, name), encoding="utf-8").read()
     filled = open(os.path.join(fdir, name), encoding="utf-8").read()
     have = structure(filled)
-    missing = [s for s in structure(tmpl) if not any(pattern(s).match(h) for h in have)]
+    missing = [s for s in structure(asked(tmpl, filled)) if not any(pattern(s).match(h) for h in have)]
     ok(not missing, "templates/%s: the filled file has every heading, table header and CSS property it writes" % name,
        ["missing: " + m for m in missing])
     ok("\u2014" not in tmpl, "templates/%s carries no em dash" % name)
@@ -90,11 +87,11 @@ sys.exit(fails)
 PY
 fails=$((fails + $?))
 
-# 2. export-tokens.sh derives the brand: every colour in light and dark, the
+# 2. petals tokens derives the brand: every colour in light and dark, the
 #    fonts, spacing, layout, radius, strokes, shadows and motion
 cp -R "$FX" "$P/larch"
-out=$(bash "$EXPORT" "$P/larch" 2>&1); rc=$?
-is "export-tokens.sh derives the larch brand" "$rc" 0
+out=$("$PETALS" tokens "$P/larch" 2>&1); rc=$?
+is "petals tokens derives the larch brand" "$rc" 0
 [ "$rc" -eq 0 ] || printf '%s\n' "$out" | sed 's/^/# /'
 css=$(cat "$P/larch/tokens.css" 2>/dev/null)
 python3 -I - "$FX/colors.md" "$P/larch/tokens.css" "$P/larch/tokens.json" <<'PY'
@@ -137,11 +134,11 @@ t "a shadow recipe is a token" '--larch-shadow-lift: 0 4px 16px rgba\(31, 42, 36
 t "the easing is a token" '--larch-ease: cubic-bezier\(0\.2, 0, 0, 1\);' "$css"
 t "a duration is a token" '--larch-dur-micro: 0\.15s;' "$css"
 t "the header names the brand from identity.md" '^/\* larch design tokens' "$css"
-n "no token carries plotplot's prefix" '--pp-' "$css"
-out=$(bash "$EXPORT" "$P/larch" --check 2>&1); rc=$?
+absent "no token carries plotplot's prefix" '--pp-' "$css"
+out=$("$PETALS" tokens "$P/larch" --check 2>&1); rc=$?
 is "--check passes after deriving" "$rc" 0
 
-# 3. check.sh judges a page by the larch brand: palette, documented contrast
+# 3. petals check judges a page by the larch brand: palette, documented contrast
 #    pairs and the faces' weights and styles
 cat > "$P/probe.css" <<'CSS'
 .ok { color: #1F2A24; background: #F6F3EA; }
@@ -152,54 +149,73 @@ cat > "$P/probe.css" <<'CSS'
 .slant { font-family: 'Inter', sans-serif; font-style: italic; }
 .fine { font-family: var(--larch-font-heading); font-weight: 600; }
 CSS
-out=$(bash "$CHECK" "$P/probe.css" --brand "$FX" 2>&1); rc=$?
+out=$("$PETALS" check "$P/probe.css" --brand "$FX" 2>&1); rc=$?
 is "the probe page fails the check" "$rc" 1
 n "an on-palette reading pair passes" 'line 1:' "$out"
 t "an off-palette hex is an error" 'ERROR \[color\] line 2: #123456 is not in the palette' "$out"
 t "a documented decorative pair set as words is an error" 'ERROR \[color\] line 3: #628C6C on #F6F3EA .*documented decorative-only pair' "$out"
-n "a documented labels pair at 4.26:1 meets its minimum" 'line 4:' "$out"
+n "a documented large pair at 4.26:1 meets its minimum" 'line 4:' "$out"
 t "a weight the heading face does not ship is an error" 'ERROR \[typography\] line 5: "Fraunces" has no weight 800' "$out"
 t "an italic the body face does not ship is an error" 'ERROR \[typography\] line 6: "Inter" has no italic' "$out"
 n "a weight the face ships passes" 'line 7:' "$out"
 
-# 4. check.sh's [tokens] warnings compare tokens.css with the markdown under
+# 4. petals check's [tokens] warnings compare tokens.css with the markdown under
 #    the brand's prefix
 printf '.x { color: #1F2A24; background: #F6F3EA; }\n' > "$P/clean.css"
-out=$(bash "$CHECK" "$P/clean.css" --brand "$P/larch" 2>&1)
+out=$("$PETALS" check "$P/clean.css" --brand "$P/larch" 2>&1)
 t "tokens in step with the markdown pass" '^Result: PASS' "$out"
 n "tokens in step with the markdown raise no [tokens] warning" '\[tokens\]' "$out"
 cp -R "$P/larch" "$P/stale"
 subst "$P/stale/tokens.css" '--larch-primary: #2F6B4F;' '--larch-primary: #2F6B50;'
 subst "$P/stale/tokens.css" "--larch-font-heading: 'Fraunces'" "--larch-font-heading: 'Inter'"
-out=$(bash "$CHECK" "$P/clean.css" --brand "$P/stale" 2>&1)
+out=$("$PETALS" check "$P/clean.css" --brand "$P/stale" 2>&1)
 t "a stale colour token is named under the brand's prefix" 'WARNING \[tokens\] tokens.css --larch-primary: #2F6B50 does not match colors.md: #2F6B4F' "$out"
-t "a stale font token is named under the brand's prefix" 'WARNING \[tokens\] tokens.css --larch-font-heading: Inter does not match typography.md: Fraunces' "$out"
+t "a stale font token is named under the brand's prefix" 'WARNING \[tokens\] tokens.css --larch-font-heading: [^ ]Inter., Georgia, serif does not match typography.md: .Fraunces., Georgia, serif' "$out"
 
-# 5. a brand that declares no single prefix: export-tokens refuses it; the
+# 5. a brand that declares no single prefix: petals tokens refuses it; the
 #    check skips only the token-drift comparison, says why, and judges the rest
 cp -R "$P/larch" "$P/mixed"
 subst "$P/mixed/colors.md" '--larch-info: #3B6A8A;' '--color-info: #3B6A8A;'
-out=$(bash "$EXPORT" "$P/mixed" 2>&1); rc=$?
-is "export-tokens.sh exits 2 when colors.md mixes prefixes" "$rc" 2
-t "it names the prefixes it found" 'FATAL: .*--larch-.*--color-' "$out"
-out=$(bash "$CHECK" "$P/clean.css" --brand "$P/mixed" 2>&1); rc=$?
-is "check.sh still passes a clean page when colors.md mixes prefixes" "$rc" 0
-t "check.sh says the token drift was not checked, and why" 'WARNING \[tokens\] token drift not checked: .*--larch-.*--color-' "$out"
-out=$(bash "$CHECK" "$P/probe.css" --brand "$P/mixed" 2>&1); rc=$?
-is "check.sh still judges the rest of the brand when colors.md mixes prefixes" "$rc" 1
+out=$("$PETALS" tokens "$P/mixed" 2>&1); rc=$?
+is "petals tokens exits 4 when colors.md mixes prefixes" "$rc" 4
+t "it names the prefixes it found" 'petals tokens: .*--larch-.*--color-' "$out"
+out=$("$PETALS" check "$P/clean.css" --brand "$P/mixed" 2>&1); rc=$?
+is "petals check still passes a clean page when colors.md mixes prefixes" "$rc" 0
+t "petals check says the token drift was not checked, and why" 'WARNING \[tokens\] token drift not checked: .*--larch-.*--color-' "$out"
+out=$("$PETALS" check "$P/probe.css" --brand "$P/mixed" 2>&1); rc=$?
+is "petals check still judges the rest of the brand when colors.md mixes prefixes" "$rc" 1
 
-# 6. review.sh's index page is styled with the brand's own tokens
+# 6. petals review's index page is styled with the brand's own tokens
 cp -R "$P/larch" "$P/proj/.brand"
 printf '<!doctype html><title>plan</title><h1>The plan</h1>\n' > "$P/proj/drafts/plan.html"
-out=$(cd "$P/proj" && PATH="$P/fakebin:$PATH" bash "$REVIEW" drafts/plan.html --no-open 2>&1); rc=$?
-is "review.sh starts on the larch brand" "$rc" 0
+out=$(cd "$P/proj" && PATH="$P/fakebin:$PATH" "$PETALS" review drafts/plan.html --no-open 2>&1); rc=$?
+is "petals review starts on the larch brand" "$rc" 0
 index=$(cat "$P/proj/.petals-review/index.html" 2>/dev/null)
 t "the index uses the brand's prefix" 'var\(--larch-bg\)' "$index"
-n "the index carries no other prefix" 'var\(--pp-' "$index"
+absent "the index carries no other prefix" 'var\(--pp-' "$index"
 undefined=$(printf '%s\n' "$index" | grep -oE 'var\(--[a-z0-9-]+\)' | sed -E 's/var\((.*)\)/\1/' | sort -u | while read -r v; do grep -q -e "^  $v:" "$P/proj/.brand/tokens.css" || echo "$v"; done)
-if [ -n "$index" ] && [ -z "$undefined" ]; then echo "ok - every token the index uses is one the brand defines"
+if [ -n "$index" ] && [ -z "$undefined" ]; then pass "every token the index uses is one the brand defines"
 else echo "not ok - every token the index uses is one the brand defines"; printf '# undefined: %s\n' $undefined; fails=$((fails+1)); fi
-out=$(bash "$CHECK" "$P/proj/.petals-review/index.html" --brand "$P/proj/.brand" 2>&1)
+out=$("$PETALS" check "$P/proj/.petals-review/index.html" --brand "$P/proj/.brand" 2>&1)
 t "the index passes petals check against the larch brand" '^Result: PASS' "$out"
 
-echo; echo "$fails failure(s)"; exit "$fails"
+# 5. a family of two products, its layers filled in from templates/products/
+fill() { sed -e "s/{{PRODUCT_NAME}}/$2/" -e 's/{{PRODUCT_CANONICAL_TERM}}/week plan/' -e 's/{{PRODUCT_AVOIDED_SYNONYMS}}/weekly schedule/' \
+  -e 's/{{PRODUCT_FORBIDDEN_TERM}}/crush it/' -e 's/{{[A-Z_]*}}/not specified/' "petals/templates/products/$1"; }
+cp -R "$FX" "$P/family"
+for product in nara kori; do
+  mkdir -p "$P/family/products/$product"
+  for f in identity.md voice.md; do fill $f $product > "$P/family/products/$product/$f"; done
+done
+printf '<p style="color: #2E6E8E">Your weekly schedule will crush it.</p>\n' > "$P/page.html"
+nara=$("$PETALS" check "$P/page.html" --brand "$P/family" --product nara 2>&1)
+t "another product's accent is warned about by name" "WARNING \\[color\\] line 1: #2E6E8E is kori's product accent" "$nara"
+t "the layer's forbidden term is an error" 'ERROR \[voice\] line 1: "crush it"' "$nara"
+t "the layer's terminology is a warning" 'WARNING \[voice\] line 1: .*week plan' "$nara"
+kori=$("$PETALS" check "$P/page.html" --brand "$P/family" --product kori 2>&1)
+n "a product's own accent passes" 'product accent' "$kori"
+"$PETALS" check "$P/page.html" --brand "$P/family" >/dev/null 2>&1; is "with two layers and none chosen, the check asks" "$?" 2
+"$PETALS" check "$P/page.html" --brand "$P/family" --product nora >/dev/null 2>&1; is "a product the brand does not have is refused, never judged" "$?" 2
+t "each product's accent is a token" '--larch-kori: #2E6E8E;' "$css"
+
+finish

@@ -1,0 +1,58 @@
+"""Deriving tokens from the larch brand: one test per way a brand can write a value."""
+import unittest
+
+from larch import brand
+from petals import colour, tokens
+from petals.brand import BrandError
+
+
+def light(by):
+    return {t.name: t.value for t in tokens.derive(by).light}
+
+
+class Values(unittest.TestCase):
+    def test_any_notation_is_a_colour(self):  # 54
+        by = brand([("colors.md", "--larch-primary: #2F6B4F;", "--larch-primary: oklch(0.5 0.08 160);"),
+                    ("colors.md", "| Primary | #2F6B4F |", "| Primary | oklch(0.5 0.08 160) |")])
+        self.assertEqual(colour.parse(light(by)["--larch-primary"]).hex, by.palette[0])
+        self.assertEqual(colour.parse("oklch(0.5 0.08 160)").hex, by.palette[0])
+
+    def test_a_colour_outside_srgb_is_named(self):  # 54
+        with self.assertRaisesRegex(BrandError, "larch-primary.*sRGB"):
+            tokens.derive(brand([("colors.md", "--larch-primary: #2F6B4F;", "--larch-primary: oklch(0.7 0.4 140);")]))
+
+    def test_an_infinite_pill(self):  # 56
+        by = brand([("components.md", "| radius-full | 999px", "| radius-full | calc(infinity * 1px)")])
+        self.assertEqual(light(by)["--larch-radius-full"], "calc(infinity * 1px)")
+
+    def test_a_type_size_and_its_line(self):  # 55
+        got = light(brand())
+        self.assertEqual((got["--larch-text-small"], got["--larch-leading-small"]), ("0.875rem", "1.5"))
+
+    def test_a_skipped_row_is_named(self):  # 58
+        skipped = tokens.derive(brand([("layout.md", "| 3xs | 4px |", "| 2.5 | 10px | half step |\n| 3xs | 4px |")])).skipped
+        self.assertTrue(any("2.5" in line for line in skipped), skipped)
+
+    def test_a_layer_is_no_theme(self):  # 90
+        plain = brand()
+        md = plain.files["colors.md"]
+        at = md.index("```css\n") + 7
+        end = md.index("```", at)
+        wrapped = brand(files={"colors.md": md[:at] + "@layer base {\n" + md[at:end] + "}\n" + md[end:]})
+        self.assertEqual(tokens.css_text(wrapped, tokens.derive(wrapped)), tokens.css_text(plain, tokens.derive(plain)))
+
+
+class Contracts(unittest.TestCase):
+    def test_a_token_with_an_opacity(self):  # 59
+        def unknown(token):
+            by = brand(files={"components/x.md": "# x\n\n## Tokens\n\n| Use | Token |\n|---|---|\n| fill | %s |\n" % token})
+            return [line for line in tokens.differences(by, tokens.derive(by)) if line.startswith("UNKNOWN")]
+        self.assertEqual(unknown("--larch-primary @ 10%"), [])
+        self.assertEqual(len(unknown("--larch-nothing @ 10%")), 1)
+
+
+class Roles(unittest.TestCase):
+    def test_a_role_may_name_another_token(self):  # 53
+        by = brand([("colors.md", "\n## Semantic Roles", "\n## Token Roles\n\n| Role | Token |\n|---|---|\n| accent | --larch-warning |\n\n## Semantic Roles")])
+        self.assertEqual(by.token("accent"), "--larch-warning")
+        self.assertEqual(by.token("primary"), "--larch-primary")

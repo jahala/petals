@@ -14,7 +14,7 @@
   },
   "floors": {
     "reading": 4.5,
-    "labels": 3.0
+    "large": 3.0
   },
   "distance": 12.0,
   "light": {
@@ -99,14 +99,14 @@
       "fg": "accent",
       "bg": "bg",
       "theme": "light",
-      "class": "labels",
+      "class": "large",
       "ratio": 4.83
     },
     {
       "fg": "accent",
       "bg": "surface",
       "theme": "light",
-      "class": "labels",
+      "class": "large",
       "ratio": 4.42
     },
     {
@@ -218,14 +218,14 @@
       "fg": "accent",
       "bg": "bg",
       "theme": "dark",
-      "class": "labels",
+      "class": "large",
       "ratio": 7.89
     },
     {
       "fg": "accent",
       "bg": "surface",
       "theme": "dark",
-      "class": "labels",
+      "class": "large",
       "ratio": 7.19
     },
     {
@@ -388,14 +388,14 @@
       "theme": "light",
       "from": null,
       "to": "#8E617E",
-      "why": "180 degrees round from the primary at quiet chroma; meets the 3.0:1 labels floor on bg and surface (4.83:1 on bg, 36.26 from the primary)"
+      "why": "180 degrees round from the primary at quiet chroma; meets the 3.0:1 large floor on bg and surface (4.83:1 on bg, 36.26 from the primary)"
     },
     {
       "role": "accent",
       "theme": "dark",
       "from": null,
       "to": "#CA9AB9",
-      "why": "180 degrees round from the primary at quiet chroma; meets the 3.0:1 labels floor on bg and surface (7.89:1 on bg, 36.13 from the primary)"
+      "why": "180 degrees round from the primary at quiet chroma; meets the 3.0:1 large floor on bg and surface (7.89:1 on bg, 36.13 from the primary)"
     },
     {
       "role": "error",

@@ -4,11 +4,8 @@
 # "plotplot.ai"); code, quoted output, styles and scripts are not copy. Found
 # by checking petals' own landing page. Prints TAP. Run from the repo root.
 cd "$(dirname "$0")/.." || exit 1
-SCRIPT=petals/scripts/check.sh
+. tests/lib/tap.sh
 BRAND=test/fixtures/brand-plotplot-v1.9.0/.brand
-fails=0
-t() { if echo "$3" | grep -qE -e "$2"; then echo "ok - $1"; else echo "not ok - $1 — wanted /$2/"; fails=$((fails+1)); fi }
-n() { if echo "$3" | grep -qE -e "$2"; then echo "not ok - $1 — did not want /$2/"; fails=$((fails+1)); else echo "ok - $1"; fi }
 P=$(mktemp -d); trap 'rm -rf "$P"' EXIT
 mkdir -p "$P/.brand"; cp -R "$BRAND/." "$P/.brand/"
 mkdir -p "$P/.brand/products/petals"
@@ -25,7 +22,7 @@ cat > "$P/page.html" <<'HTML'
 <p>Petals reads the brand.</p>
 <script>var bot = 1;</script>
 HTML
-out=$(bash "$SCRIPT" "$P/page.html" --brand "$P/.brand" --product petals 2>&1)
+out=$("$PETALS" check "$P/page.html" --brand "$P/.brand" --product petals 2>&1)
 n "a synonym inside a longer word does not fire (bottom, important)" 'line (2|4): "(bot|import)' "$out"
 n "a synonym inside a domain does not fire (plotplot.ai)" 'line 4: "ai"' "$out"
 n "code is not copy (a trailer's real name)" 'line 5:' "$out"
@@ -34,4 +31,4 @@ t "a whole-word synonym in copy still warns (bot)" 'WARNING \[voice\] line 6: "b
 t "a whole-word synonym in copy still warns (AI)" 'WARNING \[voice\] line 7: "ai"' "$out"
 t "a whole-word synonym in copy still warns (import)" 'WARNING \[voice\] line 8: "import"' "$out"
 t "a capitalised product name in copy still warns" 'WARNING \[voice\] line 9: "Petals"' "$out"
-echo; echo "$fails failure(s)"; exit "$fails"
+finish

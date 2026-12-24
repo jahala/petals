@@ -32,7 +32,16 @@ through the plotplot stem, next to weeder.
   are strict in both. A mockup file that reaches a production path or a
   publish is blocked.
 
-## Where petals stands
+## Where petals stands on 2026-12-24
+
+Phases 0 to 4 are done. Phase 5 is under way: contracts, the reuse check and
+`petals system` exist, and the interview, the drafts and the logo help remain
+(issue #5). Phase 6 has not started. In phase 7 the page about petals moved to
+plotplot.ai, and the family report and `/petals change` remain (#1 and #2).
+The engine was rewritten as one Python package on this date
+([D-12](../decisions.md)), so script names below are history.
+
+## Where petals stood on 2026-11-05
 
 - All five spec suites pass on the working tree.
 - The working tree on `petals-release` holds unlanded work: 49 changed files,

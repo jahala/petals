@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
-# Spec for petals/scripts/check.sh — the deterministic core of /petals check.
+# Spec for petals check, the deterministic core of /petals check.
 # Run from the repo root: bash tests/check.spec.sh
 cd "$(dirname "$0")/.." || exit 1
-SCRIPT=petals/scripts/check.sh
+. tests/lib/tap.sh
 BAD=test/fixtures/check/bad.css
 GOOD=test/fixtures/check/good.css
-fails=0
-t() { # t <description> <grep-pattern> <output>
-  if echo "$3" | grep -qE -e "$2"; then echo "ok - $1"; else echo "not ok - $1 — wanted /$2/"; fails=$((fails+1)); fi
-}
-[ -f "$SCRIPT" ] || { echo "not ok - check.sh does not exist"; exit 1; }
 
-OUT_BAD=$(bash "$SCRIPT" "$BAD" --brand test/fixtures/brand-plotplot-v2.0.0/.brand --product petals 2>&1); RC_BAD=$?
-OUT_GOOD=$(bash "$SCRIPT" "$GOOD" --brand test/fixtures/brand-plotplot-v2.0.0/.brand --product petals 2>&1); RC_GOOD=$?
+OUT_BAD=$("$PETALS" check "$BAD" --brand test/fixtures/brand-plotplot-v2.0.0/.brand --product petals 2>&1); RC_BAD=$?
+OUT_GOOD=$("$PETALS" check "$GOOD" --brand test/fixtures/brand-plotplot-v2.0.0/.brand --product petals 2>&1); RC_GOOD=$?
 
 t "off-palette hex is an error with a suggestion"  'ERROR \[color\] line 2: #3B82F6 is not in the palette\. Did you mean #4E88A6' "$OUT_BAD"
 t "low contrast pair under 3.0 is an error"        'ERROR \[color\] line 8: #E588A0 on #357E2C is 2\.0[0-9]:1' "$OUT_BAD"
@@ -27,24 +22,24 @@ t "banned terminology synonym is a warning"        'WARNING \[voice\] line 9: "b
 t "capitalized product name is a warning"          'WARNING \[voice\] line 9: "Petals": product names are lowercase' "$OUT_BAD"
 t "cross-product accent warns by name"             'WARNING \[color\] line 11: #D6502F is tend' "$OUT_BAD"
 t "nearest-match names whose accent"               'line 12: #D97757 is not in the palette\. Did you mean #D6502F \(tend' "$OUT_BAD"
-if echo "$OUT_GOOD" | grep -q 'E588A0'; then echo "not ok - own product accent passes silently"; fails=$((fails+1)); else echo "ok - own product accent passes silently"; fi
+if echo "$OUT_GOOD" | grep -q 'E588A0'; then fail "own product accent passes silently"; else pass "own product accent passes silently"; fi
 t "summary block present"                          '--- petals check \(deterministic\) ---' "$OUT_BAD"
 t "typography counts families, roles stated as agent-side" 'Typography: [0-9]+ error.*roles stay with the agent' "$OUT_BAD"
 t "bad file fails"                                 '^Result: FAIL' "$OUT_BAD"
-[ "$RC_BAD" -ne 0 ] && echo "ok - bad exit code non-zero" || { echo "not ok - bad exit code"; fails=$((fails+1)); }
-if echo "$OUT_GOOD" | grep -q '46913C'; then echo "not ok - documented labels pair passes silently"; fails=$((fails+1)); else echo "ok - documented labels pair passes silently"; fi
-if echo "$OUT_GOOD" | grep -q '18px'; then echo "not ok - radius scan ignores width/height on the same line"; fails=$((fails+1)); else echo "ok - radius scan ignores width/height on the same line"; fi
-if echo "$OUT_GOOD" | grep -qi 'supercharge'; then echo "not ok - quoted bad-example voice hits are skipped"; fails=$((fails+1)); else echo "ok - quoted bad-example voice hits are skipped"; fi
+[ "$RC_BAD" -ne 0 ] && pass "bad exit code non-zero" || { fail "bad exit code"; }
+t "a pair between 3:1 and 4.5:1 says how large its text has to be (issue #60)" 'WARNING \[color\] line 9: #46913C on #F5EEDD is 3\.38:1, enough for text from 24px' "$OUT_GOOD"
+n "radius scan ignores width/height on the same line" '18px is off' "$OUT_GOOD"
+if echo "$OUT_GOOD" | grep -qi 'supercharge'; then fail "quoted bad-example voice hits are skipped"; else pass "quoted bad-example voice hits are skipped"; fi
 t "good file passes every dimension"               '^Result: PASS' "$OUT_GOOD"
-[ "$RC_GOOD" -eq 0 ] && echo "ok - good exit code zero" || { echo "not ok - good exit code ($RC_GOOD): $OUT_GOOD"; fails=$((fails+1)); }
+[ "$RC_GOOD" -eq 0 ] && pass "good exit code zero" || { fail "good exit code ($RC_GOOD): $OUT_GOOD"; }
 # a correctly lowercase product name passes silently (issue #3)
 PROBE=$(mktemp -d); trap 'rm -rf "$PROBE"' EXIT
 printf '<p>petals reads the brand.</p>\n<p>Petals reads the brand.</p>\n' > "$PROBE/casing.html"
-OUT_CASE=$(bash "$SCRIPT" "$PROBE/casing.html" --brand test/fixtures/brand-plotplot-v2.0.0/.brand --product petals 2>&1)
-if echo "$OUT_CASE" | grep -q 'line 1: "petals": product names are lowercase'; then echo "not ok - lowercase product name passes silently"; fails=$((fails+1)); else echo "ok - lowercase product name passes silently"; fi
+OUT_CASE=$("$PETALS" check "$PROBE/casing.html" --brand test/fixtures/brand-plotplot-v2.0.0/.brand --product petals 2>&1)
+if echo "$OUT_CASE" | grep -q 'line 1: "petals": product names are lowercase'; then fail "lowercase product name passes silently"; else pass "lowercase product name passes silently"; fi
 t "capitalised product name still warns"            'line 2: "Petals": product names are lowercase' "$OUT_CASE"
 # a relative file argument resolves from where the script is called, not the project root
-OUT_SUB=$(cd tests && bash ../$SCRIPT ../$BAD --brand ../test/fixtures/brand-plotplot-v2.0.0/.brand --product petals 2>&1)
+OUT_SUB=$(cd tests && "$PETALS" check "../$BAD" --brand ../test/fixtures/brand-plotplot-v2.0.0/.brand --product petals 2>&1)
 t "relative paths resolve from the caller's directory" '^Result: FAIL' "$OUT_SUB"
 
-echo; echo "$fails failure(s)"; exit "$fails"
+finish

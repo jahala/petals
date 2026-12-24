@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- Control page: hand-built with one known violation per rule petals checks.
-     Judged against ../brand-plotplot-v1.9.0 with --product petals. -->
+     Judged against ../brand-plotplot-v1.9.0 with --product petals, and with the
+     component contract and the typeface row tests/control-page.spec.sh adds. -->
 <html lang="en">
 <head>
 <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet">
@@ -17,10 +18,13 @@
   .made-up-shadow { box-shadow: 0 4px 12px rgba(58, 39, 24, 0.2); }
   .bouncy { transition: transform .3s cubic-bezier(.5, -0.5, .5, 1.5); }
   h2 { font-family: var(--pp-font-heading); }
+  h3 { font-family: var(--pp-font-heading); font-weight: 700; }
+  .heavy { font-family: var(--pp-font-heading); font-weight: 900; }
+  :root { --pp-primary: #357E2D; --pp-nothing: 4px; }
 </style>
 </head>
 <body>
-<p>We supercharge the brand bible.</p>
+<p class="text-[13px]">We supercharge the brand bible.</p>
 <p>Petals reads the brand — every time.</p>
 <p>Lorem ipsum, call 555-0100 or write to hi@example.com.</p>
 <a href="#">Read more</a>

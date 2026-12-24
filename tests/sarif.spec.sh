@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
-# Spec: check.sh --format sarif writes a SARIF 2.1.0 log with one result per
+# Spec: petals check --format sarif writes a SARIF 2.1.0 log with one result per
 # finding the text report prints: same level, same line, a rule id named
 # <dimension>/<rule> and declared in the driver, and the nearest-value
 # suggestion where the finding has one. Prints TAP.
 cd "$(dirname "$0")/.." || exit 1
-SCRIPT=petals/scripts/check.sh
-fails=0
+. tests/lib/tap.sh
 PROBE=$(mktemp -d); trap 'rm -rf "$PROBE"' EXIT
 compare() { # compare <name> <file> <brand> [args...]
   local name=$1 file=$2 brand=$3; shift 3
-  bash "$SCRIPT" "$file" --brand "$brand" "$@" > "$PROBE/text.out" 2>&1; local rc_text=$?
-  bash "$SCRIPT" "$file" --brand "$brand" "$@" --format sarif > "$PROBE/log.sarif" 2>"$PROBE/err.out"; local rc_sarif=$?
+  "$PETALS" check "$file" --brand "$brand" "$@" > "$PROBE/text.out" 2>/dev/null; local rc_text=$?
+  "$PETALS" check "$file" --brand "$brand" "$@" --format sarif > "$PROBE/log.sarif" 2>"$PROBE/err.out"; local rc_sarif=$?
   out=$(python3 -I - "$PROBE/text.out" "$PROBE/log.sarif" "$file" <<'PY'
 import json, re, sys
 text, log, target = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -42,10 +41,10 @@ PY
 )
   printf '%s\n' "$out" | sed "s/^ok - /ok - $name: /; s/^not ok - /not ok - $name: /"
   fails=$((fails + $(printf '%s\n' "$out" | grep -c '^not ok')))
-  [ "$rc_text" = "$rc_sarif" ] && echo "ok - $name: same exit code as the text report" || { echo "not ok - $name: same exit code as the text report ($rc_text vs $rc_sarif)"; fails=$((fails+1)); }
-  [ -s "$PROBE/err.out" ] && { echo "not ok - $name: nothing on stderr"; fails=$((fails+1)); } || echo "ok - $name: nothing on stderr"
+  [ "$rc_text" = "$rc_sarif" ]; ok "$name: same exit code as the text report" "($rc_text vs $rc_sarif)"
+  is "$name: stderr holds the brand's own warnings and nothing else" "$(grep -v '^WARNING \[tokens\]' "$PROBE/err.out")" ""
 }
 compare bad-css test/fixtures/check/bad.css test/fixtures/brand-plotplot-v2.0.0/.brand --product petals
-compare bed-tilth test/fixtures/fonts/bed-tilth.html test/fixtures/brand-plotplot-v1.9.0/.brand
-compare garden test/fixtures/garden/reference-product-v1.8.0.html test/fixtures/brand-plotplot-v1.9.0/.brand
-echo; echo "$fails failure(s)"; exit "$fails"
+compare bed-tilth test/fixtures/fonts/bed-tilth.html test/fixtures/brand-plotplot-v1.9.0/.brand --product -
+compare garden test/fixtures/garden/reference-product-v1.8.0.html test/fixtures/brand-plotplot-v1.9.0/.brand --product -
+finish

@@ -17,7 +17,7 @@ A contract says where a component is built, what it must show and which tokens i
 
 - **Home** has one row per place the component is built: the file, the class a use carries, and the raw elements it replaces, as CSS selectors. Keep it to one file unless the framework splits markup and style.
 - **States** lists every state a user can meet: at least default, hover, focus visible, active and disabled for anything clickable. Each state names its tokens.
-- **Tokens** names a token for every value. Use only tokens `tokens.css` defines; `scripts/export-tokens.sh --check` fails on a contract that cites one it does not.
+- **Tokens** names a token for every value. Use only tokens `tokens.css` defines; `petals tokens --check` fails on a contract that cites one it does not. A token with an opacity (`bg-primary/10`) is written `--acme-primary @ 10%`.
 - **Rules** are numbered so a test, a review or a finding can cite them.
 - **Verification** gives each rule the test that holds it, or `Gap:` and the reason. Gaps are expected early; hiding them is not.
 

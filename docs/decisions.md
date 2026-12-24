@@ -1,0 +1,51 @@
+# Decisions
+
+Newest first. A decision changes only through a new entry that names the one it replaces. "Owner" means Jan said it; "lead" means whoever was leading the work decided.
+
+## D-12 · One Python package replaces the scripts · accepted (lead, 2026-12-24)
+
+The check was a 1,300-line shell script with awk inside it, and the commands around it each read the brand their own way. The same colour table had four readers, so a fix in one left three wrong. Now `petals/lib/petals/` holds one reader for each thing, and `petals` is the only command. The scripts are gone, with no shims. Projects that pinned an older version keep it until they move.
+
+## D-11 · petals never guesses which product it judges · accepted (lead, 2026-12-24)
+
+A family brand with several products and none named used to be judged by the umbrella, silently, so a product's own rules were skipped. `petals check` now stops and asks. The gate cannot ask, because its settings come from the base of the change, so it judges by the umbrella and says so. `product: -` chooses the umbrella on purpose.
+
+## D-10 · A brand is fetched with git only · accepted (lead, 2026-12-24)
+
+There were four ways to fetch. Two of them were untested, and one brought an incomplete brand. git handles folders, public and private repositories, tokens and tags.
+
+## D-9 · Contrast depends on size, not on what the text is called · accepted (lead, 2026-12-24)
+
+"Labels" were allowed 3:1, though labels are usually small. WCAG AA allows 3:1 only from 24px, or 18.66px in bold. The classes are now reading, large and decorative.
+
+## D-8 · The page about petals lives on plotplot.ai · accepted (owner, 2026-11-13)
+
+"we dont really NEED a gh page for each bed". This repository has no web page and no GitHub Pages.
+
+## D-7 · Marks for tools start from the project's own icon set · accepted (owner, 2026-11-11)
+
+Hand-drawn marks for twelve tools were rejected. A project's icon library is a fact about its brand, so extraction records it, and tool marks are drawn from it. The family's own logo stays its own.
+
+## D-6 · No preset brands; petals helps with the logo too · accepted (owner, 2026-11-11)
+
+Every invented direction comes from the project's brief. Issue #5 tracks the work.
+
+## D-5 · Without a brand, petals invents one · accepted (owner, 2026-11-05)
+
+An invented brand is a normal brand, with every generated value marked so the owner can replace it. A brand that exists is only read.
+
+## D-4 · A rare task is a recipe, not a command · accepted (owner, 2026-11-05)
+
+Something done about once per brand is written down in `petals/references/recipes.md`. `try-font` was removed for this reason.
+
+## D-3 · Files have a stage · accepted (lead, 2026-11-05)
+
+Paths named in `.petalsrc` are mockups, and everything else is production. Invented content is a note in a mockup and an error in production. Brand rules are the same in both.
+
+## D-2 · The gate reads its rules from the base of the change · accepted (lead, 2026-11-05)
+
+Otherwise a change could add its own colour to the brand, or call its own page a mockup, and pass.
+
+## D-1 · Brand rules live in petals, code rules in weeder · accepted (lead, 2026-11-05)
+
+`plotplot check` runs both and is the one gate for a planted repository.
