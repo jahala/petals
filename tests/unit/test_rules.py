@@ -106,6 +106,10 @@ class Utilities(unittest.TestCase):
                          ["error color/off-palette 1", "error color/off-palette 1", "warning layout/spacing 1", "warning typography/type-scale 1"])
         self.assertEqual(judge("p.jsx", '<div className="bg-primary p-[12px] text-[1rem] flex">x</div>'), [])
 
+    def test_classes_a_script_puts_together(self):
+        for written in ('class={large ? "p-[13px]" : "p-[12px]"}', "className={cn('flex', on && 'p-[13px]')}", "class={`badge p-[13px] ${kind}`}"):
+            self.assertEqual(judge("p.tsx", "<div %s>x</div>" % written), ["warning layout/spacing 1"], written)
+
 
 class Typography(unittest.TestCase):
     def test_a_system_face_has_every_weight(self):  # 66
