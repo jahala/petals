@@ -10,13 +10,14 @@
 **Goal.** Master holds everything worth keeping from the unlanded release work, each piece of the old code has a recorded verdict, and agents get a brief that says what petals is now. Phase 0 of the 2026-11-05 roadmap.
 
 ## Tests
-- [x] (code) Every spec suite prints TAP and passes on master · tests/run-all.sh · reads: tests/, petals/lib/petals/, test/fixtures/ @8126883c187f7b · by cli
-- [x] (code) `.petalsrc` pins jahala/plotplot with petals as the product, the product layer is committed and the umbrella's files ignored, and the pinned version is a tag the source publishes (being behind a newer tag is drift, which petals drift reports) · tests/petalsrc.spec.sh · reads: .petalsrc, .gitignore, petals/lib/petals/ @6a93759435828e · by cli
+- [x] (code) Every spec suite prints TAP and passes on master · tests/run-all.sh · reads: tests/, petals/lib/petals/, test/fixtures/ @81268839fddbdf · by cli
+- [x] (code) `.petalsrc` pins jahala/plotplot with petals as the product, the product layer is committed and the umbrella's files ignored, and the pinned version is a tag the source publishes (being behind a newer tag is drift, which petals drift reports) · tests/petalsrc.spec.sh · reads: .petalsrc, .gitignore, petals/lib/petals/ @ce588ff5ce2542 · by cli
 
 ## For #ai-agent #brand-operator
 
 ## Tried
 - 2026-11-05 shaped from docs/plans/2026-11-05-petals-roadmap.md
 - 2026-11-05 cli: order: the release work stops committing .brand/, which the brand-check and brand-book stamps read; land the v1.9.0 fetch in the same step, so those stamps re-earn against the fetched brand instead of losing their inputs
+- 2026-12-24 cli: 2026-12-24: the twelve scripts became one Python package (docs/decisions.md, D-12). The two checks on the old-code review went with the scripts it judged and its path list; every other check now reads petals/lib/petals/
 </script>
 <script src="loop.js"></script>

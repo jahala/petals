@@ -98,18 +98,18 @@ Distribution makes extraction useful beyond one project. Extraction creates the 
 Six projects are connected. The central brand tags v1.3.0. Next agent session on each project detects the drift. Four update immediately. Two with campaign overrides update without losing their seasonal palette. Zero projects still silently using v1.2.0 two weeks later. A developer joining any project runs one command and their first agent session produces on-brand output.
 
 ## Tests
-- [x] (code) /petals init --from <repo-url> fetches .brand/ and populates it locally with all expected files matching the source. · tests/fetch-brand.spec.sh @5636e47f8604db · by cli
-- [x] (code) A fetch never overwrites a brand file the project commits: a tracked file under the target survives byte for byte and is named on stderr, while untracked cached files are replaced · tests/fetch-keeps-tracked.spec.sh @733b7ff89b45dd · by cli
-- [x] (code) When local .brand/ is behind the central repo's latest tag, /petals check (or a dedicated drift subcommand) reports the version gap with both version numbers. · tests/drift.spec.sh @6b2e4dcb1858d0 · by cli
-- [ ] (code) /petals update pulls the latest .brand/ while preserving project-level overrides. Values explicitly set in .petalsrc survive; null-inherited values update to central's current. · tests/update-overrides.spec.sh
+- [x] (code) /petals init --from <repo-url> fetches .brand/ and populates it locally with all expected files matching the source. · tests/fetch-brand.spec.sh @5636e47efc7377 · by cli
+- [x] (code) A fetch never overwrites a brand file the project commits: a tracked file under the target survives byte for byte and is named on stderr, while untracked cached files are replaced · tests/fetch-keeps-tracked.spec.sh @733b7ffcb5c564 · by cli
+- [x] (code) When local .brand/ is behind the central repo's latest tag, /petals check (or a dedicated drift subcommand) reports the version gap with both version numbers. · tests/drift.spec.sh @03ac0c3227eec9 · by cli
+- [x] (code) /petals update pulls the latest .brand/ while preserving project-level overrides. Values explicitly set in .petalsrc survive; null-inherited values update to central's current. · tests/update-overrides.spec.sh @9e208f691a6d97 · by cli
 - [ ] (code) /petals init --from when .brand/ already exists warns and asks for confirmation before overwriting. · petals/references/init.md
-- [ ] (code) Fetching from a repo without .brand/ produces a clear error and does not modify local state. · tests/fetch-brand.spec.sh
-- [x] (code) When the source repo is unreachable (deleted, private without access), the local .brand/ is preserved unchanged and the error message clearly explains the connection failure. · tests/drift.spec.sh @b79316bb1858d0 · by cli
-- [ ] (code) A git source is fetched as a shallow clone of its latest version tag, or of the ref asked for, whole, with every file the brand has (issue #12) · tests/fetch-keeps-tracked.spec.sh
+- [x] (code) Fetching from a repo without .brand/ produces a clear error and does not modify local state. · tests/fetch-brand.spec.sh @c927e67efc7377 · by cli
+- [x] (code) When the source repo is unreachable (deleted, private without access), the local .brand/ is preserved unchanged and the error message clearly explains the connection failure. · tests/drift.spec.sh @7f8d2d6227eec9 · by cli
+- [x] (code) A git source is fetched as a shallow clone of its latest version tag, or of the ref asked for, whole, with every file the brand has (issue #12) · tests/fetch-keeps-tracked.spec.sh @16e654bcb5c564 · by cli
 - [ ] (code) .brand/ is gitignored after fetch - it is a cache, not source code, and should not appear in git status. · petals/references/init.md
 - [ ] (code) The .petalsrc file is created with correct source URL, version, and overrides structure after init --from. · tests/init-from.spec.sh
-- [x] (code) The drift detection mechanism (petals drift) correctly identifies brand version mismatches across all four states - current, drift (local behind), ahead, and unreachable - each producing the correct exit code and JSON output, confirming the why claim that drift is detected before someone ships the wrong blue. · tests/drift.spec.sh @42d7a3fb1858d0 · by cli
-- [ ] (code) The fetch + override roundtrip works end-to-end - fetching from the central repo, applying project overrides, and preserving local divergence while syncing structural updates - confirming the impact claim of zero-human-propagation: one push, N projects sync, zero chat messages. · tests/update-overrides.spec.sh
+- [x] (code) The drift detection mechanism (petals drift) correctly identifies brand version mismatches across all four states - current, drift (local behind), ahead, and unreachable - each producing the correct exit code and JSON output, confirming the why claim that drift is detected before someone ships the wrong blue. · tests/drift.spec.sh @bc9d2e9227eec9 · by cli
+- [x] (code) The fetch + override roundtrip works end-to-end - fetching from the central repo, applying project overrides, and preserving local divergence while syncing structural updates - confirming the impact claim of zero-human-propagation: one push, N projects sync, zero chat messages. · tests/update-overrides.spec.sh @889798f91a6d97 · by cli
 - [ ] (code) Distribution uses only filesystem and git primitives - no server, no database, no SaaS backend - confirming the fit claim that this is infrastructure as code for brand, not a dashboard or a service. · petals/lib/petals/fetch.py
 - [ ] (code) The /petals update workflow instructs the agent, after applying a new version, to regenerate the derived machine views and report the blast radius - newly-flagged files under the new brand version, or an explicit clean line. · petals/references/update.md
 
@@ -127,5 +127,6 @@ Six projects are connected. The central brand tags v1.3.0. Next agent session on
 - 2026-11-05 cli: c9's evidence was a sentence that nothing can verify; it now names tests/fetch-brand.spec.sh, which lands with the release work
 - 2026-11-05 cli: c3 and c9 were stamped against specs that do not test them (overrides surviving an update depend on #11; no script writes .petalsrc); each now names its own spec. c1, c2, c6 and c10 gained the assertions their claims need
 - 2026-11-11 cli: fetching the umbrella at v1.15.0 overwrote petals' committed product layer (issue #27). Every strategy now fetches into a staging folder and one place step copies it in, skipping tracked files
+- 2026-12-24 cli: 2026-12-24: a brand is fetched with git or from a folder; the API and raw fallbacks are gone (docs/decisions.md, D-10). They were untested and one brought an incomplete brand (issue #12)
 </script>
 <script src="./loop.js"></script>

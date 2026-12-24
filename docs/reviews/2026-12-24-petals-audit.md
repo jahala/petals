@@ -10,7 +10,7 @@ petals was on track as a product and off track as code. The check caught real br
 
 | | Before | After |
 |---|---|---|
-| Engine | 12 scripts in bash, awk and Python, 4,570 lines | 1 Python package, 5,037 lines, with the new rules and commands the issues asked for |
+| Engine | 12 scripts in bash, awk and Python, 4,570 lines | 1 Python package, 5,058 lines, with the new rules and commands the issues asked for |
 | Largest file | `check.sh`, 1,208 lines | `page.py`, 477 lines |
 | Readers of the colour table | 4 | 1 |
 | Full test run on this Mac | 5 min 26 s, one spec at a time | about 30 s, eight at a time |
