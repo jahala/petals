@@ -13,6 +13,8 @@ Colour = namedtuple("Colour", "hex alpha")
 # clipped is True when the asked-for chroma did not fit sRGB; chroma is what is left.
 Fitted = namedtuple("Fitted", "hex clipped chroma")
 
+# WCAG AA: the least contrast for text to read, and for large text.
+READING, LARGE = 4.5, 3.0
 HEX = re.compile(r"#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{3})")
 FUNCTION = re.compile(r"(?:rgba?|hsla?|oklch|oklab)\([^()]*\)", re.I)
 _NUMBER = re.compile(r"[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?")

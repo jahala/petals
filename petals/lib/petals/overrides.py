@@ -68,7 +68,16 @@ def _colour(files, role, value):
     text = re.sub(r"rgb\(\s*%d\s*,\s*%d\s*,\s*%d\s*\)" % colour.rgb(old.hex), "rgb(%d,%d,%d)" % colour.rgb(new.hex), text)
     if colour.parse(dict(Brand({"colors.md": text}).declared())[brand.token(role)]).hex != new.hex:
         raise _Skip("colors.md writes %s as %s, which petals does not rewrite; state it as a hex" % (brand.token(role), declared[brand.token(role)]))
-    return {"colors.md": text}
+    return {"colors.md": _restated(text, new.hex)}
+
+
+def _restated(text, changed):
+    """colors.md with the measured ratio in every contrast pair of this colour."""
+    for pair in Brand({"colors.md": text}).pairings:
+        if changed in (pair.foreground, pair.background):
+            row = re.compile(r"^(\s*\|[^|\n]*%s[^|\n]* on [^|\n]*%s[^|\n]*\|\s*~?)\d+(?:\.\d+)?" % (pair.foreground, pair.background), re.M | re.I)
+            text = row.sub(r"\g<1>%.2f" % colour.contrast(pair.foreground, pair.background), text)
+    return text
 
 
 def _family(files, role, value):

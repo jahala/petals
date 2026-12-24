@@ -190,6 +190,40 @@ class Allowances(unittest.TestCase):
         self.assertIn("has no reason", complaints[0])
 
 
+class StylesInScripts(unittest.TestCase):  # 102
+    def test_a_stylesheet_in_a_template_string(self):
+        sheet = "\n.a{padding:13px;color:#ff0000}\n@media (min-width:1px){.b{margin:13px}}\n"
+        want = ["error color/off-palette 2", "warning layout/breakpoint 3", "warning layout/spacing 2", "warning layout/spacing 3"]
+        for name, text in (("theme.ts", "export const CSS = `%s`;"), ("page.tsx", "const P = () => <style>{`%s`}</style>;"), ("page.ts", "const p = html`<main><style>%s</style></main>`;")):
+            self.assertEqual(sorted(judge(name, text % sheet)), want, name)
+
+    def test_what_a_script_fills_in_is_not_guessed(self):
+        self.assertEqual(judge("t.ts", "const CSS = `:root{${on ? `--x:13px` : \"}\"}}.a{padding:${n}px;margin:${m}13px;color:${c}}`;"), [])
+
+    def test_a_part_a_script_fills_in(self):
+        for text in ("h1{font-family:${F}, serif;font-weight:700}", ":root{--f:${F}}h1{font-family:var(--f)}", ".a{color:var(--${c});background:#F6F3EA}",
+                     ".a{color:#F6F3EA;background:${on ? `var(--x)` : c}}", ".a{box-shadow:0 0 ${n}px rgba(${r},0.5)}"):
+            self.assertEqual(judge("t.ts", "const CSS = `%s`;" % text), [], text)
+        # around it, everything else is still judged, a colour in the hole too
+        self.assertEqual(judge("t.ts", "const CSS = `\n${RESET}\n.a-${n}, ${B} > b{\n  ${MIX};\n  padding:13px;margin:${m}\n}`;"), ["warning layout/spacing 5"])
+        self.assertEqual(judge("t.ts", "const CSS = `.a{color:${on ? '#ff0000' : c}}`;"), ["error color/off-palette 1"])
+
+    def test_a_picture_in_a_stylesheet(self):
+        self.assertEqual(judge("t.ts", "const CSS = `.a{background:url(\"data:image/svg+xml,<svg fill='%23ff0000'/>\");padding:13px}`;"), ["warning layout/spacing 1"])
+
+    def test_other_strings_are_no_stylesheet(self):
+        for text in ("`{ padding: 13 }`", "`<p>.a{padding:13px}</p>`", "`padding:13px`", "'.a{padding:13px}'", "`it's ${a} {`"):
+            self.assertEqual(judge("t.ts", "const x = %s;" % text), [], text)
+
+
+class Content(unittest.TestCase):
+    def test_a_placeholder_shows_an_example(self):  # 104
+        self.assertEqual(judge("p.html", '<label>To <input type="email" placeholder="name@example.com"></label>'), [])
+        self.assertEqual(judge("p.html", '<a href="mailto:name@example.com">Write</a>'), ["error content/dummy-contact 1"])
+        self.assertEqual(judge("p.html", "<p>name@example.com</p>"), ["error content/dummy-contact 1"])
+        self.assertEqual(judge("p.html", '<label>To <input placeholder="Your text here"></label>'), ["error content/placeholder 1"])
+
+
 class Voice(unittest.TestCase):
     def test_copy_in_attributes(self):
         by = brand([("voice.md", "- **Em dashes:** ", "- **Em dashes:** never use em dashes. ")])

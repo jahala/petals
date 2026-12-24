@@ -9,8 +9,11 @@ from collections import namedtuple
 
 from . import check, git, project, report
 from .brand import Brand, is_brand_file, read_folder
+from .page import Page
 
 ENDINGS = (".html", ".htm", ".svg", ".css", ".scss", ".less", ".jsx", ".tsx", ".vue", ".svelte", ".astro")
+# Program files are UI files only when they keep a stylesheet in a template string.
+SCRIPTS = (".ts", ".js", ".mjs")
 
 # judged: [(path, findings, stage)]; warnings go to stderr.
 Verdict = namedtuple("Verdict", "judged by brand warnings")
@@ -41,10 +44,10 @@ def judge_change(cwd, base="", staged=False, message="", strict=False):
 
     judged = []
     for path in _changed(root, base, ref, staged):
-        if not path.endswith(ENDINGS) or re.search(r"(?:^|/)(?:\.brand|node_modules)/", path) or project.matches(path, project.patterns(rc, "gate", "exclude")):
+        if not path.endswith(ENDINGS + SCRIPTS) or re.search(r"(?:^|/)(?:\.brand|node_modules)/", path) or project.matches(path, project.patterns(rc, "gate", "exclude")):
             continue
         text = git.show("", path, root) if staged else _read(os.path.join(root, path))
-        if text is None:
+        if text is None or (path.endswith(SCRIPTS) and not Page(path, text).sheets):
             continue
         stage = project.stage_of(path, rc)
         findings, complaints = check.judge(path, text, brand, stage, path)

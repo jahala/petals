@@ -71,4 +71,12 @@ PY
 "$PETALS" tokens "$P/named" >/dev/null 2>&1
 t "a Token column names the breakpoint" '--pp-breakpoint-stack: 880px;' "$(cat "$P/named/tokens.css")"
 t "a Token column names the second breakpoint" '--pp-breakpoint-dense: 520px;' "$(cat "$P/named/tokens.css")"
+
+# 7. a contrast pair the brand calls readable has to be (#103)
+cp -R test/fixtures/brand-template/.brand "$P/pair"; "$PETALS" tokens "$P/pair" >/dev/null 2>&1
+"$PETALS" tokens "$P/pair" --check >/dev/null 2>&1; is "a brand whose pairs are true passes" "$?" 0
+subst "$P/pair/colors.md" '#F6F3EA | 2.65 | decorative' '#F6F3EA | 2.95 | reading'
+out=$("$PETALS" tokens "$P/pair" --check 2>/dev/null); is "a pair that misses its class fails --check" "$?" 1
+t "with the ratio it has and the one it needs" '^PAIR .*#C98A1B on #F6F3EA is 2\.65:1, and reading text needs 4\.5:1' "$out"
+t "and a stated ratio that is not the measured one" '^PAIR .*is 2\.65:1, and the row states 2\.95' "$out"
 finish

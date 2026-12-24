@@ -4,7 +4,6 @@ import re
 from .. import colour, css, cssvalues, utilities
 from ..findings import did_you_mean, error, warning
 
-READING, LARGE = 4.5, 3.0
 LARGE_PX, LARGE_BOLD_PX = 24, 18.66  # WCAG 2.x: 18pt, or 14pt bold
 
 
@@ -110,11 +109,11 @@ def _judge_pair(brand, fg, alpha, bg, large, line, tag):
     shown = "%s%s on %s is %.2f:1" % (fg, " at %d%%" % round(alpha * 100) if alpha < 1 else "", bg, ratio)
     if kind == "decorative":
         yield error("color/contrast", line, "%s, a documented decorative-only pair (colors.md Contrast Pairings): never words.%s" % (shown, tag))
-    elif kind == "reading" and ratio < READING:
+    elif kind == "reading" and ratio < colour.READING:
         yield error("color/contrast", line, "%s, below the 4.5:1 reading minimum (colors.md Contrast Pairings).%s" % (shown, tag))
-    elif ratio < LARGE:
+    elif ratio < colour.LARGE:
         yield error("color/contrast", line, "%s, below the 3.0:1 minimum for any text (colors.md Contrast Pairings).%s" % (shown, tag))
-    elif ratio < READING and kind != "large" and not large:
+    elif ratio < colour.READING and kind != "large" and not large:
         if large is False:
             yield error("color/contrast", line, "%s, below the 4.5:1 minimum for text of this size (3.0:1 starts at 24px, or 18.66px bold).%s" % (shown, tag))
         else:

@@ -28,7 +28,7 @@ A module may import from the rows above it, never from its own row or below. `te
 |---|---|---|
 | Basics | `colour`, `markdown`, `files`\*, `git`\* | Colour maths, markdown tables, the trash, git calls |
 | CSS | `css` | Rules, declarations and comments, with their positions |
-| Values | `cssvalues`, `utilities` | Lengths, shadows and easings; Tailwind classes |
+| Values | `cssvalues`, `utilities`, `templates` | Lengths, shadows and easings; Tailwind classes; stylesheets in a script's template strings |
 | Readers | `brand`\*, `page`, `findings` | What a brand states; what a page contains; the rule list |
 | Combined | `themes`, `tokens`, `project`\* | Light and dark values; derived tokens; `.petalsrc` and product choice |
 | Rules | `rules/` | One module for each dimension |

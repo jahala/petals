@@ -214,7 +214,8 @@ def _grouped(tokens):
 
 def differences(brand, derived):
     """One line per committed token that differs from the markdown, in either
-    file, and per token a component contract cites that the brand lacks."""
+    file, per token a component contract cites that the brand lacks, and per
+    contrast pair whose row is not true."""
     here = _css_values(brand.text("tokens.css"), brand.dark_selectors)
     want = _css_values(css_text(brand, derived), brand.dark_selectors)
     out = _diff("css", here, want)
@@ -223,7 +224,7 @@ def differences(brand, derived):
     except ValueError as why:
         raise BrandError("tokens.json is not valid JSON: %s" % why) from why
     out += _diff("json", _json_values(committed), _json_values(json.loads(json_text(brand, derived))))
-    return out + _unknown_in_contracts(brand, derived)
+    return out + _unknown_in_contracts(brand, derived) + _untrue_pairs(brand)
 
 
 def _css_values(text, dark_selectors):
@@ -267,6 +268,22 @@ def _unknown_in_contracts(brand, derived):
     for path in sorted(p for p in brand.files if p.startswith("components/")):
         cited = set(re.findall(r"(?<![\w-])(--[A-Za-z][\w-]*)", brand.text(path)))
         out += ["UNKNOWN %s %s is not a token the brand defines" % (path, name) for name in sorted(cited - known) if brand.owns(name)]
+    return out
+
+
+def _untrue_pairs(brand):
+    """A pair the brand calls readable has to be: the pages that use it are held
+    to its class. A stated ratio may be rounded or cut at its last digit."""
+    out = []
+    for p in brand.pairings:
+        ratio = colour.contrast(p.foreground, p.background)
+        shown = "PAIR colors.md Contrast Pairings: %s on %s is %.2f:1" % (p.foreground, p.background, ratio)
+        floor = {"reading": colour.READING, "large": colour.LARGE}.get(p.kind, 0)
+        if ratio < floor:
+            out.append("%s, and %s text needs %.1f:1" % (shown, p.kind, floor))
+        stated = re.match(r"~?\s*(\d+(?:\.(\d+))?)(?::1)?(?![\w.])", p.stated)
+        if stated and abs(float(stated.group(1)) - ratio) >= 10 ** -len(stated.group(2) or ""):
+            out.append("%s, and the row states %s" % (shown, p.stated))
     return out
 
 

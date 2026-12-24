@@ -10,13 +10,16 @@ import re
 from collections import namedtuple
 from functools import cached_property
 
-from . import colour, css, utilities
+from . import colour, css, templates, utilities
 
 Attribute = namedtuple("Attribute", "value start braced")
 Style = namedtuple("Style", "declarations start")
 # A colour written somewhere: its text, its place, and the property it is set on.
 Literal = namedtuple("Literal", "text start property")
 Use = namedtuple("Use", "name start fallback")
+# The file split up: comments and sheets as (offset, text), scripts as ranges,
+# and markup, the file with all of those blanked.
+Parts = namedtuple("Parts", "comments sheets scripts markup")
 
 KINDS = {
     "markup": ("html", "htm", "svg", "xhtml"),
@@ -116,14 +119,15 @@ class Page:
 
     @cached_property
     def _parts(self):
-        """(comments, style ranges, script ranges, the text with those blanked)."""
         text = self.text
         if self.kind == "css":
-            _, comments = css.split_comments(text, self.name.endswith(("scss", "less")))
-            return comments, [(0, len(text))], [], css.blank(text)
+            code, comments = css.split_comments(text, self.name.endswith(("scss", "less")))
+            return Parts(comments, [(0, code)], [], css.blank(text))
         if self.kind == "script":
             code, comments = css.split_comments(text, True)
-            return comments, [], [(0, len(text))], code
+            found = templates.stylesheets(code)
+            markup = without(code, [r for sheet in found for r in sheet.ranges])
+            return Parts(comments, [(sheet.start, sheet.text) for sheet in found], [(0, len(text))], markup)
         comments, styles, scripts = [], [], []
         if self.kind == "markdown":
             text = _blank_code(text)
@@ -136,21 +140,30 @@ class Page:
                 continue
             into = styles if m.group(3).lower() == "style" else scripts
             into.append(m.span(4))
+        sheets = []
         for ranges, slashes in ((styles, 'lang="scss"' in text), (scripts, True)):
             for start, end in ranges:
-                comments += [(start + at, body) for at, body in css.split_comments(text[start:end], slashes)[1]]
+                code, found = css.split_comments(text[start:end], slashes)
+                comments += [(start + at, body) for at, body in found]
+                if ranges is styles:
+                    sheets.append((start, code))
         gone = [(at, at + len(body)) for at, body in comments]
-        return sorted(comments), styles, scripts, without(text, gone + styles + scripts)
+        return Parts(sorted(comments), sheets, scripts, without(text, gone + styles + scripts))
 
     @property
     def comments(self):
         """Every comment, as (offset, text)."""
-        return self._parts[0]
+        return self._parts.comments
+
+    @property
+    def sheets(self):
+        """Every stylesheet in the file, as (offset, text without comments)."""
+        return self._parts.sheets
 
     @property
     def markup(self):
         """The file without its comments, stylesheets and scripts."""
-        return self._parts[3]
+        return self._parts.markup
 
     # ---- tags -------------------------------------------------------------------------------------
 
@@ -182,8 +195,7 @@ class Page:
     @cached_property
     def blocks(self):
         """Every CSS block of every stylesheet in the file."""
-        slashes = self.name.endswith(("scss", "less"))
-        return [b for start, end in self._parts[1] for b in css.parse(self.text[start:end], start, slashes).blocks]
+        return [b for start, text in self.sheets for b in templates.blocks(text, start)]
 
     @cached_property
     def inline_styles(self):
@@ -233,7 +245,8 @@ class Page:
         taken = [(a.start, a.start + len(a.value)) for t in self.tags for n, a in t.attributes.items()
                  if a.value and (n == "style" or not a.braced or _NAMING.fullmatch(n))]
         gone = taken + [(at, at + len(body)) for at, body in self.comments]
-        text = keep(without(self.text, gone), self._parts[2])
+        # a script file's own text is its markup: its stylesheets are read as CSS
+        text = without(self.markup if self.kind == "script" else keep(self.text, self._parts.scripts), gone)
         text = _blank_urls(_ADDRESS.sub(lambda m: css.blank(m.group(0)), text))
         out = []
         for m in _LITERAL.finditer(text):
@@ -248,7 +261,7 @@ class Page:
         """Every custom property the file defines, in CSS or from a script."""
         names = {d.name for d, _ in self.declarations if d.name.startswith("--")}
         names |= {m.group(1) for b in self.blocks for m in [re.match(r"@property\s+(--[\w-]+)", b.levels[-1])] if m}
-        for start, end in self._parts[2]:
+        for start, end in self._parts.scripts:
             names |= set(re.findall(r"[\"'`](--[\w-]+)[\"'`]", self.text[start:end]))
         return names
 
@@ -264,19 +277,15 @@ class Page:
     def loads_styles(self):
         """Whether the file takes styles from another one, web fonts aside."""
         links = [t.get("href") or "" for t in self.live_tags if t.name == "link" and "stylesheet" in (t.get("rel") or "")]
-        links += re.findall(r"@import\s+(?:url\()?[\"']?([^\"')\s;]+)", self._css_text)
+        links += [href for _, text in self.sheets for href in re.findall(r"@import\s+(?:url\()?[\"']?([^\"')\s;]+)", text)]
         return self.is_fragment or any(not re.search(r"fonts\.(?:googleapis|bunny|gstatic)", href) for href in links)
 
     @cached_property
     def font_urls(self):
         """Every stylesheet URL that names font families, as (offset, url)."""
         spots = [(a.start, a.value) for t in self.live_tags if t.name == "link" for n, a in t.attributes.items() if n == "href" and a.value]
-        spots += [(m.start(), m.group(0)) for m in re.finditer(r"@import[^;]+", self._css_text)]
+        spots += [(start + m.start(), m.group(0)) for start, text in self.sheets for m in re.finditer(r"@import[^;]+", text)]
         return [(at, url) for at, url in spots if "family=" in url]
-
-    @cached_property
-    def _css_text(self):
-        return without(keep(self.text, self._parts[1]), [(at, at + len(body)) for at, body in self.comments])
 
     # ---- utility classes --------------------------------------------------------------------------
 
@@ -354,8 +363,8 @@ class Page:
 
     @cached_property
     def shown_attributes(self):
-        """The attribute values a person reads or follows, as (offset, text)."""
-        return [(a.start, a.value) for t in self.live_tags for n, a in t.attributes.items() if n in _READ and a.value and not a.braced]
+        """The attribute values a person reads or follows, as (offset, text, name)."""
+        return [(a.start, a.value, n) for t in self.live_tags for n, a in t.attributes.items() if n in _READ and a.value and not a.braced]
 
     @cached_property
     def spoken_attributes(self):

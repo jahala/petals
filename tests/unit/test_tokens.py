@@ -42,6 +42,26 @@ class Values(unittest.TestCase):
         self.assertEqual(tokens.css_text(wrapped, tokens.derive(wrapped)), tokens.css_text(plain, tokens.derive(plain)))
 
 
+class Pairs(unittest.TestCase):  # 103
+    ROW = "| Text #1F2A24 on Background #F6F3EA | 13.38 | reading |"
+
+    def said(self, row):
+        by = brand([("colors.md", self.ROW, row)])
+        return [line for line in tokens.differences(by, tokens.derive(by)) if line.startswith("PAIR")]
+
+    def test_a_pair_reaches_its_class(self):
+        self.assertEqual(self.said(self.ROW), [])
+        (line,) = self.said("| Accent #C98A1B on Background #F6F3EA | 2.65 | reading |")
+        self.assertRegex(line, "#C98A1B on #F6F3EA is 2.65:1.*reading.*4.5")
+        self.assertEqual(len(self.said("| Accent #C98A1B on Background #F6F3EA | 2.65 | large |")), 1)
+        self.assertEqual(self.said("| Accent #C98A1B on Background #F6F3EA | 2.65 | decorative |"), [])
+
+    def test_a_stated_ratio_is_the_measured_one(self):
+        self.assertRegex(self.said(self.ROW.replace("13.38", "12.10"))[0], "states 12.10")
+        for close in ("13.4", "13.3", "13.38:1", "13", "not measured"):
+            self.assertEqual(self.said(self.ROW.replace("13.38", close)), [], close)
+
+
 class Contracts(unittest.TestCase):
     def test_a_token_with_an_opacity(self):  # 59
         def unknown(token):

@@ -14,9 +14,12 @@ mkdir "$R/.brand"
 p() { (cd "$R" && "$PETALS" "$@" 2>&1); }
 p fetch "$S" --ref v1.0.0 >/dev/null; p overrides >/dev/null; p tokens >/dev/null
 t "the override is in the tokens" '--larch-primary: #123456;' "$(cat "$R/.brand/tokens.css")"
+t "its contrast pairs state the measured ratio" '#123456 on [A-Za-z ]+#F6F3EA \| 11\.46 \|' "$(cat "$R/.brand/colors.md")"
 
 # the brand moves on: another accent, another version
-subst "$S/.brand/colors.md" '#C98A1B' '#B87A10'
+subst "$S/.brand/colors.md" '#C98A1B' '#D09A2B'
+subst "$S/.brand/colors.md" '| 5.04 |' '| 5.89 |'
+subst "$S/.brand/colors.md" '| 2.65 |' '| 2.27 |'
 subst "$S/.brand/identity.md" 'v1.0.0' 'v1.1.0'
 c "$S" commit -qam two; c "$S" tag v1.1.0
 drift=$(p drift); is "petals drift sees the new version" "$?" 1
@@ -29,7 +32,7 @@ t "the null one is named as inherited" 'typography.body.*inherits' "$done_"
 p tokens >/dev/null
 css=$(cat "$R/.brand/tokens.css")
 t "the override survives the update" '--larch-primary: #123456;' "$css"
-t "the brand's new accent arrives" '--larch-accent: #B87A10;' "$css"
+t "the brand's new accent arrives" '--larch-accent: #D09A2B;' "$css"
 absent "the old accent is gone" '#C98A1B' "$css"
 p tokens --check >/dev/null; is "the tokens agree with the markdown" "$?" 0
 finish

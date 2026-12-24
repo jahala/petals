@@ -13,7 +13,7 @@ HERE = os.path.dirname(petals.__file__)
 LAYERS = (
     ("colour", "markdown", "files", "git"),
     ("css",),
-    ("cssvalues", "utilities"),
+    ("cssvalues", "utilities", "templates"),
     ("brand", "page", "findings"),
     ("themes", "tokens", "project"),
     ("rules",),
