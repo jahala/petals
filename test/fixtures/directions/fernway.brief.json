@@ -1,0 +1,6 @@
+{
+  "job": "Plan a long walk so that the day fits the light, the weather and the legs.",
+  "audience": "People who walk alone in the hills",
+  "tone": ["calm", "plain", "never in a hurry"],
+  "avoid": [{"term": "conquer", "reason": "The hill is not an opponent", "use_instead": "walk"}]
+}

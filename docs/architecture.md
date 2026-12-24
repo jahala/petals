@@ -33,7 +33,7 @@ A module may import from the rows above it, never from its own row or below. `te
 | Combined | `themes`, `tokens`, `project`\* | Light and dark values; derived tokens; `.petalsrc` and product choice |
 | Rules | `rules/` | One module for each dimension |
 | Work | `check`, `report`, `marks`\*, `new_brand`, `overrides`, `fetch`\*, `vendor`\*, `skill_lint`\*, `fix_typography`, `accents` | One job each |
-| Flows | `gate`\*, `drift`, `review`\* | Jobs that use other jobs |
+| Flows | `gate`\*, `drift`, `review`\*, `brand_writer` | Jobs that use other jobs |
 | Edge | `cli`\* | Arguments in, text and exit codes out |
 
 A new rule needs an entry in `findings.py`, a function in its dimension's module, and a violation on the control page (`test/fixtures/control/`), which has to trip every rule.
@@ -84,4 +84,4 @@ A new rule needs an entry in `findings.py`, a function in its dimension's module
 
 petals checks what the source of a file shows. It does not open a browser, so contrast over a picture, text that overflows and layouts that break stay with a person or a rendered check. Whether a heading has the right face, and whether the tone is right, stay with the agent.
 
-Inventing a brand is being built: `petals system` does the arithmetic, and the rest is planned in [this plan](plans/2026-11-11-invent-a-brand.md) and tracked in issue #5.
+Inventing a brand is being built: `petals system` does the arithmetic and, with `--write`, writes the whole brand folder; choosing between directions, logos and the interview are planned in [this plan](plans/2026-11-11-invent-a-brand.md) and tracked in issue #5.

@@ -19,6 +19,8 @@ The request is one JSON object, every field required:
   contrast   standard | high             the floors below
   shape      sharp | soft | round        the radius scale
   density    compact | roomy             the spacing unit, line heights and motion durations
+  faces      {"heading": <family>, "body": <family>, "code": <family>}: open-licensed families
+             from data/fonts.tsv, so every weight the system asks for exists
 A bad request exits 2 with one line naming the field and why. A request whose rules cannot all
 hold (a role no shade of which reaches its floor) exits 1 naming the role.
 
@@ -60,25 +62,28 @@ chroma did not fit sRGB says so in the receipt.
 The scales: type steps from a 16px body by a ratio (quiet 1.2, balanced 1.25, loud 1.333), with
 line heights by density; spacing is multiples of 4px (compact on a 4px unit, roomy on 8px), as
 the check's spacing rule wants; the radius scale by shape; motion durations by density, with one
-easing that settles and never overshoots. Fonts are not this script's: the type scale has sizes
-and no faces.
+easing that settles and never overshoots. Headings take the weight nearest to 500, 600 or 700
+(quiet, balanced, loud) that their face ships; body text takes 400, and 600 for emphasis. Shadows
+are tinted with the text colour by day and with the background by night.
 
 The output: name, prefix, the request, floors, look, light and dark palettes (the roles
 colors.md names, plus on-primary and, when needed, primary-text), pairs as
-{fg, bg, theme, class, ratio} with role names, the type, space, radius and motion scales, and a
-receipt of every seed, hold and value a rule moved, with why.
+{fg, bg, theme, class, ratio} with role names, the type, space, radius, stroke, shadow, layout
+and motion scales, the faces with the weights to load, and a receipt of every seed, hold and value
+a rule moved, with why.
 """
 import json
 import math
 import re
+from collections import namedtuple
 
-from .colour import ALIKE, apart, contrast, delta_e, fit, hex_to_oklch, luminance, wheel_to_oklch_hue
+from .colour import ALIKE, apart, contrast, delta_e, fit, hex_to_oklch, luminance, rgb, wheel_to_oklch_hue
 
 FLOORS = {"standard": {"reading": 4.5, "large": 3.0}, "high": {"reading": 7.0, "large": 4.5}}
 ROUNDING = 0.005  # the chroma a six-digit hex may lose without it being a loss
 STEP = 0.002  # one step of the lightness walk, in OKLCH lightness
 
-FIELDS = ["name", "key", "loudness", "neutrals", "contrast", "shape", "density"]
+FIELDS = ["name", "key", "loudness", "neutrals", "contrast", "shape", "density", "faces"]
 CHOICES = {
     "loudness": ["quiet", "balanced", "loud"],
     "neutrals": ["warm", "neutral", "cool"],
@@ -110,6 +115,13 @@ ACCENT_TURN = 180  # the accent sits opposite the primary on the wheel
 
 TYPE_RATIO = {"quiet": 1.2, "balanced": 1.25, "loud": 1.333}
 RADIUS = {"sharp": [0, 2, 4, 6], "soft": [2, 4, 8, 12], "round": [4, 8, 16, 24]}
+
+FACES = ("heading", "body", "code")
+HEADING_WEIGHT = {"quiet": 500, "balanced": 600, "loud": 700}
+FALLBACK = {"Serif": "Georgia, serif", "Monospace": "ui-monospace, monospace"}
+
+# One family of data/fonts.tsv; upright and italic are weights cells, "100..900" or "400,700".
+Family = namedtuple("Family", "name category upright italic")
 
 
 class RequestError(Exception):
@@ -172,7 +184,22 @@ def is_number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
-def parse_request(text):
+def families(table):
+    """data/fonts.tsv as {lowercase name: Family}."""
+    rows = [line.split("\t") for line in table.split("\n") if line and not line.startswith("#")]
+    return {row[0].lower(): Family(*row) for row in rows}
+
+
+def ships(cell, want):
+    """The weight nearest to this one that a weights cell holds, or None."""
+    if ".." in cell:
+        low, high = cell.split("..")
+        return min(max(want, int(low)), int(high))
+    return min((int(w) for w in cell.split(",") if w), key=lambda w: (abs(w - want), w), default=None)
+
+
+def parse_request(text, known):
+    """The request, checked. known is what families() returns."""
     try:
         req = json.loads(text)
     except ValueError as exc:
@@ -225,8 +252,17 @@ def parse_request(text):
     else:
         raise RequestError("key", "needs a hex and a hold, or a hue")
     out = {"name": name, "key": out_key}
-    for k in FIELDS[2:]:
+    for k in FIELDS[2:-1]:
         out[k] = req[k]
+    faces = req["faces"]
+    if not isinstance(faces, dict) or set(faces) != set(FACES):
+        raise RequestError("faces", "must name a family for each of heading, body and code")
+    for role in FACES:
+        if not isinstance(faces[role], str) or faces[role].lower() not in known:
+            raise RequestError("faces." + role, "%s is no open-licensed family petals knows (data/fonts.tsv)" % json.dumps(faces[role]))
+        if known[faces[role].lower()].upright == "":
+            raise RequestError("faces." + role, "%s ships no upright style" % faces[role])
+    out["faces"] = {role: known[faces[role].lower()]._asdict() for role in FACES}
     return out
 
 
@@ -437,6 +473,15 @@ def build(req):
              "error", "success", "warning", "info"]
     palettes = {t: {r: pal[t][r] for r in order if r in pal[t]} for t in THEMES}
 
+    # the faces: only weights each family ships
+    faces = {}
+    for role in FACES:
+        family = Family(**req["faces"][role])
+        wanted = {"heading": [HEADING_WEIGHT[req["loudness"]]], "body": [400, 600], "code": [400]}[role]
+        faces[role] = {"family": family.name, "weights": sorted({ships(family.upright, w) for w in wanted}),
+                       "italic": role == "body" and ships(family.italic, 400) == 400,
+                       "fallback": FALLBACK.get(family.category, "system-ui, sans-serif")}
+
     # the scales
     ratio_t = TYPE_RATIO[req["loudness"]]
     compact = req["density"] == "compact"
@@ -458,6 +503,11 @@ def build(req):
               "dur-entrance": "0.2s" if compact else "0.3s",
               "stagger-step": "0.03s" if compact else "0.05s"}
 
+    shadow = {}
+    for t, ink, strength in (("light", pal["light"]["text"], (0.08, 0.12, 0.16)), ("dark", _hex(0.13, 0.02, hex_to_oklch(pal["dark"]["bg"])[2]), (0.4, 0.5, 0.6))):
+        shadow[t] = {n: "%s rgba(%d, %d, %d, %s)" % (box, *rgb(ink), a)
+                     for n, box, a in zip(("shadow-rest", "shadow-lift", "shadow-float"), ("0 1px 2px", "0 4px 16px", "0 12px 32px"), strength)}
+
     seeds = [{"role": "seed", "theme": None, "from": key["hex"], "to": key["hex"],
               "why": "the owner's colour, hold %s%s" % (key["hold"], " within %s" % key["within"] if key["hold"] == "bounded" else "")}] \
         if "hex" in key else [{"role": "seed", "theme": None, "from": None, "to": None,
@@ -474,6 +524,11 @@ def build(req):
         "type": type_scale,
         "space": space,
         "radius": radius,
+        "stroke": {"stroke-hairline": "1px", "stroke-emphasis": "2px", "stroke-rule": "3px"},
+        "shadow": shadow,
+        "layout": {"container": "1120px" if compact else "1200px", "gutter": "16px" if compact else "24px", "measure": "65ch",
+                   "breakpoints": {"narrow": "640px", "wide": "1024px"}},
         "motion": motion,
+        "faces": faces,
         "receipt": seeds + receipt,
     }

@@ -17,6 +17,8 @@ from . import __version__, project
 from .brand import Brand, BrandError, read_folder
 from .git import GitError
 
+_ROOT = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..")  # the petals/ folder: data, templates
+
 
 def _parser(name, summary, **more):
     return argparse.ArgumentParser(prog="petals " + name, description=summary, allow_abbrev=False,
@@ -229,18 +231,40 @@ def marks(argv, about):
 
 def system(argv, about):
     p = _parser("system", about)
-    p.add_argument("request", metavar="<request.json>", help="the request; references/init.md describes its fields")
+    p.add_argument("request", metavar="<request.json>", help="the direction; its fields are listed in lib/petals/new_brand.py")
+    p.add_argument("--write", metavar="<brand-dir>", help="write a whole brand folder instead of printing JSON; the folder must not exist yet")
+    p.add_argument("--brief", metavar="<brief.json>", help="with --write: the owner's answers (job, audience, tone, ...)")
     a = p.parse_args(argv)
-    from . import new_brand
+    from . import brand_writer, new_brand
 
+    if a.write and os.path.lexists(a.write):
+        raise project.UsageError("%s already exists, and petals never writes over a brand" % a.write)
+    if a.brief and not a.write:
+        raise project.UsageError("--brief goes with --write")
     try:
-        made = new_brand.build(new_brand.parse_request(_read(a.request)))
+        request = new_brand.parse_request(_read(a.request), new_brand.families(_read(os.path.join(_ROOT, "data", "fonts.tsv"))))
+        brief = brand_writer.parse_brief(_read(a.brief)) if a.brief else {}
+        made = new_brand.build(request)
     except new_brand.RequestError as why:
         raise project.UsageError(str(why)) from why
     except new_brand.RuleError as why:
         _say("petals system: %s" % why)
         return 1
-    print(json.dumps(made, indent=2))
+    if not a.write:
+        print(json.dumps(made, indent=2, ensure_ascii=False))
+        return 0
+    from . import tokens as engine
+
+    written = brand_writer.write(made, brief, {name: _read(os.path.join(_ROOT, "templates", name)) for name in brand_writer.FORMS})
+    brand = Brand(written)
+    derived = engine.derive(brand)
+    written.update({"tokens.css": engine.css_text(brand, derived), "tokens.json": engine.json_text(brand, derived)})
+    os.makedirs(a.write)
+    for name, text in written.items():
+        _write(os.path.join(a.write, name), text)
+    print("wrote %s: %d files" % (_shown(a.write), len(written)))
+    for x in made["look"]:
+        print("LOOK %s and %s (%s) may be taken for one colour: %.1f" % (*x["roles"], x["theme"], x["apart"]))
     return 0
 
 

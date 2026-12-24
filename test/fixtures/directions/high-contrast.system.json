@@ -11,7 +11,27 @@
     "neutrals": "neutral",
     "contrast": "high",
     "shape": "sharp",
-    "density": "compact"
+    "density": "compact",
+    "faces": {
+      "heading": {
+        "name": "IBM Plex Sans",
+        "category": "Sans Serif",
+        "upright": "100..700",
+        "italic": "100..700"
+      },
+      "body": {
+        "name": "IBM Plex Sans",
+        "category": "Sans Serif",
+        "upright": "100..700",
+        "italic": "100..700"
+      },
+      "code": {
+        "name": "IBM Plex Mono",
+        "category": "Monospace",
+        "upright": "100,200,300,400,500,600,700",
+        "italic": "100,200,300,400,500,600,700"
+      }
+    }
   },
   "floors": {
     "reading": 7.0,
@@ -383,11 +403,64 @@
     "radius-lg": "6px",
     "radius-full": "999px"
   },
+  "stroke": {
+    "stroke-hairline": "1px",
+    "stroke-emphasis": "2px",
+    "stroke-rule": "3px"
+  },
+  "shadow": {
+    "light": {
+      "shadow-rest": "0 1px 2px rgba(34, 34, 34, 0.08)",
+      "shadow-lift": "0 4px 16px rgba(34, 34, 34, 0.12)",
+      "shadow-float": "0 12px 32px rgba(34, 34, 34, 0.16)"
+    },
+    "dark": {
+      "shadow-rest": "0 1px 2px rgba(10, 7, 1, 0.4)",
+      "shadow-lift": "0 4px 16px rgba(10, 7, 1, 0.5)",
+      "shadow-float": "0 12px 32px rgba(10, 7, 1, 0.6)"
+    }
+  },
+  "layout": {
+    "container": "1120px",
+    "gutter": "16px",
+    "measure": "65ch",
+    "breakpoints": {
+      "narrow": "640px",
+      "wide": "1024px"
+    }
+  },
   "motion": {
     "ease": "cubic-bezier(0.2, 0, 0, 1)",
     "dur-micro": "0.1s",
     "dur-entrance": "0.2s",
     "stagger-step": "0.03s"
+  },
+  "faces": {
+    "heading": {
+      "family": "IBM Plex Sans",
+      "weights": [
+        600
+      ],
+      "italic": false,
+      "fallback": "system-ui, sans-serif"
+    },
+    "body": {
+      "family": "IBM Plex Sans",
+      "weights": [
+        400,
+        600
+      ],
+      "italic": true,
+      "fallback": "system-ui, sans-serif"
+    },
+    "code": {
+      "family": "IBM Plex Mono",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "fallback": "ui-monospace, monospace"
+    }
   },
   "receipt": [
     {

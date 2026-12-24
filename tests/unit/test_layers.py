@@ -18,7 +18,7 @@ LAYERS = (
     ("themes", "tokens", "project"),
     ("rules",),
     ("check", "marks", "new_brand", "overrides", "fetch", "vendor", "skill_lint", "fix_typography", "report", "accents"),
-    ("gate", "drift", "review"),
+    ("gate", "drift", "review", "brand_writer"),
     ("cli",),
 )
 # Modules that read or write files, run programs or open sockets. Everything

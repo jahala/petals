@@ -188,7 +188,7 @@ PY
 fails=$((fails + $?))
 
 # 3. a bad request exits 2 with one line naming the field
-GOOD='"loudness": "quiet", "neutrals": "warm", "contrast": "standard", "shape": "soft", "density": "roomy"'
+GOOD='"loudness": "quiet", "neutrals": "warm", "contrast": "standard", "shape": "soft", "density": "roomy", "faces": {"heading": "Lora", "body": "Figtree", "code": "Space Mono"}'
 bad() {
   printf '%s\n' "$2" > "$P/bad.json"
   "$PETALS" system "$P/bad.json" > "$P/bad.out" 2> "$P/bad.err"; code=$?
@@ -198,7 +198,7 @@ bad() {
   else fail "a request with $3 exits 2 naming $1 (exit $code, $lines line(s): $(head -1 "$P/bad.err"))"; fi
 }
 bad name "{\"name\": \"Quince\", \"key\": {\"hue\": 40}, $GOOD}" "an uppercase name"
-bad loudness "{\"name\": \"q\", \"key\": {\"hue\": 40}, \"loudness\": \"medium\", \"neutrals\": \"warm\", \"contrast\": \"standard\", \"shape\": \"soft\", \"density\": \"roomy\"}" "an unknown loudness"
+bad loudness "{\"name\": \"q\", \"key\": {\"hue\": 40}, \"loudness\": \"medium\", ${GOOD#*, }}" "an unknown loudness"
 bad density "{\"name\": \"q\", \"key\": {\"hue\": 40}, \"loudness\": \"quiet\", \"neutrals\": \"warm\", \"contrast\": \"standard\", \"shape\": \"soft\"}" "no density"
 bad key.within "{\"name\": \"q\", \"key\": {\"hex\": \"#336699\", \"hold\": \"bounded\"}, $GOOD}" "a bounded hold and no distance"
 bad key.within "{\"name\": \"q\", \"key\": {\"hex\": \"#336699\", \"hold\": \"exact\", \"within\": 4}, $GOOD}" "a distance on an exact hold"
@@ -206,6 +206,8 @@ bad key.hold "{\"name\": \"q\", \"key\": {\"hex\": \"#336699\", \"hold\": \"loos
 bad key.hex "{\"name\": \"q\", \"key\": {\"hex\": \"#369\", \"hold\": \"exact\"}, $GOOD}" "a three-digit hex"
 bad key.hue "{\"name\": \"q\", \"key\": {\"hue\": 400}, $GOOD}" "a hue past 360"
 bad key "{\"name\": \"q\", \"key\": {\"hue\": 40, \"hex\": \"#336699\", \"hold\": \"exact\"}, $GOOD}" "both a hue and a hex"
+bad faces "{\"name\": \"q\", \"key\": {\"hue\": 40}, ${GOOD%, \"faces\"*}, \"faces\": {\"heading\": \"Lora\"}}" "a face missing"
+bad faces.body "{\"name\": \"q\", \"key\": {\"hue\": 40}, ${GOOD/Figtree/Helvetica Now}}" "a family that is not open-licensed"
 bad fonts "{\"name\": \"q\", \"key\": {\"hue\": 40}, \"fonts\": \"serif\", $GOOD}" "a field the request does not have"
 bad request "{\"name\": \"q\"," "broken JSON"
 
