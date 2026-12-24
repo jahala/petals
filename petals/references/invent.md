@@ -116,7 +116,18 @@ petals marks --use <picked>.svg
 
 The first command refuses a drawing readers would lose something in, and says where; it has no opinion on style. It shows the rest beside the name, set in the heading face. The second writes the mark, its night version, its browser-tab tile and the wordmark into `.brand/assets/`, and the rules for using them into `identity.md`.
 
-## 7. Finish
+## 7. Give it controls
+
+When the project will have screens, write its first buttons and fields where its styles live, and look at every state:
+
+```bash
+petals controls --write src/controls.css
+petals controls
+```
+
+`references/components.md` says how a contract holds the pages you build next to them.
+
+## 8. Finish
 
 ```bash
 petals tokens --check

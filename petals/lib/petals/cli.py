@@ -301,6 +301,58 @@ def _new_mark(folder, brand, a):
     return 0
 
 
+def controls(argv, about):
+    p = _parser("controls", about)
+    p.add_argument("--write", metavar="<file.css>", help="write the starter controls to this file and a contract for each into the brand; neither may exist yet")
+    p.add_argument("--no-open", action="store_true", help="print the address and open no browser")
+    a = p.parse_args(argv)
+    from . import controls as engine, review as shown
+
+    folder = _brand_folder(None)
+    root = os.path.dirname(os.path.abspath(folder))
+    brand = Brand(read_folder(folder))
+    if a.write:
+        return _write_controls(folder, root, brand, a.write)
+    homes = sorted({h.file for c in brand.contracts for h in c.homes if h.file.endswith(".css")})
+    if not homes:
+        raise project.CannotJudge("no contract in %s names a stylesheet as its home. petals controls --write <file.css> makes a first set" % os.path.join(_shown(folder), "components"))
+    sheet = "\n".join(_read(os.path.join(root, home)) for home in homes)
+    words = {"action": "Save", "second": "Cancel", "field": "Name"}
+    url = shown.show(root, "controls", {"index.html": engine.page(brand, sheet, words)})
+    print("controls: %s\nstop:     petals review --stop" % url)
+    lost = engine.missing(brand, sheet)
+    for name, state in lost:
+        print("MISSING %s: its contract names %s, and no rule draws it" % (name, state))
+    if not a.no_open:
+        webbrowser.open(url)
+    return 1 if lost else 0
+
+
+def _write_controls(folder, root, brand, home):
+    from . import controls as engine
+
+    inside = os.path.relpath(os.path.realpath(home), os.path.realpath(root))
+    if inside.startswith("..") or not inside.endswith(".css"):
+        raise project.UsageError("--write takes a .css file inside the project")
+    at = os.path.join(_ROOT, "templates", "controls")
+    texts = engine.contracts(brand, {n: _read(os.path.join(at, n + ".md")) for n in engine.NAMES}, inside)
+    files = {home: engine.stylesheet(brand, _read(os.path.join(at, "controls.css"))), **{os.path.join(folder, path): text for path, text in texts.items()}}
+    there = [path for path in files if os.path.lexists(path)]
+    if there:
+        raise project.UsageError("%s exists already, and petals never writes over a control" % ", ".join(map(_shown, there)))
+    lacking = engine.lacking(brand, files.values())
+    if lacking:
+        for token in lacking:
+            print("MISSING %s: the controls need it and tokens.css has none" % token)
+        _say("petals controls: nothing written. Add each to the brand, or name the token that plays its part under Token Roles in colors.md; then run petals tokens")
+        return 1
+    for path, text in files.items():
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        _write(path, text)
+        print("wrote " + _shown(path))
+    return 0
+
+
 def _system(path, families, called=""):
     """The system one direction file asks for. called leads a refusal, where
     the command reads more than one file."""
@@ -591,6 +643,7 @@ COMMANDS = (
     ("tokens", tokens, "Write tokens.css and tokens.json from the brand's markdown."),
     ("accents", accents, "Name the product accents that may look alike, and the colours still free."),
     ("marks", marks, "Show three marks for a brand that has none, keep one, or hold a brand's marks to its rules."),
+    ("controls", controls, "Write a brand's first controls with their contracts, or show every state of them."),
     ("directions", directions, "Show the owner three directions for a project that has no brand."),
     ("system", system, "Turn one direction into a full design system, as JSON or as a brand folder."),
     ("fetch", fetch, "Copy the brand from its own repository into this project."),

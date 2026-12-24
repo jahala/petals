@@ -1,0 +1,103 @@
+/* The controls of {{BRAND_NAME}}: button, input, textarea, select, checkbox,
+   radio, toggle, link. petals wrote this file once; it is yours now, so change
+   it here and nowhere else. Every value comes from tokens.css, which a page
+   loads first. Contracts: .brand/components/. See every state: petals controls */
+
+/* ---- button ---- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--p-space-xs);
+  padding: var(--p-space-xs) var(--p-space-md);
+  border: var(--p-stroke-hairline) solid var(--p-primary);
+  border-radius: var(--p-radius-sm);
+  background: var(--p-primary);
+  color: var(--p-on-primary);
+  font-family: var(--p-font-body);
+  font-size: {{BUTTON_SIZE}};
+  font-weight: {{STRONG}};
+  line-height: var(--p-leading-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: box-shadow var(--p-dur-micro) var(--p-ease);
+}
+.btn:hover { box-shadow: var(--p-shadow-lift); }
+.btn:active { box-shadow: none; transform: translateY(var(--p-stroke-hairline)); }
+.btn:focus-visible { outline: var(--p-stroke-emphasis) solid var(--p-{{FOCUS}}); outline-offset: var(--p-stroke-emphasis); }
+.btn:disabled { background: var(--p-surface); border-color: var(--p-border); color: var(--p-text-soft); box-shadow: none; transform: none; cursor: not-allowed; }
+
+.btn-second { background: var(--p-bg); border-color: var(--p-text-soft); color: var(--p-text); font-size: var(--p-text-body); }
+
+/* ---- input, textarea, select ---- */
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--p-space-xs) var(--p-space-sm);
+  border: var(--p-stroke-hairline) solid var(--p-text-soft);
+  border-radius: var(--p-radius-sm);
+  background: var(--p-bg);
+  color: var(--p-text);
+  font-family: var(--p-font-body);
+  font-size: var(--p-text-body);
+  line-height: var(--p-leading-body);
+}
+.input::placeholder { color: var(--p-text-soft); opacity: 1; }
+.input:hover { border-color: var(--p-text); }
+.input[aria-invalid="true"] { border-color: var(--p-error); outline: var(--p-stroke-hairline) solid var(--p-error); }
+.input:focus-visible { outline: var(--p-stroke-emphasis) solid var(--p-{{FOCUS}}); outline-offset: 0; border-color: var(--p-{{FOCUS}}); }
+.input:disabled { background-color: var(--p-surface); border-color: var(--p-border); color: var(--p-text-soft); opacity: 1; cursor: not-allowed; }
+textarea.input { min-height: calc(var(--p-space-xl) * 3); resize: vertical; }
+select.input {
+  appearance: none;
+  padding-right: calc(var(--p-space-sm) * 2 + 0.75em);
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right calc(var(--p-space-sm) + 0.375em) center, right var(--p-space-sm) center;
+  background-size: 0.375em 0.375em;
+  background-repeat: no-repeat;
+}
+
+/* ---- checkbox, radio, toggle ---- */
+
+.check, .radio, .toggle {
+  appearance: none;
+  flex: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-content: center;
+  width: 1.375em;
+  height: 1.375em;
+  margin: 0;
+  border: var(--p-stroke-emphasis) solid var(--p-text-soft);
+  background: var(--p-bg);
+  font-size: var(--p-text-body);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.check { border-radius: var(--p-radius-xs); }
+.radio { border-radius: var(--p-radius-full); }
+.check:hover, .radio:hover, .toggle:hover { border-color: var(--p-text); }
+.check:active, .radio:active, .toggle:active { background: var(--p-border); }
+.check:checked, .radio:checked, .toggle:checked { background: var(--p-primary); border-color: var(--p-primary); color: var(--p-on-primary); }
+.check:focus-visible, .radio:focus-visible, .toggle:focus-visible { outline: var(--p-stroke-emphasis) solid var(--p-{{FOCUS}}); outline-offset: var(--p-stroke-emphasis); }
+.check:disabled, .radio:disabled, .toggle:disabled { background: var(--p-surface); border-color: var(--p-border); color: var(--p-text-soft); cursor: not-allowed; }
+.check::before { content: ""; width: 0.75em; height: 0.75em; background: currentColor; clip-path: polygon(10% 52%, 24% 38%, 41% 55%, 76% 17%, 90% 31%, 41% 84%); visibility: hidden; }
+.radio::before { content: ""; width: 0.5em; height: 0.5em; border-radius: var(--p-radius-full); background: currentColor; visibility: hidden; }
+.check:checked::before, .radio:checked::before { visibility: visible; }
+.toggle { width: 2.5em; border-radius: var(--p-radius-full); justify-content: start; }
+.toggle::before { content: ""; width: 0.75em; height: 0.75em; margin: 0 0.1875em; border-radius: var(--p-radius-full); background: var(--p-text-soft); transition: transform var(--p-dur-micro) var(--p-ease); }
+.toggle:checked::before { background: currentColor; transform: translateX(1.125em); }
+
+/* ---- link ---- */
+
+.link, a:not([class]) { color: var(--p-{{FOCUS}}); text-decoration: underline; text-underline-offset: 0.15em; }
+.link:hover, a:not([class]):hover { text-decoration-thickness: var(--p-stroke-emphasis); }
+.link:active, a:not([class]):active { color: var(--p-text); }
+.link:focus-visible, a:not([class]):focus-visible { outline: var(--p-stroke-emphasis) solid var(--p-{{FOCUS}}); outline-offset: var(--p-stroke-emphasis); }
+
+/* ---- people who set their own colours, or want nothing to move ---- */
+
+@media (forced-colors: active) { .check, .radio, .toggle, select.input { appearance: auto; } .check::before, .radio::before, .toggle::before { display: none; } }
+@media (prefers-reduced-motion: reduce) { .btn, .toggle::before { transition: none; } }

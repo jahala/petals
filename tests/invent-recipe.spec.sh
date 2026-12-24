@@ -57,6 +57,7 @@ while IFS= read -r line; do
   line=${line//brief.json/$FX/directions/fernway.brief.json}
   case "$line" in
     "petals directions "*) line="$line --no-open"; line=${line/<one>/$set_/lantern}; line=${line/<two>/$set_/contour}; line=${line/<three>/$set_/dusk} ;;
+    "petals controls") line="$line --no-open" ;;
     "petals system "*) line=${line/<picked>/$set_/lantern} ;;
     "petals marks --use "*) line="${line/<picked>/$logos/fern} --font $logos/heading.ttf" ;;
     "petals marks "*) line="$line --font $logos/heading.ttf --no-open"; line=${line/<one>/$logos/waymark}; line=${line/<two>/$logos/fern}; line=${line/<three>/$logos/stamp} ;;
@@ -64,8 +65,9 @@ while IFS= read -r line; do
   out=$(cd "$R" && bash -c "$line" 2>&1); ok "runs as written: ${line%% /*}" "$out"
   ran=$((ran+1))
 done < "$P/drafts/commands"
-holds "the recipe has its six commands ($ran)" [ "$ran" -eq 6 ]
+holds "the recipe has its eight commands ($ran)" [ "$ran" -eq 8 ]
 holds "they end in a brand" [ -f "$R/.brand/tokens.css" ]
+holds "with controls" [ -f "$R/src/controls.css" ]
 holds "with a logo" [ -f "$R/.brand/assets/fernway-mark.svg" ]
 [ ! -e "$R/.petals-review" ]; ok "and leave no review behind"
 
