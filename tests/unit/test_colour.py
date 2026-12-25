@@ -94,7 +94,13 @@ class Contrast(unittest.TestCase):
         self.assertEqual(colour.blend("#000000", 0.5, "#FFFFFF"), "#808080")
 
     def test_a_tie_goes_to_the_first_listed(self):
-        self.assertEqual(colour.nearest("#000001", ["#000002", "#000000"]), "#000002")
+        self.assertEqual(colour.nearest("#808080", ["#808080", "#808080"]), ["#808080"])
+        self.assertEqual(colour.nearest("#000001", ["#000002", "#000000"])[0], "#000002")
+
+    def test_the_nearest_is_the_one_that_looks_nearest(self):  # 128: by RGB distance a dark red was a brown
+        self.assertEqual(colour.nearest("#8A2A20", ["#7A4A1E", "#B04D55"]), ["#B04D55", "#7A4A1E"])
+        self.assertEqual(colour.nearest("#2F6B50", ["#2F6B4F", "#3F7D4E"]), ["#2F6B4F"])
+        self.assertEqual(colour.nearest("#2F6B50", []), [])
 
 
 class Notations(unittest.TestCase):

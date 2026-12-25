@@ -16,6 +16,7 @@
 - [x] (code) A raw button or checkbox in a file that does not import the component is flagged with the component's home (issue #7) · tests/reuse.spec.sh @31df69379dec57 · by cli
 - [x] (code) A second definition of a contracted component outside its home is flagged (issue #7) · tests/reuse.spec.sh @d08afc979dec57 · by cli
 - [x] (code) A component with several homes is one contract: the class of any home is a use, and a file that is any home may build it (issues #108 and #109) · tests/reuse.spec.sh @4b1061b79dec57 · by cli
+- [ ] (code) A use of a component without an attribute its contract needs is flagged, so a toggle without role=switch fails (issue #128) · tests/unit.spec.sh
 - [ ] (code) A graft screen control whose kind matches no component contract is flagged (issue #8) · tests/graft-seam.spec.sh
 - [x] (code) Kill test: across two bootstrapped projects, no rebuilt component and no off-token value passes the check · tests/kill-test.spec.sh @95fa50ce075b45 · by cli
 

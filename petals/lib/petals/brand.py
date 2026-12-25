@@ -21,7 +21,7 @@ Pairing = namedtuple("Pairing", "foreground background kind stated")
 Variant = namedtuple("Variant", "role light dark")
 # A component may be built in more than one place: homes has one Home for each.
 Contract = namedtuple("Contract", "path homes")
-Home = namedtuple("Home", "file names covers")
+Home = namedtuple("Home", "file names covers needs")
 
 VARIANTS = "Light / Dark Mode Variants"
 
@@ -199,6 +199,16 @@ class Brand:
                 if row and row[0].lower().startswith("primary"):
                     return next(iter(_stated(" ".join(row))), None)
         return None
+
+    @cached_property
+    def names(self):
+        """{hex: the first custom property colors.md gives it}."""
+        out = {}
+        for name, value in self.declared() + self.declared(dark=True):
+            read = colour.parse(value)
+            if read and read.hex:
+                out.setdefault(read.hex, name)
+        return out
 
     @cached_property
     def roles(self):
@@ -419,8 +429,11 @@ class Brand:
         """The contracts that cover an element."""
         out = []
         for path in sorted(p for p in self.files if p.startswith("components/")):
-            homes = [Home(file, [n.strip() for n in names.split(",") if n.strip()], [c for c in css.split_list(covers) if c])
-                     for table in markdown.tables_under(self.text(path), "Home") for file, names, covers in table.pairs("file", "class", "covers") if file]
+            homes = []
+            for table in markdown.tables_under(self.text(path), "Home"):
+                needs = dict(table.pairs("file", "needs"))
+                homes += [Home(file, _split(names), [c for c in css.split_list(covers) if c], _split(needs.get(file, "")))
+                          for file, names, covers in table.pairs("file", "class", "covers") if file]
             if any(h.covers for h in homes):
                 out.append(Contract(path, homes))
         return out
@@ -451,6 +464,10 @@ def _stated(text):
     """The colours a row or a cell states, in order: its hexes, else what its
     colour functions come to."""
     return _hexes(text) or [c.hex for c in map(colour.parse, colour.FUNCTION.findall(text)) if c and c.hex]
+
+
+def _split(cell):
+    return [part.strip() for part in cell.split(",") if part.strip()]
 
 
 def _pair_class(cell):

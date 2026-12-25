@@ -12,13 +12,13 @@
 
 ## Off the palette
 
-Every off-palette colour is an error. The suggestion is the nearest palette colour by RGB distance, and the Primary wins a tie. The nearest colour can be the wrong role: pick by what the colour does on the page, and use its token.
+Every off-palette colour is an error. The suggestion is the palette colour that looks nearest, with its token. When people may take the stray colour for either of two, both are named: pick by what the colour does on the page. An error message takes the error colour, also when a brown is close.
 
 A colour outside sRGB is an error without a suggestion. Choose a palette colour; never clip it to find one.
 
 ## Contrast
 
-Where a rule states both a text colour and its background, the check measures the pair in the light and the dark theme. Contrast Pairings in `colors.md` gives known pairs a class:
+Where a rule states both a text colour and its background, the check measures the pair in the light and the dark theme. Where it states a small size and no background, a colour that is too faint for small text on every background the brand lists for it is a warning. Contrast Pairings in `colors.md` gives known pairs a class:
 
 | Class | Minimum | For |
 |---|---|---|

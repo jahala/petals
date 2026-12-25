@@ -2,6 +2,6 @@
 
 ## Home
 
-| File | Class | Covers |
-|------|-------|--------|
-| src/components/button.html | .btn | button |
+| File | Class | Covers | Needs |
+|------|-------|--------|-------|
+| src/components/button.html | .btn | button | type |

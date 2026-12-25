@@ -33,9 +33,7 @@ def _palette(subject):
         elif read.hex in brand.palette:
             yield from _other_accent(brand, literal, read.hex, line)
         elif not ("shadow" in literal.property.lower() and read.hex in brand.shadow_tints):
-            near = colour.nearest(read.hex, brand.palette)
-            owners = brand.accent_owners.get(near)
-            suggestion = near + (" (%s product accent)" % _possessive(owners) if owners else "")
+            suggestion = " or ".join(near + _role(brand, near) for near in colour.nearest(read.hex, brand.palette))
             shown = literal.text if literal.text.startswith("#") else "%s (%s)" % (literal.text, read.hex)
             yield error("color/off-palette", line, "%s is not in the palette.%s" % (shown, did_you_mean(suggestion)), suggestion)
 
@@ -45,6 +43,13 @@ def _other_accent(brand, literal, hexed, line):
     if brand.product and owners and brand.product not in owners and not literal.property.startswith("--"):
         yield warning("color/product-accent", line, "%s is %s product accent. Product accents mark products, not %s UI (products/%s/colors.md)."
                       % (hexed, _possessive(owners), brand.product, brand.product))
+
+
+def _role(brand, hexed):
+    """What a palette colour is for, as the page would name it."""
+    owners = brand.accent_owners.get(hexed)
+    role = "%s product accent" % _possessive(owners) if owners else brand.names.get(hexed)
+    return " (%s)" % role if role else ""
 
 
 def _possessive(names):
@@ -73,9 +78,12 @@ def _contrast(subject):
 def _pair(subject, block, line, theme):
     text = block.value("color")
     ground = block.value("background-color", "background")
-    if text is None or ground is None:
+    if text is None:
         return
     themes = subject.themes
+    if ground is None:
+        yield from _small(subject, block, text, line, theme)
+        return
     names = ("dark",) if theme == "dark" else ("light", "dark") if themes.has_dark else ("light",)
     seen = {}
     for name in names:
@@ -90,6 +98,22 @@ def _pair(subject, block, line, theme):
     for name, (fg, alpha, bg) in seen.items():
         tag = " (%s theme)" % name if name and themes.has_dark else ""
         yield from _judge_pair(subject.brand, fg, alpha, bg, large, line, tag)
+
+
+def _small(subject, block, text, line, theme):
+    """Text of a small size in a colour the brand has for larger type or for no
+    words at all. The source names no background, so this is a warning, judged by
+    every background the brand lists for the colour."""
+    brand, themes = subject.brand, subject.themes
+    if _is_large(block, themes, brand.root_px) is not False:
+        return
+    fg = themes.colour(text, "dark" if theme == "dark" else "light", block)
+    if not fg or not fg.hex or fg.alpha < 1:
+        return
+    ratios = [colour.contrast(p.foreground, p.background) for p in brand.pairings if p.foreground == fg.hex]
+    if ratios and max(ratios) < brand.floors["reading"]:
+        yield warning("color/contrast", line, "%s is at most %.2f:1 on the backgrounds the brand lists for it, below the %.1f:1 minimum for text of this size "
+                      "(colors.md Contrast Pairings). Use the text colour, or a size from 24px." % (fg.hex, max(ratios), brand.floors["reading"]))
 
 
 def _is_large(block, themes, root):
