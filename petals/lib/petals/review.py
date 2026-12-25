@@ -63,7 +63,7 @@ _SERVER = """import functools, http.server, os, sys, time
 port, root, folder, idle, look = int(sys.argv[1]), sys.argv[2], sys.argv[3], float(sys.argv[4]), float(sys.argv[5])
 class Server(http.server.ThreadingHTTPServer):
     request_queue_size = 128
-    asked = time.monotonic()
+    asked = time.monotonic() + 60  # the first request may be slow to come
     def process_request(self, request, client_address):
         self.asked = time.monotonic()
         super().process_request(request, client_address)

@@ -1,6 +1,9 @@
 """The review server ends by itself. Each case runs the real one."""
 import os
 import shutil
+import socket
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -44,6 +47,19 @@ class Server(unittest.TestCase):  # 129
         self.assertNotEqual(first["pid"], second["pid"])
         with urllib.request.urlopen(url) as page:
             self.assertEqual(page.read(), b"<p>here</p>")
+
+    def test_a_slow_first_request_still_finds_it(self):
+        os.makedirs(os.path.join(self.root, review.FOLDER))
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        server = subprocess.Popen([sys.executable, "-I", "-c", review._SERVER, str(port), self.root, os.path.join(self.root, review.FOLDER), "0.2", "0.2"], stderr=subprocess.DEVNULL)
+        try:
+            with self.assertRaises(subprocess.TimeoutExpired):  # ten idle times and nobody has come yet
+                server.wait(2)
+        finally:
+            server.kill()
+            server.wait()
 
     def test_it_ends_when_its_folder_is_gone(self):
         review.LOOK = 0.2
