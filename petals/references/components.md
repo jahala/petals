@@ -26,7 +26,7 @@ The first command writes one stylesheet, built only from the brand's tokens, and
 
 ## Writing a contract
 
-- **Home** has one row per place the component is built: the file, the class a use carries, and the raw elements it replaces, as CSS selectors. Keep it to one unless different kinds of page need their own, such as a React component and a stylesheet class. The class of any home counts as a use.
+- **Home** has one row per place the component is built: the file, the class a use carries, and the raw elements it replaces, as CSS selectors. Keep it to one unless different kinds of page need their own, such as a React component and a stylesheet class. The class of any home counts as a use. An optional **Needs** column lists the attributes every use must carry (`role=switch`); the check reports a use without one.
 - **States** lists every state a user can meet: at least default, hover, focus visible, active and disabled for anything clickable. Each state names its tokens.
 - **Tokens** names a token for every value. Use only tokens `tokens.css` defines; `petals tokens --check` fails on a contract that cites one it does not. A token with an opacity (`bg-primary/10`) is written `--acme-primary @ 10%`.
 - **Rules** are numbered so a test, a review or a finding can cite them.

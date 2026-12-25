@@ -30,6 +30,7 @@ RULES = {rule.id: rule for rule in (
     Rule("content/placeholder", "Placeholder copy in a production page", "0.2.0"),
     Rule("layout/breakpoint", "A breakpoint the brand does not document", "0.2.0"),
     Rule("layout/spacing", "Spacing off the scale", "0.2.0"),
+    Rule("reuse/missing-attribute", "A component used without an attribute its contract needs", "0.6.0"),
     Rule("reuse/rebuilt-component", "A control rebuilt by hand where a component contract covers it", "0.3.0"),
     Rule("surface/garden-row", "A footer garden row that differs from the brand's", "0.2.0"),
     Rule("surface/motion", "An easing that bounces or overshoots", "0.2.0"),

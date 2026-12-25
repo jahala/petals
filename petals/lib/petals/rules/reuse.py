@@ -1,10 +1,16 @@
-"""reuse: a control rebuilt by hand where a component contract covers it."""
+"""reuse: a control rebuilt by hand where a component contract covers it, and
+a use that lacks an attribute its contract needs."""
 import re
 
 from ..findings import error
 
 
 def check(subject):
+    yield from _rebuilt(subject)
+    yield from _lacking(subject)
+
+
+def _rebuilt(subject):
     page = subject.page
     covering = {}  # selector: the contracts that name it, at any of their homes
     for contract in subject.brand.contracts:
@@ -23,6 +29,22 @@ def check(subject):
         if subject.home not in {h.file for h in homes} and not set(tag.classes) & {n.lstrip(".") for h in homes for n in h.names}:
             yield error("reuse/rebuilt-component", page.line(tag.start), "a raw <%s> rebuilds a component. Use %s."
                         % (_match(selector, tag), ", or ".join(map(_where, covering[selector]))))
+
+
+def _lacking(subject):
+    """A tag with a component's class and without an attribute its Home row
+    needs. {...props} and an expression may give it, so they count as given."""
+    asked = [(contract.path, name.lstrip("."), need) for contract in subject.brand.contracts for home in contract.homes for name in home.names for need in home.needs]
+    for tag in subject.page.live_tags:
+        if tag.closing or tag.spread or not asked:
+            continue
+        for path, name, need in dict.fromkeys(a for a in asked if a[1] in tag.classes):
+            attribute, _, value = need.partition("=")
+            have = tag.attributes.get(attribute)
+            if ":" + attribute in tag.attributes or (have and (have.braced or "{" in (have.value or ""))):
+                continue
+            if have is None or (value and have.value != value):
+                yield error("reuse/missing-attribute", subject.page.line(tag.start), "a .%s without %s. Its contract asks for it (%s)." % (name, need, path))
 
 
 def _where(contract):

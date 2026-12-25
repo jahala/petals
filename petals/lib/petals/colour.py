@@ -174,12 +174,6 @@ def blend(top, alpha, below):
     return "#%02X%02X%02X" % tuple(int(t * alpha + b * (1 - alpha) + 0.5) for t, b in zip(rgb(top), rgb(below)))
 
 
-def nearest(h, palette):
-    """The closest palette hex by RGB distance; the first one listed wins a tie."""
-    here = rgb(h)
-    return min(palette, key=lambda p: sum((x - y) ** 2 for x, y in zip(here, rgb(p))), default=None)
-
-
 # ---- colour spaces --------------------------------------------------------------------------------
 
 def to_linear(c):
@@ -369,3 +363,11 @@ def cam16_ucs(h):
 def apart(h1, h2):
     """How different two colours look: their distance in CAM16-UCS."""
     return math.dist(cam16_ucs(h1), cam16_ucs(h2))
+
+
+def nearest(h, palette):
+    """The palette hex that looks closest, the first listed on a tie. A second
+    follows when people may take this colour for either: it is within ALIKE
+    too, and no more than a tenth farther."""
+    near = sorted((apart(h, p), i, p) for i, p in enumerate(dict.fromkeys(palette)))[:2]
+    return [p for i, (far, _, p) in enumerate(near) if i == 0 or far <= min(ALIKE, 1.1 * near[0][0])]

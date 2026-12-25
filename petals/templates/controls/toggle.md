@@ -4,9 +4,9 @@ Turns something on or off at once, with nothing to send.
 
 ## Home
 
-| File | Class | Covers |
-|------|-------|--------|
-| {{HOME}} | .toggle | input[role=switch], input[type=checkbox] |
+| File | Class | Covers | Needs |
+|------|-------|--------|-------|
+| {{HOME}} | .toggle | input[role=switch], input[type=checkbox] | role=switch |
 
 ## Owns and does not own
 
@@ -35,5 +35,5 @@ Turns something on or off at once, with nothing to send.
 
 | Rule | Held by |
 |------|---------|
-| 1 | Gap: a person looks; no test holds this yet |
+| 1 | `petals check`, by the Needs column |
 | 2 | Gap: a person looks; no test holds this yet |

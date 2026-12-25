@@ -25,7 +25,7 @@ WARNING [layout] line 3: 13px is outside the spacing scale. Did you mean 12px or
 WARNING [surface] line 3: 7px is off the radius scale. Did you mean 6px or 8px?
 ERROR [color] line 4: #3B82F6 is not in the palette. Did you mean #4E88A6?
 ERROR [typography] line 4: "Inter" is not a typography.md family (Protest Riot, Hanken Grotesk, JetBrains Mono).
-ERROR [color] line 5: #000 is not in the palette. Did you mean #1C1610?
+ERROR [color] line 5: #000 is not in the palette. Did you mean #1C1610 (--pp-term-bg)?
 WARNING [surface] line 5: shadow uses pure black. Brand shadows are ink-tinted (components.md Shadow Recipes).
 ERROR [content] line 7: placeholder copy. Write the real words, or keep this page under a mockup path.
 ERROR [voice] line 8: "supercharge" is a forbidden term. Use "strengthen, improve, clarify" instead.

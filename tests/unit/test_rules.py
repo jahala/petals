@@ -33,6 +33,14 @@ class Colour(unittest.TestCase):
         by = brand([("colors.md", "| Primary | #2F6B4F |", "| Primary | #000002 |"), ("colors.md", "| Moss | #628C6C |", "| Moss | #000000 |")])
         self.assertIn("Did you mean #000002", findings("t.css", ".a{border-color:#000001}", by)[0].message)
 
+    def test_a_stray_colour_between_two_is_told_both_with_their_roles(self):  # 128
+        by = brand([("colors.md", "| Primary | #2F6B4F |", "| Primary | #7A4A1E |"), ("colors.md", "| Error | #B3402A |", "| Error | #B04D55 |"),
+                    ("colors.md", "--larch-primary: #2F6B4F", "--larch-primary: #7A4A1E"), ("colors.md", "--larch-error: #B3402A", "--larch-error: #B04D55")])
+        self.assertIn("Did you mean #B04D55 (--larch-error) or #7A4A1E (--larch-primary)?", findings("t.css", ".a{color:#8A2A20}", by)[0].message)
+
+    def test_a_near_miss_is_told_the_one_it_missed(self):  # 128
+        self.assertTrue(findings("t.css", ".a{color:#2F6B50}")[0].message.endswith("Did you mean #2F6B4F (--larch-primary)?"))
+
     def test_a_shared_accent_belongs_to_both(self):  # 69
         for product, want in (("alpha", []), ("beta", []), ("gamma", ["warning color/product-accent 1"])):
             by = brand([("colors.md", "\n## Semantic Roles", ACCENTS % "#C98A1B" + "\n## Semantic Roles")], product=product)
@@ -59,6 +67,18 @@ class Contrast(unittest.TestCase):
         self.assertEqual(css(".a{%s}" % pair, by=by), ["warning color/contrast 1"])
         self.assertEqual(css(".a{%s;font-size:2rem}" % pair, by=by), [])
         self.assertNotIn("color/contrast", " ".join(css(".a{%s;font-size:19px;font-weight:700}" % pair, by=by)))
+
+    def test_small_text_in_a_colour_for_large_type(self):  # 128
+        accent = [("colors.md", "| Background #F6F3EA on Primary #2F6B4F | 5.67 | reading |",
+                   "| Background #F6F3EA on Primary #2F6B4F | 5.67 | reading |\n| Accent #A87010 on Background #F6F3EA | 3.77 | large |"),
+                  ("colors.md", "| Accent | #C98A1B |", "| Accent | #A87010 |")]
+        by = brand(accent)
+        self.assertEqual(css(".k{color:#A87010;font-size:14px}", by=by), ["warning color/contrast 1"])
+        self.assertEqual(css(".k{color:#A87010;font-size:32px}", by=by), [])
+        self.assertEqual(css(".k{color:#A87010}", by=by), [])  # an icon, or a size set elsewhere
+        self.assertEqual(css(".k{color:#2F6B4F;font-size:14px}", by=by), [])
+        readable = brand(accent + [("colors.md", "| 3.77 | large |", "| 3.77 | large |\n| Accent #A87010 on Black #000000 | 5.07 | reading |")])
+        self.assertEqual(css(".k{color:#A87010;font-size:14px}", by=readable), [])  # one ground carries it, and the source does not say which
 
 
 class Surface(unittest.TestCase):
@@ -223,6 +243,20 @@ class Access(unittest.TestCase):
 
 
 class Reuse(unittest.TestCase):
+    TOGGLE = {"components/toggle.md": "# Toggle\n\n## Home\n\n| File | Class | Covers | Needs |\n|---|---|---|---|\n| ui.css | .toggle | input[role=switch] | role=switch, id |\n"}
+
+    def test_a_use_carries_what_its_contract_needs(self):  # 128
+        by = brand(files=self.TOGGLE)
+
+        def said(tag):
+            return [f.message for f in findings("p.html", tag, by) if f.rule == "reuse/missing-attribute"]
+        self.assertEqual(said('<input type="checkbox" class="toggle" id="a" aria-label="x">'), ["a .toggle without role=switch. Its contract asks for it (components/toggle.md)."])
+        self.assertEqual(said('<input type="checkbox" class="toggle" role="switch" id="a" aria-label="x">'), [])
+        self.assertEqual(said('<input type="checkbox" class="toggle" role="switch" aria-label="x">'), ["a .toggle without id. Its contract asks for it (components/toggle.md)."])
+        self.assertEqual([f.rule for f in findings("p.jsx", 'const T = (p) => <input type="checkbox" className="toggle" aria-label="x" {...p} />', by)], [])
+        self.assertEqual([f.rule for f in findings("p.jsx", 'const T = (p) => <input type="checkbox" className="toggle" aria-label="x" id="a" role={role} />', by)], [])
+        self.assertEqual([f.rule for f in findings("p.vue", '<template><input type="checkbox" class="toggle" aria-label="x" id="a" :role="role" /></template>', by)], [])
+
     @staticmethod
     def contract(home, names, covers):
         return "# x\n\n## Home\n\n| File | Class | Covers |\n|---|---|---|\n| %s | %s | %s |\n" % (home, names, covers)

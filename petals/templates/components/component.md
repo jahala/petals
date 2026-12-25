@@ -6,13 +6,14 @@
 
 Where this component is built: one row, or one for each kind of page when the framework splits them (a React component and a stylesheet, for example). Every other file uses it from here.
 
-| File | Class | Covers |
-|------|-------|--------|
-| {{src/components/Button.tsx}} | {{.btn}} | {{button, a.btn}} |
+| File | Class | Covers | Needs |
+|------|-------|--------|-------|
+| {{src/components/Button.tsx}} | {{.btn}} | {{button, a.btn}} | {{type}} |
 
 - **File** is the path from the project root.
 - **Class** is the class (or component name) a use of it carries.
 - **Covers** lists the raw elements it replaces, as CSS selectors (`button`, `input[type=checkbox]`). A raw one of these is a rebuild, unless it carries the class of any home or stands in a home's own file.
+- **Needs** lists the attributes every use carries, as `name` or `name=value` (`role=switch`). Leave it empty when there are none.
 
 ## Owns and does not own
 
