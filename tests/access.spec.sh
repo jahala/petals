@@ -10,7 +10,7 @@ BRAND=test/fixtures/brand-plotplot-v1.11.0/.brand
 
 out=$("$PETALS" check test/fixtures/access/page.html --brand "$BRAND" --product petals 2>&1); rc=$?
 t "zoom blocked in the viewport is an error"        'ERROR \[access\] line 4: the viewport blocks zooming' "$out"
-t "an outline removed with no focus style is an error" 'ERROR \[access\] line 6: focus outline removed with no :focus-visible style' "$out"
+t "an outline removed with no focus style is an error" 'ERROR \[access\] line 6: focus outline removed on \.plain:focus with no visible focus style' "$out"
 t "an image without alt is an error"               'ERROR \[access\] line 10: an image without alt text' "$out"
 n "alt=\"\" marks decoration and is fine"          'line 11:.*\[access\]|\[access\] line 11:' "$out"
 n "an image with alt text is fine"                 '\[access\] line 12:' "$out"

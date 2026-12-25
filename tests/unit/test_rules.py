@@ -172,6 +172,46 @@ class Access(unittest.TestCase):
         self.assertEqual(css(away), ["error access/focus-removed 1"])
         self.assertEqual(css(away + ".p:focus-visible .plot{stroke:#2F6B4F}"), [])
 
+    GONE = ["error access/focus-removed 1"]
+    RING = "{outline:2px solid #2F6B4F}"
+
+    def test_a_focus_style_for_another_element_gives_nothing_back(self):  # 126
+        self.assertEqual(css(".p{outline:none}.q:focus-visible" + self.RING), self.GONE)
+        self.assertEqual(css(".p{outline:none}.p.q:focus-visible" + self.RING), self.GONE)
+        self.assertEqual(css(".q,.p{outline:none}.q:focus-visible" + self.RING), self.GONE)
+        self.assertIn("on .p ", findings("p.css", ".q,.p{outline:none}.q:focus-visible" + self.RING)[0].message)
+
+    def test_a_weaker_focus_style_gives_nothing_back(self):  # 126
+        self.assertEqual(css(":focus-visible" + self.RING + ".field input{outline:0}"), self.GONE)
+        self.assertEqual(css("input:focus-visible" + self.RING + ".field input{outline:0}"), self.GONE)
+        self.assertEqual(css(".field input{outline:0}input:focus-visible" + self.RING), [])
+        self.assertEqual(css(":focus-visible{outline:2px solid #2F6B4F !important}.field input{outline:0}"), [])
+        self.assertEqual(css("@layer base{:focus-visible" + self.RING + "}@layer parts{.p{outline:0}}"), [])
+        self.assertEqual(css(":focus-visible{box-shadow:var(--ring)}.field input{outline:0}"), [])
+
+    def test_a_focus_style_that_reaches_the_element(self):  # 126
+        for back in (".p:focus-visible" + self.RING, ".p:focus{border-color:#2F6B4F}", ".p:focus-visible::after{background:#2F6B4F}", "a:focus-visible.p" + self.RING,
+                     ":is(.p,.q):focus-visible" + self.RING, ".wrap:focus-within{border-color:#2F6B4F}", ".wrap:has(.p:focus-visible)" + self.RING,
+                     ".p{&:focus-visible" + self.RING + "}", ".wrap{.p:focus-visible" + self.RING + "}"):
+            self.assertEqual(css(".p{outline:none}" + back), [], back)
+        self.assertEqual(css("*{outline:none}.p:focus-visible" + self.RING), [])
+        self.assertEqual(css(".row input:focus-visible{outline:none}.row:has(input:focus-visible)" + self.RING), [])
+
+    def test_a_pseudo_element_never_has_focus(self):
+        self.assertEqual(css(".p:after{outline:none}.p::before{outline:0}"), [])
+
+    def test_the_markup_tells_which_element_it_is(self):  # 126
+        page = "<style>.p{outline:none}.q:focus-visible" + self.RING + "</style>%s"
+        self.assertEqual(judge("p.html", page % '<a class="p q" href="/a">a</a>'), [])
+        self.assertEqual(judge("p.html", page % '<a class="p q" href="/a">a</a><a class="p" href="/b">b</a>'), self.GONE)
+
+    def test_a_wrong_field_says_why(self):  # 126
+        field = '<label for="m">Mail</label><input id="m" aria-invalid=%s />'
+        for wrong in ('"true"', "{bad}", "{bad || undefined}"):
+            self.assertEqual(judge("p.jsx", field % wrong), ["warning access/unexplained-error 1"], wrong)
+        for fine in ('"false"', "{false}", '"true" aria-describedby="why"', '{bad} aria-errormessage="why"', "{bad} {...rest}"):
+            self.assertEqual(judge("p.jsx", field % fine), [], fine)
+
 
 class Reuse(unittest.TestCase):
     @staticmethod
@@ -197,6 +237,23 @@ class Reuse(unittest.TestCase):
         self.assertEqual(judge("p.jsx", '<Dialog><DialogContent>hi</DialogContent></Dialog>', by=by), [])
         self.assertEqual(judge("p.jsx", '<dialog className="DialogContent">hi</dialog>', by=by), [])
         self.assertEqual(judge("p.jsx", '<dialog>hi</dialog>', by=by), ["error reuse/rebuilt-component 1"])
+
+    def test_a_class_an_expression_gives(self):  # 123
+        by = brand(files={"components/button.md": self.contract("src/button.css", "btn", "button")})
+        raw = ["error reuse/rebuilt-component 1"]
+        for page, uses in (("p.jsx", ('className={"btn"}', 'className={d ? "btn danger" : "btn"}', "className={`btn ${d}`}", "className={`x ${d ? 'btn' : ''}`}",
+                                      'className={clsx("btn", d && "x")}', 'className={["btn", d].join(" ")}')),
+                           ("p.vue", (":class=\"d ? 'btn danger' : 'btn'\"", ":class=\"['btn', d]\"", "class=\"btn\" :class=\"{ danger: d }\"", "class=\"wide\" :class=\"'btn'\"")),
+                           ("p.svelte", ("class={`btn ${d}`}", 'class="btn {d}"')), ("p.astro", ('class:list={["btn", d]}',))):
+            for use in uses:
+                self.assertEqual(judge(page, "<button %s>x</button>" % use, by=by), [], use)
+        for use in ('className={"button"}', "className={d}", 'className={kind === "btn" ? "x" : "y"}', "className={`${d}btn`}"):
+            self.assertEqual(judge("p.jsx", "<button %s>x</button>" % use, by=by), raw, use)
+
+
+class ClassWords(unittest.TestCase):
+    def test_a_colour_inside_a_template(self):  # 123
+        self.assertEqual(judge("p.jsx", "<p className={`a ${d ? 'text-[#123456]' : 'b'}`}>x</p>"), ["error color/off-palette 1"])
 
 
 class Allowances(unittest.TestCase):

@@ -186,7 +186,7 @@ When the markdown is filled in, run `petals tokens`. It writes two files that no
 - `.brand/tokens.css`: every value as a CSS custom property under the brand's prefix, for pages to import.
 - `.brand/tokens.json`: the same values in the W3C design-tokens form, for build tools.
 
-It names every row it skips. A brand with a dark theme gets its dark values too, under the selector colors.md gives. The template says which selector to write: the one the source's own code uses. Two dark blocks that disagree, or two prefixes in one block, are refused.
+It names every row it skips. `LOST` marks a row that promised a token and gives none: a name CSS cannot hold, or a dark value no dark CSS block declares. `petals tokens --check` fails until you mend it. A brand with a dark theme gets its dark values too, under the selector colors.md gives. The template says which selector to write: the one the source's own code uses. Two dark blocks that disagree, or two prefixes in one block, are refused.
 
 Keep a flagged value out of the CSS blocks in `colors.md` and `typography.md`, so that no token carries a guess.
 

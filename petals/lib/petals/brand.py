@@ -17,9 +17,13 @@ Recipe = namedtuple("Recipe", "name value night")
 Face = namedtuple("Face", "role family weights styles synthesis")
 # One contrast pair as its row states it; kind is reading, large, decorative or "".
 Pairing = namedtuple("Pairing", "foreground background kind stated")
+# One row of the variants table: a role and its colour in each theme.
+Variant = namedtuple("Variant", "role light dark")
 # A component may be built in more than one place: homes has one Home for each.
 Contract = namedtuple("Contract", "path homes")
 Home = namedtuple("Home", "file names covers")
+
+VARIANTS = "Light / Dark Mode Variants"
 
 _LIGHT_ROOT = re.compile(r":root|html|:host|\.light|(?:html|:root)?\[data-theme=[\"']?light[\"']?\]")
 _SYSTEM_FACE = re.compile(r"(inherit|initial|unset|revert|serif|sans-serif|monospace|cursive|fantasy|emoji|math"
@@ -224,6 +228,13 @@ class Brand:
                     out.append(Accent(row[who], hexes[0], dark[0] if dark else hexes[0],
                                       row[plate].lower() if plate is not None and len(row) > plate else ""))
         return out
+
+    @cached_property
+    def variants(self):
+        """The rows of Light / Dark Mode Variants that state both colours. A
+        flagged one is a question to the owner, and states none."""
+        rows = [(role, _stated(light), _stated(dark)) for role, light, dark in self._rows("colors.md", VARIANTS, "role", "light", "dark") if "[FLAG" not in light + dark]
+        return [Variant(role, light[0], dark[0]) for role, light, dark in rows if light and dark]
 
     @cached_property
     def accent_owners(self):

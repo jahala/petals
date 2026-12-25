@@ -31,6 +31,8 @@ KINDS = {
 # Attributes that name or address things, so a "#abc" in one is never a colour.
 _NAMING = re.compile(r"(?:xlink:)?href|id|class|className|src|srcset|name|for|htmlFor|action|alt|title|content|value"
                      r"|placeholder|key|rel|type|role|d|points|transform|aria-[\w-]+|data-[\w-]+|on[A-Z:].*", re.I)
+# Attributes that give a tag its classes; Vue's and Astro's own hold an expression.
+_CLASS = ("class", "className", ":class", "v-bind:class", "class:list")
 # Attributes a person reads or follows, for the content rules.
 _READ = ("href", "placeholder", "alt", "title", "value", "aria-label", "content")
 _QUOTED = ("pre", "code", "kbd", "samp")
@@ -67,8 +69,20 @@ class Tag(namedtuple("Tag", "name attributes start end closing selfclosing quote
         return next((self.attributes[n].value for name in names for n in (name, ":" + name) if n in self.attributes), None)
 
     @property
+    def class_words(self):
+        """Every class the source shows the tag can have, as (offset, name).
+        A name an expression puts together, `p-${n}`, is none."""
+        out = []
+        for name in _CLASS:
+            a = self.attributes.get(name)
+            if a and a.value:
+                read = _given if a.braced or name in _CLASS[2:] else _around_expressions
+                out += [(at + m.start(), m.group(0)) for at, text in read(a.value, a.start) for m in re.finditer(r"\S+", text) if _BREAK not in m.group(0)]
+        return out
+
+    @property
     def classes(self):
-        return (self.get("class", "className") or "").split()
+        return [word for _, word in self.class_words]
 
 
 def keep(text, ranges):
@@ -292,15 +306,7 @@ class Page:
     @cached_property
     def classes(self):
         """Every class name in the markup, as (offset, name)."""
-        out = []
-        for tag in self.live_tags:
-            for name in ("class", "className"):
-                a = tag.attributes.get(name)
-                if not a or not a.value:
-                    continue
-                spots = [(m.start(m.lastindex), m.group(m.lastindex)) for m in _STRING.finditer(a.value)] if a.braced else [(0, a.value)]
-                out += [(a.start + at + m.start(), m.group(0)) for at, text in spots for m in re.finditer(r"\S+", text)]
-        return out
+        return [found for tag in self.live_tags for found in tag.class_words]
 
     # ---- words ------------------------------------------------------------------------------------
 
@@ -418,6 +424,29 @@ def _braces_end(text, at):
         if depth == 0:
             return m.end()
     return len(text)
+
+
+def _given(text, at):
+    """The strings an expression can give, as (offset, text). One it only
+    compares with, kind === "a", is none of them."""
+    out = []
+    for m in _STRING.finditer(text):
+        if not re.search(r"[=!]=\s*$", text[:m.start()]) and not re.match(r"\s*[=!]=", text[m.end():]):
+            start = at + m.start(m.lastindex)
+            out += _around_expressions(m.group(3), start, "${") if m.lastindex == 3 else [(start, m.group(m.lastindex))]
+    return out
+
+
+def _around_expressions(text, at, opening="{"):
+    """The text with its {expressions} marked out, and what each can give."""
+    out, plain, end = [], "", 0
+    while opening in text[end:]:
+        start = text.index(opening, end)
+        close = _braces_end(text, start + len(opening) - 1)
+        plain += text[end:start] + _BREAK * (close - start)
+        out += _given(text[start + len(opening):close - 1], at + start + len(opening))
+        end = close
+    return [(at, plain + text[end:])] + out
 
 
 def _attributes(text, at):

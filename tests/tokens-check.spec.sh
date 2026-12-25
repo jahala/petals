@@ -20,7 +20,13 @@ recorded=$(grep -oE '^DIFF [a-z]+ [^ ]+' "$KNOWN" 2>/dev/null | sort -u)
 absent "v1.9.0: no difference without a reason in the record" '^DIFF [^#]*$' "$(cat "$KNOWN" 2>/dev/null)"
 cmp -s test/fixtures/brand-plotplot-v1.9.0/.brand/tokens.css "$P/v19/tokens.css"; ok "--check writes nothing"
 
-# 2. derive, then check: a fresh derivation matches itself
+# 2. derive, then check: a fresh derivation matches itself, once colors.md's
+# dark block declares the band its variants table already has (#127)
+out=$("$PETALS" tokens "$P/v19" --check 2>/dev/null)
+t "v1.9.0: the dark value the CSS block forgot is named" '^LOST .*: Band is #211A12 in the dark theme' "$out"
+is "v1.9.0: and it is the only one" "$(grep -c '^LOST' <<< "$out")" 1
+subst "$P/v19/colors.md" '  --pp-umbel: #5F6A18;' '  --pp-bg-band: #211A12;
+  --pp-umbel: #5F6A18;'
 "$PETALS" tokens "$P/v19" >/dev/null 2>&1
 out=$("$PETALS" tokens "$P/v19" --check 2>&1); rc=$?
 [ "$rc" -eq 0 ]; ok "freshly derived tokens pass --check" "$out"
@@ -79,4 +85,21 @@ subst "$P/pair/colors.md" '#F6F3EA | 2.65 | decorative' '#F6F3EA | 2.95 | readin
 out=$("$PETALS" tokens "$P/pair" --check 2>/dev/null); is "a pair that misses its class fails --check" "$?" 1
 t "with the ratio it has and the one it needs" '^PAIR .*#C98A1B on #F6F3EA is 2\.65:1, and reading text needs 4\.5:1' "$out"
 t "and a stated ratio that is not the measured one" '^PAIR .*is 2\.65:1, and the row states 2\.95' "$out"
+
+# 8. a row the tokens cannot carry is said by both commands, and is no match (#125, #127)
+cp -R test/fixtures/brand-template/.brand "$P/lost"
+printf '\n## Breakpoints\n\n| Breakpoint | Token | What changes |\n|---|---|---|\n| 380px | small phone | x |\n' > "$P/lost/layout.md"
+python3 -I - "$P/lost/colors.md" <<'PY'
+import re, sys
+p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+s, n = re.subn(r"\n[^\n]*--larch-accent: #E0A83A[^\n]*", "", s); assert n == 1
+open(p, "w", encoding="utf-8").write(s)
+PY
+out=$("$PETALS" tokens "$P/lost" 2>&1)
+t "petals tokens names a row whose name CSS cannot hold" '^LOST layout\.md Breakpoints: "small phone" is no token name' "$out"
+t "and a dark value no dark block declares" '^LOST colors\.md Light / Dark Mode Variants: Accent is #E0A83A in the dark theme' "$out"
+absent "nothing with a space in its name is written" 'small phone' "$(cat "$P/lost/tokens.css" "$P/lost/tokens.json")"
+out=$("$PETALS" tokens "$P/lost" --check 2>/dev/null); is "--check fails on both" "$?" 1
+is "and names each once" "$(grep -c '^LOST ' <<< "$out")" 2
+absent "and does not call them a match" 'tokens match' "$out"
 finish

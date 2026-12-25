@@ -14,6 +14,7 @@
 - [x] (code) petals marks reproduces the umbrella's marks byte for byte · tests/marks.spec.sh · reads: petals/lib/petals/, test/fixtures/marks/, test/fixtures/brand-plotplot-v1.9.0/ @95eb26075b30aa · by cli
 - [x] (code) The copy of petals in jahala/plotplot carries a version stamp, and a check reports when it lags the latest petals tag · tests/vendor.spec.sh · reads: petals/lib/petals/ @5a28eee1745074 · by cli
 - [x] (code) `petals tokens --check` names every contrast pair whose colours miss the class its row gives, and every stated ratio that is not the measured one (issue #103) · tests/tokens-check.spec.sh @2b028ffc5b3ad3 · by cli
+- [ ] (code) A row that becomes no token (a name CSS cannot hold, a dark value no dark block declares) is named by `petals tokens`, and `--check` fails on it (issues #125 and #127) · tests/tokens-check.spec.sh
 
 ## Needs #stop-false-passes
 

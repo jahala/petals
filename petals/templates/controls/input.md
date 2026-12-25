@@ -37,4 +37,4 @@ Takes one line of text.
 |------|---------|
 | 1 | `petals check` (access) |
 | 2 | Gap: a person looks; no test holds this yet |
-| 3 | Gap: a person looks; no test holds this yet |
+| 3 | `petals check` (access) that a message is tied to it; a person reads whether it says how to fix it |

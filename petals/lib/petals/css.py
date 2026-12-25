@@ -28,6 +28,15 @@ class Block(namedtuple("Block", "levels declarations start")):
         return next((p for p in reversed(self.levels) if not p.startswith("@")), "")
 
     @property
+    def selectors(self):
+        """Every selector the block styles, nesting written out."""
+        out = [""]
+        for level in self.levels:
+            if not level.startswith("@"):
+                out = [part.replace("&", outer) if "&" in part else (outer + " " + part).strip() for outer in out for part in split_list(level)]
+        return out
+
+    @property
     def chain(self):
         """The block as one line, "@media (…) { :root }". @layer and @supports
         are left out: they do not change which theme a block is."""
@@ -117,6 +126,23 @@ def declarations(text, offset=0):
     """The declarations of a bare list, such as a style attribute."""
     sheet = parse("x{" + text + "}", offset - 2)
     return sheet.blocks[0].declarations if sheet.blocks else []
+
+
+def compounds(selector):
+    """The parts of a selector between its combinators: ".a > b:hover" is .a
+    and b:hover."""
+    return [part for part in split_list(selector, r"\s*[>+~](?!=)\s*|\s+") if part] or [""]
+
+
+def specificity(selector):
+    """(ids, classes, tags) as the cascade weighs them, or None when a function
+    such as :not() or :where() makes it more than a count."""
+    if "(" in selector:
+        return None
+    flat, attributes = re.subn(r"\[[^\]]*\]", "", selector)
+    flat, inner = re.subn(r"::[\w-]+", "", flat)
+    ids, classes = len(re.findall(r"#[\w-]", flat)), len(re.findall(r"(?<!\\)[.:][\w-]", flat))
+    return ids, classes + attributes, inner + sum(bool(re.match(r"[A-Za-z]", c)) for c in compounds(flat))
 
 
 def split_list(text, separator=","):

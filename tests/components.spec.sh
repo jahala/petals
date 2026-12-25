@@ -40,7 +40,7 @@ sheet, page = (open(root + p, encoding="utf-8").read() for p in ("/src/controls.
 for name in ("button", "input", "textarea", "select", "checkbox", "radio", "toggle", "link"):
     text = open("%s/.brand/components/%s.md" % (root, name), encoding="utf-8").read()
     (table,) = markdown.tables_under(text, "States")
-    shown = [re.findall(r"<p>([^<]+)</p></div>", s) for s in re.findall(r"<section><h2>%s</h2>(.*?)</section>" % name.capitalize(), page, re.S)]
+    shown = [re.findall(r"<p(?: id=\"[^\"]+\")?>([^<]+)</p></div>", s) for s in re.findall(r"<section><h2>%s</h2>(.*?)</section>" % name.capitalize(), page, re.S)]
     promised = [row[0].capitalize() for row in table.rows]
     if shown != [promised, promised]:
         print("%s promises %s, the page shows %s" % (name, promised, shown))
