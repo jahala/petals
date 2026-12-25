@@ -10,7 +10,8 @@
 
 <!-- One row per role. Weight lists every weight the face ships as the brand
      loads it: single weights (400, 600) or a variable range (400..700).
-     Style is normal, or normal, italic when the italic is loaded too.
+     Style is normal, or normal, italic when the italic is loaded too, or not
+     specified when the source does not say.
      petals check reads this table: a page that asks a face for a weight or
      style not listed here gets it faked by the browser, and that is an error.
      The weights in the Heading row are also the weights a heading may have.

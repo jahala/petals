@@ -15,8 +15,8 @@ def judged_by(by):
     return "judged by %s in %s, %s" % (brand, by["folder"], product)
 
 
-def text(findings, stage, has_contracts):
-    """The report on one file."""
+def text(findings, stage, unstated):
+    """The report on one file. unstated says why a dimension was not judged."""
     out = []
     for f in findings:
         place = "line %d: " % f.line if f.line else ""
@@ -25,17 +25,18 @@ def text(findings, stage, has_contracts):
     count = {(d, level): sum(1 for f in findings if dimension(f) == d and f.level == level)
              for d in DIMENSIONS for level in ("error", "warning", "note")}
     for d in DIMENSIONS:
-        if d == "reuse" and not has_contracts:
-            out.append("Reuse:    no contracts (.brand/components/ holds none)")
-            continue
         label = "Colors:" if d == "color" else d.capitalize() + ":"
+        if d in unstated:
+            out.append("%-9s %s" % (label, unstated[d]))
+            continue
         notes = ", %d note(s) (%s stage)" % (count[d, "note"], stage) if d == "content" else _NOTES.get(d, "")
         out.append("%-9s %d error(s), %d warning(s)%s" % (label, count[d, "error"], count[d, "warning"], notes))
     errors, warnings = (sum(1 for f in findings if f.level == level) for level in ("error", "warning"))
     if errors:
         out.append("Result: FAIL (%d error(s) to fix, %d warning(s) to review)." % (errors, warnings))
     else:
-        out.append("Result: PASS (%d warning(s) to review)" % warnings)
+        blind = " and ".join(what for d, what in (("color", "colours"), ("typography", "fonts")) if d in unstated)
+        out.append("Result: PASS (%d warning(s) to review)%s" % (warnings, ", but %s were not judged" % blind if blind else ""))
     return "\n".join(out) + "\n"
 
 

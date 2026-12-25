@@ -18,6 +18,11 @@
 
 ## Tone Spectrum
 
+<!-- First the tone in the source's own words. The table stays only when the
+     source rates each context. -->
+
+{{TONE_DESCRIPTION}}
+
 | Context | Formality | Warmth | Directness |
 |---------|-----------|--------|-----------|
 | Marketing | {{TONE_MKT_FORMAL}} | {{TONE_MKT_WARMTH}} | {{TONE_MKT_DIRECT}} |

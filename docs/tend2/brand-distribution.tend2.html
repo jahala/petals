@@ -102,16 +102,12 @@ Six projects are connected. The central brand tags v1.3.0. Next agent session on
 - [x] (code) A fetch never overwrites a brand file the project commits: a tracked file under the target survives byte for byte and is named on stderr, while untracked cached files are replaced · tests/fetch-keeps-tracked.spec.sh @733b7ffcb5c564 · by cli
 - [x] (code) When local .brand/ is behind the central repo's latest tag, /petals check (or a dedicated drift subcommand) reports the version gap with both version numbers. · tests/drift.spec.sh @03ac0c3227eec9 · by cli
 - [x] (code) /petals update pulls the latest .brand/ while preserving project-level overrides. Values explicitly set in .petalsrc survive; null-inherited values update to central's current. · tests/update-overrides.spec.sh @9e208f6a99b141 · by cli
-- [ ] (code) /petals init --from when .brand/ already exists warns and asks for confirmation before overwriting. · petals/references/init.md
 - [x] (code) Fetching from a repo without .brand/ produces a clear error and does not modify local state. · tests/fetch-brand.spec.sh @c927e67efc7377 · by cli
 - [x] (code) When the source repo is unreachable (deleted, private without access), the local .brand/ is preserved unchanged and the error message clearly explains the connection failure. · tests/drift.spec.sh @7f8d2d6227eec9 · by cli
 - [x] (code) A git source is fetched as a shallow clone of its latest version tag, or of the ref asked for, whole, with every file the brand has (issue #12) · tests/fetch-keeps-tracked.spec.sh @16e654bcb5c564 · by cli
-- [ ] (code) .brand/ is gitignored after fetch - it is a cache, not source code, and should not appear in git status. · petals/references/init.md
-- [ ] (code) The .petalsrc file is created with correct source URL, version, and overrides structure after init --from. · tests/init-from.spec.sh
 - [x] (code) The drift detection mechanism (petals drift) correctly identifies brand version mismatches across all four states - current, drift (local behind), ahead, and unreachable - each producing the correct exit code and JSON output, confirming the why claim that drift is detected before someone ships the wrong blue. · tests/drift.spec.sh @bc9d2e9227eec9 · by cli
 - [x] (code) The fetch + override roundtrip works end-to-end - fetching from the central repo, applying project overrides, and preserving local divergence while syncing structural updates - confirming the impact claim of zero-human-propagation: one push, N projects sync, zero chat messages. · tests/update-overrides.spec.sh @889798fa99b141 · by cli
-- [ ] (code) Distribution uses only filesystem and git primitives - no server, no database, no SaaS backend - confirming the fit claim that this is infrastructure as code for brand, not a dashboard or a service. · petals/lib/petals/fetch.py
-- [ ] (code) The /petals update workflow instructs the agent, after applying a new version, to regenerate the derived machine views and report the blast radius - newly-flagged files under the new brand version, or an explicit clean line. · petals/references/update.md
+- [ ] (agent) An agent that follows the guide for init --from asks before it replaces a brand, records source and version in a .petalsrc that petals reads, and keeps the cached brand out of git; after an update it derives the tokens and says which pages now fail · petals/references/init.md
 
 ## For #brand-operator
 ## Needs #ground
@@ -128,5 +124,6 @@ Six projects are connected. The central brand tags v1.3.0. Next agent session on
 - 2026-11-05 cli: c3 and c9 were stamped against specs that do not test them (overrides surviving an update depend on #11; no script writes .petalsrc); each now names its own spec. c1, c2, c6 and c10 gained the assertions their claims need
 - 2026-11-11 cli: fetching the umbrella at v1.15.0 overwrote petals' committed product layer (issue #27). Every strategy now fetches into a staging folder and one place step copies it in, skipping tracked files
 - 2026-12-24 cli: 2026-12-24: a brand is fetched with git or from a folder; the API and raw fallbacks are gone (docs/decisions.md, D-10). They were untested and one brought an incomplete brand (issue #12)
+- 2026-12-25 cli: five open checks named a guide or a spec that does not exist (issue #99). What the agent does by the guide is one judged check now. "No server, no database" is off the map: nothing in the package could become one unseen, since the unit tests name the few modules that touch the network
 </script>
 <script src="./loop.js"></script>

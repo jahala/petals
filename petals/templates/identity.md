@@ -36,8 +36,8 @@
 
 ## Marks
 
-<!-- Optional: only for a brand with a logo or mark. One row per file in
-     assets/. petals finds the umbrella's mark by its name,
+<!-- Optional: only for a brand with a logo or mark. One row per logo file
+     in assets/; a photograph is no mark. petals finds the umbrella's mark by its name,
      assets/<name>-mark.svg; petals marks derives the -night file from it.
      /petals logo hands these rules out with the file. -->
 

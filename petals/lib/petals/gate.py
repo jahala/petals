@@ -172,7 +172,7 @@ def write(verdict, form, version):
         return report.sarif([(path, findings) for path, findings, _ in verdict.judged], verdict.by, version), bool(failed)
     out = "petals gate: %s\n" % report.judged_by(verdict.by)
     for path, findings, stage in verdict.judged:
-        out += "== %s (%s) ==\n%s\n" % (path, stage, report.text(findings, stage, bool(verdict.brand.contracts)))
+        out += "== %s (%s) ==\n%s\n" % (path, stage, report.text(findings, stage, check.unstated(verdict.brand)))
     out += "petals gate: %d file(s) judged, %d with errors.\n" % (len(verdict.judged), len(failed)) if verdict.judged else "petals gate: no UI files to judge.\n"
     return out, bool(failed)
 
