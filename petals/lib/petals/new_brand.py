@@ -45,6 +45,10 @@ The rules the arithmetic holds:
              no further than "within" from the seed; when that cannot reach the floor it stays
              the seed and takes primary-text as an exact seed does. flexible: the seed is where
              the lightness walk starts.
+  a hue      the primary starts at the loudness's chroma and moves in lightness until it carries
+             words. Orange, yellow and lime turn brown or olive on the way (NAMED_FROM), so there
+             the primary stays as light as its name needs, for fills and marks, and words take
+             primary-text.
   apart      primary, accent and the four status colours should look different in both themes. Each
              is placed ALIKE from the ones before it (colour.py; the measure and the limit come from
              the owner's verdicts in docs/research/telling-colours-apart.md), or as far as it goes.
@@ -118,6 +122,12 @@ STATUS_CHROMA = {"quiet": 0.09, "balanced": 0.13, "loud": 0.16}
 STATUS_HUE = {"error": 0, "warning": 40, "success": 130, "info": 210}
 STATUS = ["error", "warning", "success", "info"]
 STATUS_TURN = 12  # how far a status hue may turn from its meaning, in OKLCH degrees
+# Orange, yellow and lime are light, strong colours: darker, people call them
+# brown or olive; weaker, sand. (OKLCH hue, least lightness, times the chroma),
+# read off the names the xkcd colour survey collected (222,500 sessions); straight
+# lines between, and outside it no limit.
+NAMED_FROM = ((35, 0.55, 1.0), (42, 0.63, 1.0), (55, 0.69, 1.1), (73, 0.79, 1.3), (94, 0.86, 1.45), (103, 0.90, 1.45),
+              (116, 0.90, 1.45), (121, 0.86, 1.45), (130, 0.76, 1.4), (137, 0.55, 1.0))
 ACCENT_TURN = 180  # the accent sits opposite the primary on the wheel
 
 TYPE_RATIO = {"quiet": 1.2, "balanced": 1.25, "loud": 1.333}
@@ -169,6 +179,15 @@ def walk(start, theme, ok, limit=None, extra=0):
 
 def _hex(L, C, h):
     return fit(L, C, h).hex
+
+
+def named_from(hue):
+    """(the least lightness, the times the chroma) at which people call this
+    OKLCH hue by its own name."""
+    for (h0, *low), (h1, *high) in zip(NAMED_FROM, NAMED_FROM[1:]):
+        if h0 <= hue <= h1:
+            return tuple(a + (b - a) * (hue - h0) / (h1 - h0) for a, b in zip(low, high))
+    return 0.0, 1.0
 
 
 def floor_ok(floor, *bgs):
@@ -327,17 +346,25 @@ def build(req):
     needs_text = False
     if "hue" in key:
         ph = wheel_to_oklch_hue(key["hue"])
+        least, stronger = named_from(ph)
+        chroma = CHROMA[req["loudness"]] * stronger
         for t in THEMES:
-            start = (COLOUR_START[t], CHROMA[req["loudness"]], ph)
+            start = (max(COLOUR_START[t], least), chroma, ph)
             first = _hex(*start)
             hx = walk(start, t, words[t])
             if hx is None:
                 raise RuleError("the primary cannot reach %s:1 on the %s background" % (reading, t))
+            if hx != first and hex_to_oklch(hx)[0] < least - STEP:
+                pal[t]["primary"] = first
+                needs_text = True
+                note("primary", t, first, first, "from wheel hue %s at %s chroma; dark enough for words (%s) people would call it another colour, so it stays "
+                     "this light, for fills and marks" % (key["hue"], req["loudness"], hx), chroma)
+                continue
             pal[t]["primary"] = hx
             note("primary", t, first, hx, "from wheel hue %s at %s chroma; %s to reach the %s:1 reading floor on bg and surface (now %s on bg)"
                  % (key["hue"], req["loudness"], "darkened" if t == "light" else "lightened", reading, fmt(contrast(hx, pal[t]["bg"])))
                  if hx != first else "from wheel hue %s at %s chroma; meets the %s:1 reading floor where it starts" % (key["hue"], req["loudness"], reading),
-                 CHROMA[req["loudness"]])
+                 chroma)
     else:
         seed, hold = key["hex"], key["hold"]
         sl = hex_to_oklch(seed)
@@ -364,19 +391,19 @@ def build(req):
                 note("primary", t, seed, seed, "seed held %s%s; at %s on bg it cannot carry words%s, so it keeps its role for fills and marks"
                      % (hold, " within %s" % key["within"] if hold == "bounded" else "", fmt(contrast(seed, pal[t]["bg"])),
                         " within the bound" if hold == "bounded" else ""))
-        if needs_text:
-            for t in THEMES:
-                p = pal[t]["primary"]
-                if words[t](p):
-                    pal[t]["primary-text"] = p
-                    note("primary-text", t, p, p, "words in the primary colour use the primary itself in this theme (%s on bg)" % fmt(contrast(p, pal[t]["bg"])))
-                else:
-                    hx = walk(hex_to_oklch(p), t, words[t])
-                    if hx is None:
-                        raise RuleError("no shade of the primary reaches %s:1 on the %s background" % (reading, t))
-                    pal[t]["primary-text"] = hx
-                    note("primary-text", t, p, hx, "words in the primary colour take this shade of the seed, %s to reach the %s:1 reading floor on bg and surface (now %s on bg)"
-                         % ("darkened" if t == "light" else "lightened", reading, fmt(contrast(hx, pal[t]["bg"]))))
+    if needs_text:
+        for t in THEMES:
+            p = pal[t]["primary"]
+            if words[t](p):
+                pal[t]["primary-text"] = p
+                note("primary-text", t, p, p, "words in the primary colour use the primary itself in this theme (%s on bg)" % fmt(contrast(p, pal[t]["bg"])))
+            else:
+                hx = walk(hex_to_oklch(p), t, words[t])
+                if hx is None:
+                    raise RuleError("no shade of the primary reaches %s:1 on the %s background" % (reading, t))
+                pal[t]["primary-text"] = hx
+                note("primary-text", t, p, hx, "words in the primary colour take this shade of it, %s to reach the %s:1 reading floor on bg and surface (now %s on bg)"
+                     % ("darkened" if t == "light" else "lightened", reading, fmt(contrast(hx, pal[t]["bg"]))))
 
     # on-primary: the text on a primary fill
     on_class = {}

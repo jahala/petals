@@ -37,7 +37,7 @@ refused "a script on a shape" 'has onclick' '<circle cx="12" cy="12" r="8" fill=
 refused "an empty drawing" 'draws nothing' ''
 is "a refused drawing leaves the brand as it was" "$(LC_ALL=C ls -R "$B")" "$before"
 # a colour the brand's night turns faint
-cp -R "$B" "$P/dim"; subst "$P/dim/tokens.css" '--fernway-primary: #D7A100' '--fernway-primary: #3A2E10'
+cp -R "$B" "$P/dim"; subst "$P/dim/tokens.css" '--fernway-primary-text: #FABB00' '--fernway-primary-text: #3A2E10'
 out=$(marks --use "$FX/waymark.svg" --brand "$P/dim" --font "$FX/heading.ttf"); is "a mark too faint by night is refused" "$?" 1
 t "too faint by night: the report says so" 'against the page by night' "$out"
 # style is the agent's and the owner's: thick, thin enough, sharp and round all pass
@@ -72,7 +72,7 @@ A="$B/assets"
 is "with every file that follows from it" "$(LC_ALL=C ls "$A" | tr '\n' ' ')" "fernway-favicon-night.svg fernway-favicon.svg fernway-mark-night.svg fernway-mark.svg fernway-wordmark-night.svg fernway-wordmark.svg "
 holds "the mark is the drawing, untouched" cmp -s "$FX/fern.svg" "$A/fernway-mark.svg"
 night=$(cat "$A/fernway-mark-night.svg")
-t "by night the primary is the night primary" '#D7A100' "$night"; t "by night the accent is the night accent" '#80A9FF' "$night"
+t "by night the word shade of the primary is the night one" '#FABB00' "$night"; t "by night the accent is the night accent" '#80A9FF' "$night"
 absent "and no day colour is left" '#8C6700|#3D6AD3' "$night"
 t "the tile stands on the page's colour" '<rect [^>]*fill="#FEF9F5"' "$(cat "$A/fernway-favicon.svg")"
 word=$(cat "$A/fernway-wordmark.svg")
@@ -80,13 +80,13 @@ t "the name is outlines in the text colour" '<path fill="#27201B" d="M' "$word";
 t "a reader of the page hears the name" 'aria-label="fernway"' "$word"
 id=$(cat "$B/identity.md")
 t "identity.md says how small the mark may be" 'assets/fernway-mark\.svg .*16px' "$id"
-t "how it is built" 'square of 32 units, in .--fernway-primary. and .--fernway-accent.' "$id"
+t "how it is built" 'square of 32 units, in .--fernway-accent. and .--fernway-primary-text.' "$id"
 t "what it shows" 'The idea: A frond' "$id"
 t "what not to do with it" 'Never stretch' "$id"
 t "and marks what petals chose" 'Never stretch.*<!-- generated -->' "$id"
 "$PETALS" tokens "$B" --check >/dev/null 2>&1; is "the brand still agrees with itself" "$?" 0
 marks --check >/dev/null; is "petals marks --check holds the files it made" "$?" 0
-subst "$A/fernway-favicon-night.svg" '#D7A100' '#D7A101'
+subst "$A/fernway-favicon-night.svg" '#FABB00' '#FABB01'
 out=$(marks --check); is "a derived file edited by hand fails" "$?" 1
 t "and is named" 'fernway-favicon-night\.svg is not derived' "$out"
 marks >/dev/null; marks --check >/dev/null; is "petals marks makes it right again" "$?" 0
