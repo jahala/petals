@@ -512,7 +512,7 @@
       "theme": "light",
       "from": "#2F86C4",
       "to": "#1272AF",
-      "why": "words in the primary colour take this shade of the seed, darkened to reach the 4.5:1 reading floor on bg and surface (now 4.96:1 on bg)"
+      "why": "words in the primary colour take this shade of it, darkened to reach the 4.5:1 reading floor on bg and surface (now 4.96:1 on bg)"
     },
     {
       "role": "primary-text",

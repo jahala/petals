@@ -70,7 +70,7 @@ Each direction is a different answer to "what is this product to these people?".
 
 | Field | Choices |
 |---|---|
-| `key` | `{"hue": 0 to 360}`, or the owner's colour: `{"hex": "#…", "hold": "exact"}`, `"flexible"`, or `"bounded"` with `"within"`, how far it may move |
+| `key` | `{"hue": 0 to 360}`, or the owner's colour: `{"hex": "#…", "hold": "exact"}`, `"flexible"`, or `"bounded"` with `"within"`, how far it may move. A hue keeps its name: a yellow stays yellow, and words take the darker `primary-text` |
 | `loudness` | `quiet`, `balanced`, `loud`: how strong the colours are and how big the headings get |
 | `neutrals` | `warm`, `neutral`, `cool` |
 | `idea` | one sentence the owner reads beside the page; it opens `DESIGN.md`. May be left out |
