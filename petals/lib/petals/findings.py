@@ -18,6 +18,7 @@ RULES = {rule.id: rule for rule in (
     Rule("access/fake-button", "A clickable div or span keyboard users cannot reach", "0.3.0"),
     Rule("access/focus-removed", "A focus outline removed with no visible replacement", "0.3.0"),
     Rule("access/img-alt", "An image without alt text", "0.3.0"),
+    Rule("access/unexplained-error", "A field marked invalid with no message tied to it", "0.6.0"),
     Rule("access/unlabelled-field", "A form field without a label", "0.3.0"),
     Rule("access/unnamed-button", "A button with no accessible name", "0.3.0"),
     Rule("access/zoom-blocked", "A viewport that blocks zooming", "0.3.0"),

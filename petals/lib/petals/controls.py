@@ -15,7 +15,7 @@ NAMES = ("button", "input", "textarea", "select", "checkbox", "radio", "toggle",
 # How a state is held still on the page: a class in place of what the reader
 # would do, or the attribute that is the state.
 _DONE = {"hover": "is-hover", "active": "is-active", "focus visible": "is-focus-visible"}
-_SAID = {"disabled": " disabled", "checked": " checked", "invalid": ' aria-invalid="true"'}
+_SAID = {"disabled": " disabled", "checked": " checked", "invalid": ' aria-invalid="true" aria-describedby="WHY"'}
 _ASKED = {"hover": ":hover", "active": ":active", "focus visible": ":focus-visible", "disabled": ":disabled", "checked": ":checked", "invalid": "[aria-invalid"}
 _FORMS = {
     "button": ('<button type="button" class="btn%(cls)s"%(attr)s>%(action)s</button>', '<button type="button" class="btn btn-second%(cls)s"%(attr)s>%(second)s</button>'),
@@ -101,16 +101,16 @@ def missing(brand, sheet):
 def page(brand, sheet, words):
     """Every control in every state its contract names, by day and by night."""
     lost = set(missing(brand, sheet))
-    parts, others = [], []
-    for name, states in promised(brand).items():
-        if name not in _FORMS:
-            others.append(name)
-            continue
-        cells = "".join(_cell(name, state, words, (name, state) in lost) for state in states)
-        parts.append('<section><h2>%s</h2><div class="states">%s</div></section>' % (name.capitalize(), cells))
-    themes = '<div class="theme">%s</div>' % "".join(parts)
+    others = [name for name in promised(brand) if name not in _FORMS]
+
+    def controls(theme):
+        return "".join('<section><h2>%s</h2><div class="states">%s</div></section>'
+                       % (name.capitalize(), "".join(_cell(name, state, words, (name, state) in lost, theme) for state in states))
+                       for name, states in promised(brand).items() if name in _FORMS)
+
+    themes = '<div class="theme">%s</div>' % controls("light")
     if brand.dark_selectors:
-        themes += '<div class="theme" data-theme="dark">%s</div>' % "".join(parts)
+        themes += '<div class="theme" data-theme="dark">%s</div>' % controls("dark")
     note = "<p>petals knows no markup for %s, so look at %s in the product.</p>" % (html.escape(", ".join(others)), "it" if len(others) == 1 else "them") if others else ""
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>%s: every control</title>\n%s\n<style>\n%s\n%s\n%s</style>\n</head>\n'
             '<body>\n<header><h1>%s: every control, in every state</h1><p>Each one held still. Press Tab to walk through them as a keyboard does.</p>%s</header>\n<main>%s</main>\n</body>\n</html>\n'
@@ -135,7 +135,9 @@ header { display: grid; gap: var(--p-space-xs); padding-top: var(--p-space-2xl);
 """
 
 
-def _cell(name, state, words, lost):
-    made = "".join(form % dict(words, cls=" " + _DONE[state] if state in _DONE else "", attr=_SAID.get(state, ""), label="%s, %s" % (name, state), id=name) for form in _FORMS[name])
-    said = '<p class="lost">%s: the stylesheet has no rule for it</p>' if lost else "<p>%s</p>"
-    return '<div class="state"><div class="pair">%s</div>%s</div>' % (made, said % html.escape(state.capitalize()))
+def _cell(name, state, words, lost, theme):
+    why = "%s-%s-why" % (name, theme)  # what a wrong field points at: the words under it
+    made = "".join(form % dict(words, cls=" " + _DONE[state] if state in _DONE else "", attr=_SAID.get(state, "").replace("WHY", why), label="%s, %s" % (name, state), id=name) for form in _FORMS[name])
+    said = "%s: the stylesheet has no rule for it" if lost else "%s"
+    return '<div class="state"><div class="pair">%s</div><p%s%s>%s</p></div>' % (
+        made, ' id="%s"' % why if state == "invalid" else "", ' class="lost"' if lost else "", said % html.escape(state.capitalize()))
