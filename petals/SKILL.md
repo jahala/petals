@@ -78,5 +78,5 @@ Fix every error. Exit 0 is clean or warnings only, and 1 is at least one error. 
 | The `.petalsrc` file | `references/petalsrc.md` |
 | Component contracts: where they live, how to write one | `references/components.md` |
 | To judge a colour finding (what counts, contrast) | `references/color-audit-guide.md` |
-| A rare task: a product frame, a bed page | `references/recipes.md` |
+| A rare task: bed page, brand release, family report | `references/recipes.md` |
 | The empty forms for each brand file | `templates/` |
