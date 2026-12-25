@@ -15,14 +15,14 @@ A contract says where a component is built, what it must show and which tokens i
 
 ## A first set
 
-A project with a brand and no controls yet can start from petals' own: button, input, textarea, select, checkbox, radio, toggle and link.
+A project with a brand and no controls yet can start from petals' own: button, input, textarea, select, checkbox, radio, toggle, link, the parts of a form (name, hint, problem, choices), a list with its empty state, and a status label.
 
 ```bash
 petals controls --write src/controls.css
 petals controls
 ```
 
-The first command writes one stylesheet, built only from the brand's tokens, and a contract for each control that names it as the home. Neither may exist yet, and from then on both are the project's. Load `tokens.css` first, then the stylesheet. In a component framework, wrap each class in one component and add that file as a second home in the contract. The second command opens a page of every state, by day and by night, made from the stylesheet as it is now. It exits 1 and names any state a contract promises and no rule draws.
+The first command writes one stylesheet, built only from the brand's tokens, and a contract for each control that names it as the home. Neither may exist yet, and from then on both are the project's. When the brand has button or focus rules of its own, it prints each as a `LOOK` line: change the stylesheet where they differ. Load `tokens.css` first, then the stylesheet. In a component framework, wrap each class in one component and add that file as a second home in the contract. The second command opens a page of every state, by day and by night, made from the stylesheet as it is now. It exits 1 and names any state a contract promises and no rule draws.
 
 ## Writing a contract
 

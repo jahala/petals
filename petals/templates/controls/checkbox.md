@@ -11,7 +11,7 @@ Turns one thing on or off when the form is sent, or picks any number from a list
 ## Owns and does not own
 
 - Owns: its box, its tick, every state.
-- Does not own: its label and the space beside it.
+- Does not own: its label and the space beside it. The field contract has those: `.choice`.
 
 ## States
 

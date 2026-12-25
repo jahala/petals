@@ -11,7 +11,7 @@ Picks one of several known choices.
 ## Owns and does not own
 
 - Owns: its border, its arrow, every state.
-- Does not own: its width, its label, its choices.
+- Does not own: its width, its choices, its label. The field contract has the last one.
 
 ## States
 
