@@ -8,6 +8,7 @@ Neither side is trusted: .petalsrc comes with a repository somebody else may
 have written. A source starts no program, and links lead nowhere, in or out.
 """
 import base64
+import filecmp
 import os
 import re
 import shutil
@@ -116,6 +117,10 @@ def _refuse_other_folders(target):
         raise project.UsageError("%s holds files and is not a brand folder, so nothing is fetched into it" % target)
 
 
+def _same(one, other):
+    return os.path.isfile(other) and filecmp.cmp(one, other, shallow=False)
+
+
 def _place(source, target):
     """Copy every file; keep what the project commits; put away what the brand
     no longer has."""
@@ -130,6 +135,9 @@ def _place(source, target):
     for name in sorted(ours - tracked):
         if os.path.commonpath([os.path.realpath(os.path.dirname(os.path.join(target, name))), home]) != home:
             raise project.UsageError("%s leads out of the brand folder through a link, so nothing is fetched" % os.path.join(target, name))
+    # Two brands in one folder: the project's own file where the brand has another.
+    # A product layer is the project's to keep, so it is none.
+    mixed = [n for n in sorted(ours & tracked) if not n.startswith("products/") and not _same(os.path.join(source, n), os.path.join(target, n))]
     for name in sorted(ours - tracked):
         goal = os.path.join(target, name)
         os.makedirs(os.path.dirname(goal), exist_ok=True)
@@ -142,4 +150,4 @@ def _place(source, target):
     stale = [n for n in left if n not in theirs]
     failed = {os.path.relpath(p, target) for p in files.trash([os.path.join(target, n) for n in stale])}
     return {"version": Brand(read_folder(target)).version or "unknown", "files": len(_listing(target)),
-            "kept": sorted(ours & tracked), "links": links, "removed": sorted(set(stale) - failed), "left": sorted((set(left) - set(stale)) | failed)}
+            "kept": sorted(ours & tracked), "mixed": mixed, "links": links, "removed": sorted(set(stale) - failed), "left": sorted((set(left) - set(stale)) | failed)}

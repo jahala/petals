@@ -33,7 +33,7 @@ def _palette(subject):
         elif read.hex in brand.palette:
             yield from _other_accent(brand, literal, read.hex, line)
         elif not ("shadow" in literal.property.lower() and read.hex in brand.shadow_tints):
-            suggestion = " or ".join(near + _role(brand, near) for near in colour.nearest(read.hex, brand.palette))
+            suggestion = " or ".join(near + _role(brand, near) for near in colour.nearest(read.hex, _offered(brand, read.hex)))
             shown = literal.text if literal.text.startswith("#") else "%s (%s)" % (literal.text, read.hex)
             yield error("color/off-palette", line, "%s is not in the palette.%s" % (shown, did_you_mean(suggestion)), suggestion)
 
@@ -43,6 +43,15 @@ def _other_accent(brand, literal, hexed, line):
     if brand.product and owners and brand.product not in owners and not literal.property.startswith("--"):
         yield warning("color/product-accent", line, "%s is %s product accent. Product accents mark products, not %s UI (products/%s/colors.md)."
                       % (hexed, _possessive(owners), brand.product, brand.product))
+
+
+def _offered(brand, hexed):
+    """The palette a stray colour is sent to. Another product's accent is no
+    colour to use, so it is named only where people may take the two for one."""
+    def theirs(p):
+        owners = brand.accent_owners.get(p)
+        return owners and brand.product not in owners and p not in brand.shared_colours
+    return [p for p in brand.palette if not theirs(p) or colour.apart(hexed, p) <= colour.ALIKE]
 
 
 def _role(brand, hexed):

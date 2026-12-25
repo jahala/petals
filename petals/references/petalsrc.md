@@ -36,8 +36,8 @@ Content-truth findings (placeholder copy, 555 numbers, `example.com` addresses, 
 
 | Key | What it changes |
 |-----|---------|
-| `colors.<role>` | The role's light colour in `colors.md`, in its table rows and its CSS block. The role is the token's name without the prefix: `primary`, `accent`, `text-soft`. |
-| `typography.<role>` | The role's family in `typography.md`: `heading`, `body`, `code`. |
+| `colors.<role>` | The role's light colour in `colors.md`, with the ratios it is measured in, and wherever `DESIGN.md`, `components.md` and `layout.md` repeat it. The role is the token's name without the prefix: `primary`, `accent`, `text-soft`. |
+| `typography.<role>` | The role's family in `typography.md`: `heading`, `body`, `code`. Its name in those three files follows, unless another role has the same family. |
 | `voice.terms` | Extra forbidden terms, as a JSON list of `{"term", "reason", "use_instead"}`. They are added to the brand's own. |
 
 A value wins over the brand at every update. `null` records that you thought about the key and take the brand's value.

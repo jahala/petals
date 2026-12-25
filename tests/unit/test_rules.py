@@ -29,6 +29,16 @@ class Colour(unittest.TestCase):
         self.assertIn("beta's product accent", said[0])
         self.assertEqual(said[0], said[1])
 
+    def test_another_products_accent_is_offered_only_where_it_could_be_meant(self):
+        def said(text, by=None):
+            return findings("p.css", ".a{color:%s}" % text, by)[0].message
+        self.assertNotIn("product accent", said("#FF00AA"))  # nearest to nara's, and nothing like it
+        self.assertIn("Did you mean #", said("#FF00AA"))
+        self.assertIn("nara's product accent", said("#B58CC8"))
+        self.assertIn("nara's product accent", said("#FF00AA", brand(product="nara")))
+        shared = brand([("colors.md", "\n## Semantic Roles", ACCENTS % "#B3402A" + "\n## Semantic Roles")])
+        self.assertIn("#B3402A", said("#FF0060", shared))  # the brand's Error too
+
     def test_a_tie_goes_to_the_primary(self):  # 83
         by = brand([("colors.md", "| Primary | #2F6B4F |", "| Primary | #000002 |"), ("colors.md", "| Moss | #628C6C |", "| Moss | #000000 |")])
         self.assertIn("Did you mean #000002", findings("t.css", ".a{border-color:#000001}", by)[0].message)
