@@ -184,6 +184,12 @@ class Brand:
         return set(found)
 
     @cached_property
+    def shared_colours(self):
+        """What every product may use, also where one has it as its accent."""
+        tables = [t for name in ("Primary Palette", "Semantic Roles") for t in markdown.tables_under(self.text("colors.md"), name)]
+        return {h for table in tables for row in table.rows for h in _stated(" ".join(row))}
+
+    @cached_property
     def palette(self):
         """Every colour colors.md states: the Primary first, then in hex order."""
         found = self.table_colours | set(_hexes(markdown.content(self.text("colors.md"))))

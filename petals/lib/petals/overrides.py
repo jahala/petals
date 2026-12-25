@@ -13,6 +13,11 @@ from .brand import Brand, BrandError
 Outcome = namedtuple("Outcome", "files applied skipped")
 
 
+# The files that restate what colors.md and typography.md own, for whoever
+# builds a page. identity.md is not one: it says what is in the logo's file.
+_RESTATE = ("DESIGN.md", "components.md", "layout.md")
+
+
 class _Skip(Exception):
     pass
 
@@ -64,11 +69,18 @@ def _colour(files, role, value):
     old = colour.parse(declared[brand.token(role)])
     if old is None or old.hex is None:
         raise _Skip("colors.md gives %s no colour value" % brand.token(role))
-    text = re.sub(re.escape(old.hex) + r"(?![\w-])", new.hex, text, flags=re.I)
-    text = re.sub(r"rgb\(\s*%d\s*,\s*%d\s*,\s*%d\s*\)" % colour.rgb(old.hex), "rgb(%d,%d,%d)" % colour.rgb(new.hex), text)
+    def moved(said):
+        said = re.sub(re.escape(old.hex) + r"(?![\w-])", new.hex, said, flags=re.I)
+        return re.sub(r"rgb\(\s*%d\s*,\s*%d\s*,\s*%d\s*\)" % colour.rgb(old.hex), "rgb(%d,%d,%d)" % colour.rgb(new.hex), said)
+    text = moved(text)
     if colour.parse(dict(Brand({"colors.md": text}).declared())[brand.token(role)]).hex != new.hex:
         raise _Skip("colors.md writes %s as %s, which petals does not rewrite; state it as a hex" % (brand.token(role), declared[brand.token(role)]))
-    return {"colors.md": _restated(text, new.hex)}
+    return {"colors.md": _restated(text, new.hex), **_followed(files, moved)}
+
+
+def _followed(files, moved):
+    """The files that restate a value, with it moved."""
+    return {name: moved(files[name]) for name in _RESTATE if name in files}
 
 
 def _restated(text, changed):
@@ -81,9 +93,11 @@ def _restated(text, changed):
 
 
 def _family(files, role, value):
-    """A role's family: its Font Families row and its fallback stack."""
+    """A role's family: its Font Families row, its fallback stack, and its name
+    in the files that restate it, unless another role has the same family."""
     text = _need(files, "typography.md")
-    face = next((f for f in Brand({"typography.md": text}).faces if f.role.lower().rstrip("s") == role.lower().rstrip("s")), None)
+    faces = Brand({"typography.md": text}).faces
+    face = next((f for f in faces if f.role.lower().rstrip("s") == role.lower().rstrip("s")), None)
     if face is None:
         raise _Skip("typography.md has no Font Families row for %s" % role)
     row = re.compile(r"^(\s*\|\s*%s\s*\|\s*)[^|]*?(\s*\|)" % re.escape(face.role), re.M)
@@ -93,7 +107,9 @@ def _family(files, role, value):
         rest = css.split_list(m.group(2))[1:]
         return m.group(1) + ", ".join(["'%s'" % value] + rest)
     text = re.sub(r"(--font-%s\s*:\s*)([^;]+)" % re.escape(face.role.lower().rstrip("s")), stack, text)
-    return {"typography.md": text}
+    if sum(f.family == face.family for f in faces) > 1:
+        return {"typography.md": text}
+    return {"typography.md": text, **_followed(files, lambda said: re.sub(r"(?<![\w-])%s(?![\w-])" % re.escape(face.family), lambda _: str(value), said))}
 
 
 def _terms(files, _, value):

@@ -510,6 +510,8 @@ def fetch(argv, about):
         _say("petals fetch: %s is not in the brand and stays: it is new work here, or could not be moved to the trash" % name)
     for name in done["kept"]:
         _say("petals fetch: kept this project's own %s" % name)
+    if done["mixed"]:
+        _say("petals fetch: the folder now holds part of two brands, because git tracks %s here and the brand has another. To take the brand's, run git rm --cached on them and fetch again" % ", ".join(done["mixed"]))
     _json(done)
     return 0
 

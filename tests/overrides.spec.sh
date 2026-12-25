@@ -26,6 +26,15 @@ apply brand-plotplot-v1.15.0 '\n    typography.headings: "Larken"'
 t "a family override is applied" '"applied":\["typography.headings"\]' "$out"
 t "the heading stack starts with the new family" "--font-heading: *'Larken'" "$(cat "$P/proj/.brand/typography.md")"
 
+# the files a page builder reads restate the brand's colours and faces, so they follow
+apply brand-template '\n    colors.accent: "#D0912A"\n    typography.heading: "Larken"'
+t "both overrides are applied" '"applied":\["colors.accent","typography.heading"\]' "$out"
+t "DESIGN.md has the project's accent" '^\| Accent \| #D0912A ' "$(cat "$P/proj/.brand/DESIGN.md")"
+absent "and no longer the brand's" '#C98A1B' "$(cat "$P/proj/.brand/DESIGN.md")"
+t "DESIGN.md has the project's heading face" '^\| h1 \| Larken ' "$(cat "$P/proj/.brand/DESIGN.md")"
+absent "and no longer the brand's face" 'Fraunces' "$(cat "$P/proj/.brand/DESIGN.md")"
+t "a face another role has stays where it is" '^\| body \| Inter ' "$(cat "$P/proj/.brand/DESIGN.md")"
+
 apply brand-plotplot-v1.15.0 '\n    voice.terms: [{"term":"turbocharge","reason":"empty","use_instead":"work together"}]'
 t "a forbidden term is added" '^\| turbocharge \| empty \| work together \|$' "$(cat "$P/proj/.brand/voice.md")"
 printf '<p>Find turbocharge here.</p>\n' > "$P/proj/page.html"
