@@ -103,7 +103,13 @@ def _focus(page):
             if ":focus:not(:focus-visible)" in selector or re.search(r"::|:(?:before|after)\b", selector):
                 continue  # a mouse click only, or a pseudo-element, which never has focus
             reaching = [d for d in drawn if _reaches(d.selector, selector, page.live_tags)]
-            if all(_beaten(d, selector, block) for d in reaching):
+            if not all(_beaten(d, selector, block) for d in reaching):
+                continue
+            state = next((s for b in page.blocks if _rings(b) for s in b.selectors if _adds_a_class(s, selector)), None)
+            if state:
+                yield warning("access/focus-removed", page.line(block.start), "focus outline removed on %s. %s draws one, and petals cannot see whether a script "
+                              "adds that class on focus. If none does, draw a style with :focus-visible." % (selector, state))
+            else:
                 weaker = " The focus style on line %d is there, but this rule is stronger." % page.line(reaching[0].block.start) if reaching else ""
                 yield error("access/focus-removed", page.line(block.start), "focus outline removed on %s with no visible focus style in its place.%s "
                             "Keyboard users lose their place; draw one with :focus-visible." % (selector or "an element", weaker))
@@ -124,6 +130,15 @@ def _reaches(drawn, bare, tags):
         return True
     hit = [have for name, have in ((t.name.lower(), _carries(t)) for t in tags if not t.closing) if bare_names <= have and bare_tag in ("", name)]
     return bool(hit) and all(names <= have for have in hit)
+
+
+def _adds_a_class(state, bare):
+    """Whether a selector is the bare one's element with a class more, and no
+    pseudo-class: the look a script may give an element that has focus."""
+    last = css.compounds(state)[-1]
+    tag, names = _needs(_plain(last))
+    bare_tag, bare_names = _needs(_plain(css.compounds(bare)[-1]))
+    return ":" not in last and tag in ("", bare_tag) and set() < bare_names < names and any(n.startswith(".") for n in names - bare_names)
 
 
 def _beaten(drawn, bare, block):
@@ -161,6 +176,10 @@ def _carries(tag):
 
 def _visible(block):
     return [d for d in block.declarations if _VISIBLE.fullmatch(d.name) and not _OFF.match(d.value)]
+
+
+def _rings(block):
+    return any(d.name.startswith("outline") or d.name == "box-shadow" for d in _visible(block))
 
 
 def _draws(block):
