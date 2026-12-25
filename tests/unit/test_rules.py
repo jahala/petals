@@ -197,6 +197,15 @@ class Access(unittest.TestCase):
         self.assertEqual(css("*{outline:none}.p:focus-visible" + self.RING), [])
         self.assertEqual(css(".row input:focus-visible{outline:none}.row:has(input:focus-visible)" + self.RING), [])
 
+    def test_a_ring_a_script_may_draw(self):  # 133
+        bare = "[data-edit]:focus{outline:none}.q:focus-visible" + self.RING
+        ring = "[data-edit].on{outline:2px solid #2F6B4F}"
+        self.assertEqual(css(bare + ring), ["warning access/focus-removed 1"])
+        self.assertIn("[data-edit].on", findings("p.css", bare + ring)[0].message)
+        for other in ("", "[data-edit].on{color:#1F2A24}", "[data-edit]:hover{outline:2px solid #2F6B4F}", ".on{outline:2px solid #2F6B4F}"):
+            self.assertEqual(css(bare + other), self.GONE, other)
+        self.assertEqual(css(":focus-visible" + self.RING + ".box input{outline:0}.row.on{outline:2px solid #2F6B4F}"), self.GONE)
+
     def test_a_pseudo_element_never_has_focus(self):
         self.assertEqual(css(".p:after{outline:none}.p::before{outline:0}"), [])
 
