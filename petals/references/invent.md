@@ -83,6 +83,8 @@ Each direction is a different answer to "what is this product to these people?".
 - **Take the choice from the brief.** Be able to say, for each field, which answer led to it. A dashboard read all day and a festival poster do not share a density.
 - **Pick faces for this product.** The first families that come to mind are the ones every agent picks. Read down the table for the category you need and look at a few. Check that the face has the letters of the owner's language.
 - **Spread them.** Any two directions differ in at least two of loudness, neutrals, shape and density, have their own heading face, and have key colours nobody takes for each other.
+- **Say what each one calls to mind.** Look at the whole of it: the letters, the colours, the marks together. Name the first three things a stranger would think of, and drop a direction when one of them would hurt. A folk-tale brief once got a heavy blackletter face with deep red and near-black on warm paper. Each part had a reason, and the owner saw the Third Reich.
+- **Add no culture the brief does not name.** Where the owner lives, or their name, is no answer to a question. A tool for merging PDFs was once offered Norwegian names with a Norwegian feel; nobody had asked for one.
 - **Question the reflex.** A cream page, a serif heading and one muted colour is where agents end up unasked, and people have learned to spot it. Let a direction look like that only when an answer in the brief leads there.
 - **Keep what is fixed.** The owner's own colour goes into all three as `exact` unless they said it may move.
 

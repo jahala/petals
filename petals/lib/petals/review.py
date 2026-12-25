@@ -3,7 +3,9 @@
 start() writes an index page in the brand into <project>/.petals-review/, kept
 out of commits through git's info/exclude, and serves the project on a free
 port of this machine from a detached server, so a harness time limit cannot end
-it mid-review. stop() ends the server and puts the folder in the trash.
+it mid-review. stop() ends the server and puts the folder in the trash. A server
+nobody stops ends by itself: when its review folder is gone, or when nobody has
+asked it for a page for IDLE seconds.
 """
 import html
 import json
@@ -17,6 +19,8 @@ import time
 from . import files, git, project
 
 FOLDER = ".petals-review"
+IDLE = 12 * 60 * 60  # awake seconds: pages shown in the evening are still there in the morning
+LOOK = 60  # how often, in seconds, the server looks whether it should end
 
 _INDEX = """<!doctype html>
 <html lang="en">
@@ -55,10 +59,18 @@ _INDEX = """<!doctype html>
 
 # Python's own server lets five requests wait and cuts off the rest, so on a
 # busy machine a page would lose pictures.
-_SERVER = """import functools, http.server, sys
+_SERVER = """import functools, http.server, os, sys, time
+port, root, folder, idle, look = int(sys.argv[1]), sys.argv[2], sys.argv[3], float(sys.argv[4]), float(sys.argv[5])
 class Server(http.server.ThreadingHTTPServer):
     request_queue_size = 128
-Server(("127.0.0.1", int(sys.argv[1])), functools.partial(http.server.SimpleHTTPRequestHandler, directory=sys.argv[2])).serve_forever()
+    asked = time.monotonic()
+    def process_request(self, request, client_address):
+        self.asked = time.monotonic()
+        super().process_request(request, client_address)
+    def service_actions(self):
+        if time.monotonic() - self.asked > idle or not os.path.isdir(folder):
+            sys.exit()
+Server(("127.0.0.1", port), functools.partial(http.server.SimpleHTTPRequestHandler, directory=root)).serve_forever(min(look, idle))
 """
 
 
@@ -95,7 +107,7 @@ def _serve(root, folder):
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     with open(os.path.join(folder, "server.log"), "ab") as log:
-        server = subprocess.Popen([sys.executable, "-I", "-c", _SERVER, str(port), root],
+        server = subprocess.Popen([sys.executable, "-I", "-c", _SERVER, str(port), root, folder, str(IDLE), str(LOOK)],
                                   stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
     for _ in range(300):  # a limit that only catches a hang
         with socket.socket() as s:
