@@ -30,8 +30,28 @@ class Values(unittest.TestCase):
         self.assertEqual((got["--larch-text-small"], got["--larch-leading-small"]), ("0.875rem", "1.5"))
 
     def test_a_skipped_row_is_named(self):  # 58
-        skipped = tokens.derive(brand([("layout.md", "| 3xs | 4px |", "| 2.5 | 10px | half step |\n| 3xs | 4px |")])).skipped
+        skipped = tokens.derive(brand([("layout.md", "| 3xs | 4px |", "| 2.5 | 10px | half step |\n| 3xs | 4px |")])).lost
         self.assertTrue(any("2.5" in line for line in skipped), skipped)
+
+    def test_a_name_no_css_can_hold(self):  # 125
+        table = "| Breakpoint | Token | What |\n|---|---|---|\n| 640px | small phone | x |\n"
+        by = brand(files={"layout.md": "## Breakpoints\n\n" + table, "typography.md": "", "components.md": ""})
+        got = tokens.derive(by)
+        self.assertNotIn("small", tokens.css_text(by, got))
+        self.assertEqual(len(got.lost), 1)
+        self.assertRegex(got.lost[0], 'layout.md Breakpoints: "small phone" is no token name')
+
+    def test_a_dark_value_no_block_declares(self):  # 127
+        self.assertEqual(tokens.derive(brand()).lost, [])
+        md = brand().files["colors.md"]
+        line = next(x for x in md.split("\n") if "--larch-accent: #E0A83A" in x)
+        by = brand([("colors.md", line + "\n", "")])
+        lost = tokens.derive(by).lost
+        self.assertEqual(len(lost), 1, lost)
+        self.assertRegex(lost[0], "Accent is #E0A83A in the dark theme")
+        self.assertIn(lost[0], "\n".join(tokens.differences(by, tokens.derive(by))))
+        flagged = brand([("colors.md", line + "\n", ""), ("colors.md", "| #E0A83A |", "| [FLAG: conflict-accent] Two values found: #E0A83A and #E0A93B |")])
+        self.assertEqual(tokens.derive(flagged).lost, [])
 
     def test_a_layer_is_no_theme(self):  # 90
         plain = brand()

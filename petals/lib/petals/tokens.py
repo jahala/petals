@@ -21,7 +21,7 @@ import re
 from collections import namedtuple
 
 from . import colour, css, cssvalues, markdown
-from .brand import BrandError
+from .brand import VARIANTS, BrandError
 
 SOURCES = ("colors.md", "typography.md", "layout.md", "components.md", "identity.md")
 COMMAND = "petals tokens"
@@ -29,7 +29,9 @@ COMMAND = "petals tokens"
 # section heads its group in tokens.css; group and key place it in tokens.json;
 # source is the markdown file that states it.
 Token = namedtuple("Token", "section name value type group key source")
-Derived = namedtuple("Derived", "light dark skipped")
+# skipped: rows whose value is prose. lost: rows that promise a token the files
+# cannot carry; petals tokens --check fails on those.
+Derived = namedtuple("Derived", "light dark skipped lost")
 
 _GROUPS = ("color", "fontFamily", "fontSize", "lineHeight", "space", "layout", "radius", "stroke", "shadow", "motion")
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*")
@@ -37,25 +39,26 @@ _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*")
 
 def derive(brand):
     """The brand's tokens. BrandError says why when the markdown contradicts itself."""
-    skipped = []
-    light = _colours(brand, False, skipped) + _accents(brand, False)
-    dark = _colours(brand, True, skipped) + _accents(brand, True)
+    skipped, lost = [], []
+    light = _colours(brand, False, skipped) + _accents(brand, False, lost)
+    dark = _colours(brand, True, skipped) + _accents(brand, True, [])
     if not light:
         raise BrandError("colors.md has no %s*: colour declarations in a CSS :root block" % brand.prefix)
-    light += _type(brand, skipped) + _scale(brand, "layout.md", "Spacing Scale", "space", cssvalues.as_length, skipped)
-    light += _layout(brand, skipped)
-    light += _scale(brand, "components.md", "Radius Scale", "radius", cssvalues.as_radius, skipped)
-    light += _scale(brand, "components.md", "Border Strokes", "stroke", cssvalues.as_stroke, skipped)
-    light += _scale(brand, "components.md", "Shadow Recipes", "shadow", cssvalues.as_shadow, skipped)
-    light += _motion(brand, skipped)
+    light += _type(brand, skipped, lost) + _scale(brand, "layout.md", "Spacing Scale", "space", cssvalues.as_length, skipped, lost)
+    light += _layout(brand, skipped, lost)
+    light += _scale(brand, "components.md", "Radius Scale", "radius", cssvalues.as_radius, skipped, lost)
+    light += _scale(brand, "components.md", "Border Strokes", "stroke", cssvalues.as_stroke, skipped, lost)
+    light += _scale(brand, "components.md", "Shadow Recipes", "shadow", cssvalues.as_shadow, skipped, lost)
+    light += _motion(brand, skipped, lost)
     if brand.dark_selectors:
-        dark += _scale(brand, "components.md", "Shadow Recipes", "shadow", cssvalues.as_shadow, [], "night")
+        dark += _scale(brand, "components.md", "Shadow Recipes", "shadow", cssvalues.as_shadow, [], [], "night")
     for theme, tokens in (("", light), ("dark ", dark)):
         names = [t.name for t in tokens]
         twice = sorted({n for n in names if names.count(n) > 1})
         if twice:
             raise BrandError("these %stokens come out twice: %s" % (theme, ", ".join(twice)))
-    return Derived(light, dark, skipped)
+    lost += _undeclared(brand, dark)
+    return Derived(light, dark, skipped, lost)
 
 
 # ---- each group -----------------------------------------------------------------------------------
@@ -80,17 +83,25 @@ def _colours(brand, dark, skipped):
     return list(out.values())
 
 
-def _accents(brand, dark):
+def _accents(brand, dark, lost):
     declared = {name for name, _ in brand.declared()}
     out = []
     for a in brand.accents:
         name = brand.prefix + a.product.lower()
-        if name not in declared and _NAME.fullmatch(a.product) and not (dark and a.night == a.light):
+        if name not in declared and _named(a.product, "colors.md Product Accents", lost) and not (dark and a.night == a.light):
             out.append(Token("color", name, a.night if dark else a.light, "color", "color", a.product.lower(), "colors.md"))
     return out if not dark or brand.dark_selectors else []
 
 
-def _type(brand, skipped):
+def _undeclared(brand, dark):
+    """The dark values of the variants table that no dark token holds: the page
+    would keep the light colour at night."""
+    held = {colour.parse(t.value).hex for t in dark if t.type == "color"}
+    return ["colors.md %s: %s is %s in the dark theme, but no dark CSS block declares it" % (VARIANTS, v.role, v.dark)
+            for v in brand.variants if v.dark not in held | {v.light}]
+
+
+def _type(brand, skipped, lost):
     text = brand.text("typography.md")
     out = []
     for body in markdown.fences(text):
@@ -98,7 +109,7 @@ def _type(brand, skipped):
             out.append(Token("type", brand.prefix + "font-" + role, css.one_line(stack), "fontFamily", "fontFamily", role, "typography.md"))
     for table in markdown.tables_under(text, "Type Scale"):
         for level, size in table.pairs("level", "size"):
-            if _usable(level, size, cssvalues.as_size, "typography.md Type Scale", skipped):
+            if _usable(level, size, cssvalues.as_size, "typography.md Type Scale", skipped, lost):
                 out.append(Token("type", brand.prefix + "text-" + level, cssvalues.as_size(size), "dimension", "fontSize", level, "typography.md"))
         for level, height in table.pairs("level", "line height"):
             if _NAME.fullmatch(level) and re.fullmatch(r"\d*\.?\d+", height):
@@ -106,12 +117,17 @@ def _type(brand, skipped):
     return out
 
 
-def _usable(name, value, read, where, skipped):
+def _named(name, where, lost):
+    """Whether CSS can hold the name; one it cannot is said."""
+    if _NAME.fullmatch(name):
+        return True
+    lost.append("%s: \"%s\" is no token name; use letters, digits and hyphens (write 2.5 as 2-5)" % (where, name))
+    return False
+
+
+def _usable(name, value, read, where, skipped, lost):
     """Whether a row names a token and a CSS value; a row that does not is said."""
-    if not name or not value:
-        return False
-    if not _NAME.fullmatch(name):
-        skipped.append("%s: \"%s\" is no token name; use letters, digits and hyphens (write 2.5 as 2-5)" % (where, name))
+    if not name or not value or not _named(name, where, lost):
         return False
     if read(value) is None:
         skipped.append("%s: %s is \"%s\", which is not one CSS value" % (where, name, value))
@@ -119,11 +135,11 @@ def _usable(name, value, read, where, skipped):
     return True
 
 
-def _scale(brand, name, heading, group, read, skipped, column="value"):
+def _scale(brand, name, heading, group, read, skipped, lost, column="value"):
     out = []
     for table in markdown.tables_under(brand.text(name), heading):
         for token, value in table.pairs(("token", "name"), column):
-            if _usable(token, value, read, "%s %s" % (name, heading), skipped):
+            if _usable(token, value, read, "%s %s" % (name, heading), skipped, lost):
                 # spacing steps are named xs, sm; the other tables write the group in the name
                 full = "space-" + token if group == "space" and not token.startswith("space-") else token
                 key = full[len(group) + 1:] if full.startswith(group + "-") else full
@@ -131,17 +147,17 @@ def _scale(brand, name, heading, group, read, skipped, column="value"):
     return out
 
 
-def _motion(brand, skipped):
+def _motion(brand, skipped, lost):
     out = []
     for table in markdown.tables_under(brand.text("components.md"), "Motion Tokens"):
         for token, value in table.pairs(("token", "name"), "value"):
-            if _usable(token, value, cssvalues.as_motion, "components.md Motion Tokens", skipped):
+            if _usable(token, value, cssvalues.as_motion, "components.md Motion Tokens", skipped, lost):
                 shown, kind = cssvalues.as_motion(value)
                 out.append(Token("motion", brand.prefix + token, shown, kind, "motion", token, "components.md"))
     return out
 
 
-def _layout(brand, skipped):
+def _layout(brand, skipped, lost):
     out = []
 
     def add(key, value):
@@ -165,6 +181,8 @@ def _layout(brand, skipped):
             # a Token column names each breakpoint; without one, the width does
             named = table.pairs("token")[i][0] if table.column("token") is not None else ""
             named = named or (m.group(1) if m.group(2) == "px" else width)
+            if not _named(named, "layout.md Breakpoints", lost):
+                continue
             add(named if named.startswith("breakpoint-") else "breakpoint-" + named, width)
     return out
 
@@ -213,8 +231,8 @@ def _grouped(tokens):
 # ---- comparing the committed files with the derivation --------------------------------------------
 
 def differences(brand, derived):
-    """One line per committed token that differs from the markdown, in either
-    file, per token a component contract cites that the brand lacks, and per
+    """One line per row the files cannot carry, per committed token that differs
+    from the markdown, in either file, per token a component contract cites that the brand lacks, and per
     contrast pair whose row is not true."""
     here = _css_values(brand.text("tokens.css"), brand.dark_selectors)
     want = _css_values(css_text(brand, derived), brand.dark_selectors)
@@ -224,7 +242,7 @@ def differences(brand, derived):
     except ValueError as why:
         raise BrandError("tokens.json is not valid JSON: %s" % why) from why
     out += _diff("json", _json_values(committed), _json_values(json.loads(json_text(brand, derived))))
-    return out + _unknown_in_contracts(brand, derived) + _untrue_pairs(brand)
+    return ["LOST " + line for line in derived.lost] + out + _unknown_in_contracts(brand, derived) + _untrue_pairs(brand)
 
 
 def _css_values(text, dark_selectors):

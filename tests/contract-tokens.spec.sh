@@ -6,7 +6,7 @@
 cd "$(dirname "$0")/.." || exit 1
 . tests/lib/tap.sh
 P=$(mktemp -d); trap 'rm -rf "$P"' EXIT
-cp -R test/fixtures/brand-plotplot-v1.11.0/.brand "$P/b"
+cp -R test/fixtures/brand-plotplot-v1.15.0/.brand "$P/b"
 "$PETALS" tokens "$P/b" >/dev/null 2>&1 || { echo "not ok - the fixture brand derives its tokens"; exit 1; }
 mkdir -p "$P/b/components/families"
 printf '# Button: contract\n\n| Use | Token |\n|-----|-------|\n| fill | --pp-primary |\n| radius | --pp-radius-md |\n' > "$P/b/components/button.md"

@@ -157,7 +157,7 @@ def rules(argv, about):
 def tokens(argv, about):
     p = _parser("tokens", about)
     p.add_argument("brand", nargs="?", metavar="<brand-dir>", help="default: the project's .brand")
-    p.add_argument("--check", action="store_true", help="write nothing; exit 1 and list every token the files and the markdown disagree on, and every contrast pair whose row is not true")
+    p.add_argument("--check", action="store_true", help="write nothing; exit 1 and list every token the files and the markdown disagree on, every row that becomes no token, and every contrast pair whose row is not true")
     a = p.parse_args(argv)
     from . import tokens as engine
 
@@ -173,6 +173,8 @@ def tokens(argv, about):
         if not found:
             print("tokens match the markdown")
         return 1 if found else 0
+    for line in derived.lost:
+        _say("LOST " + line)
     for name, text in (("tokens.css", engine.css_text(brand, derived)), ("tokens.json", engine.json_text(brand, derived))):
         _write(os.path.join(folder, name), text)
         print("wrote " + _shown(os.path.join(folder, name)))
