@@ -70,7 +70,7 @@ A new rule needs an entry in `findings.py`, a function in its dimension's module
 | `*-night.svg`, `*-favicon.svg` in `assets/` | Night versions and browser-tab tiles derived from the day drawings | A day drawing changes | `petals marks` writes them again; `--check` fails when they differ |
 | `<repo>/petals/` with `VERSION` | A vendored copy | The next `petals vendor` | `petals vendor` replaces it whole |
 | The release cache | The unpacked release, in `<repo>/.plotplot/cache/petals/` or `~/.cache/petals/` | A new version runs | That run puts older copies in the trash |
-| `.petals-review/` | The index, the three directions or marks on show, the server's state and its log | The review ends | `petals review --stop` |
+| `.petals-review/` | The index, the three directions or marks on show, the server's state and its log | The review ends | `petals review --stop`. A server nobody stops ends by itself after 12 idle hours, or when the folder is gone |
 | `~/.local/state/petals/directions.json` | The look of the last twenty projects petals wrote a brand for, on this machine only | A twenty-first is written | That write drops the oldest |
 | Scratch folders | One run's working files | The run ends | The run itself, also when it fails |
 
