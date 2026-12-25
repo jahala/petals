@@ -232,8 +232,8 @@ def _grouped(tokens):
 
 def differences(brand, derived):
     """One line per row the files cannot carry, per committed token that differs
-    from the markdown, in either file, per token a component contract cites that the brand lacks, and per
-    contrast pair whose row is not true."""
+    from the markdown, in either file, per token a component contract cites that the brand lacks
+    or puts words in though it carries none, and per contrast pair whose row is not true."""
     here = _css_values(brand.text("tokens.css"), brand.dark_selectors)
     want = _css_values(css_text(brand, derived), brand.dark_selectors)
     out = _diff("css", here, want)
@@ -242,7 +242,7 @@ def differences(brand, derived):
     except ValueError as why:
         raise BrandError("tokens.json is not valid JSON: %s" % why) from why
     out += _diff("json", _json_values(committed), _json_values(json.loads(json_text(brand, derived))))
-    return ["LOST " + line for line in derived.lost] + out + _unknown_in_contracts(brand, derived) + _untrue_pairs(brand)
+    return ["LOST " + line for line in derived.lost] + out + _unknown_in_contracts(brand, derived) + _faint_words(brand, derived) + _untrue_pairs(brand)
 
 
 def _css_values(text, dark_selectors):
@@ -286,6 +286,28 @@ def _unknown_in_contracts(brand, derived):
     for path in sorted(p for p in brand.files if p.startswith("components/")):
         cited = set(re.findall(r"(?<![\w-])(--[A-Za-z][\w-]*)", brand.text(path)))
         out += ["UNKNOWN %s %s is not a token the brand defines" % (path, name) for name in sorted(cited - known) if brand.owns(name)]
+    return out
+
+
+def _faint_words(brand, derived):
+    """A state that puts words in a colour every pairing calls decorative. Many
+    rows rightly cite such a colour, for a fill or a border, so a row counts
+    when it cites the token and says "Success text" or "words in Success", and
+    neither says nor cites a shade of it made for text."""
+    faint = {}
+    for theme, values in (("light", derived.light), ("dark", derived.dark)):
+        for t in values:
+            read = colour.parse(t.value)
+            kinds = {p.kind for p in brand.pairings if read and p.foreground == read.hex}
+            if kinds == {"decorative"}:
+                faint.setdefault(t.name, theme)
+    out = []
+    for path in sorted(p for p in brand.files if p.startswith("components/")):
+        for state, change, cited in (row for table in markdown.tables_under(brand.text(path), "States") for row in table.pairs("state", "what changes", "tokens")):
+            for name in re.findall(r"--[\w-]+", cited):
+                role = re.escape(name[len(brand.prefix):].replace("-", " ").capitalize())
+                if name in faint and name + "-text" not in cited and re.search(r"\b(?:[Ww]ords|[Tt]ext) in %s\b(?! \()|\b%s (?:words|text)\b" % (role, role), change):
+                    out.append("WORDS %s %s: %s is decorative on every %s background colors.md pairs it with, so it carries no words" % (path, state, name, faint[name]))
     return out
 
 

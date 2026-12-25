@@ -91,6 +91,18 @@ class Contracts(unittest.TestCase):
         self.assertEqual(len(unknown("--larch-nothing @ 10%")), 1)
 
 
+    def test_words_in_a_colour_that_carries_none(self):  # 114
+        def said(row):
+            by = brand(files={"components/toaster.md": "# Toaster\n\n## States\n\n| State | What changes | Tokens |\n|---|---|---|\n| success | %s |\n" % row})
+            return [line for line in tokens.differences(by, tokens.derive(by)) if line.startswith("WORDS")]
+        faint = ["WORDS components/toaster.md success: --larch-accent is decorative on every light background colors.md pairs it with, so it carries no words"]
+        self.assertEqual(said("Accent text | `--larch-accent`"), faint)
+        self.assertEqual(said("Words in Accent, with a mark | `--larch-accent`"), faint)
+        for fine in ("Accent fill, Text words | `--larch-accent`, `--larch-text`", "A hairline in Accent, and words | `--larch-accent`", "Words in Accent (text) | `--larch-accent`",
+                     "Primary text | `--larch-primary`", "Border text | `--larch-border`"):  # border has no pair: the brand says nothing
+            self.assertEqual(said(fine), [], fine)
+
+
 class Roles(unittest.TestCase):
     def test_a_role_may_name_another_token(self):  # 53
         by = brand([("colors.md", "\n## Semantic Roles", "\n## Token Roles\n\n| Role | Token |\n|---|---|\n| accent | --larch-warning |\n\n## Semantic Roles")])
