@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # build-release.sh <out-dir>: build the release artifact the plotplot stem plants.
 #
-# The stem copies only <artifact root>/petals into a repository's .plotplot/bin/,
-# so the artifact's one member is a self-contained `petals`: a short launcher
-# with every file git tracks under petals/ embedded. On first run it unpacks
+# The stem copies <artifact root>/petals into a repository's .plotplot/bin/ and
+# reads what to run from <artifact root>/garden.json, so those two are the
+# artifact. `petals` is self-contained: a short launcher with every file git
+# tracks under petals/ embedded. On first run it unpacks
 # them into ${XDG_CACHE_HOME:-~/.cache}/petals/<content sha>/ and hands over to
 # bin/petals there. The build is deterministic (sorted members, zero mtimes and
 # owners), so one commit always gives the same bytes and the same sha256.
@@ -85,7 +86,9 @@ encoded = base64.encodebytes(payload).decode()
 bundle = (launcher + encoded).encode()
 
 name = "petals-%s.tar.gz" % version
-artifact = deterministic_tar([("petals", bundle, 0o755)])
+with open(os.path.join(root, "garden.json"), "rb") as f:
+    manifest = f.read()
+artifact = deterministic_tar([("garden.json", manifest, 0o644), ("petals", bundle, 0o755)])
 with open(os.path.join(out, name), "wb") as f:
     f.write(artifact)
 with open(os.path.join(out, name + ".sha256"), "w") as f:

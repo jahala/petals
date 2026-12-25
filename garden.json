@@ -56,8 +56,8 @@
       "why": "measured or silent: the skill description's startup cost has not been counted with a tokenizer"
     },
     {
-      "what": "install.git until releases exist",
-      "why": "a git install places no executable (the stem copies only a release artifact's top-level petals), so petals plants as a gate once its first release is published; scripts/build-release.sh builds that artifact"
+      "what": "plant from a release of 0.6.0 or later",
+      "why": "install.git places no executable, and releases before 0.6.0 carry no garden.json, so the stem cannot run them as a gate; scripts/build-release.sh builds the artifact"
     }
   ]
 }

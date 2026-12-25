@@ -32,5 +32,6 @@
 - 2026-11-05 cli: merge test: write it against plotplot tests/check.rs beside two_gates_become_one_log_of_two_runs_that_the_sarif_schema_accepts, and send plotplot the test text plus contracts/fixtures/sarif/petals-check.sarif.json
 - 2026-11-05 cli: part A landed: petals/bin/petals and petals gate; config, product and brand come from the base (or HEAD without --base), a product repo's committed layer is laid over its fetched umbrella; still to do: Petals-allow trailer (B), garden.json (C), release packaging (D), the stem merge test and fixture for plotplot (E)
 - 2026-11-05 cli: part C landed: garden.json validates against plotplot's contracts/manifest.schema.json (ajv, draft 2020-12) and pins install.git until releases exist; part E's SARIF fixture comes from a real gate run and tests/sarif-fixture.spec.sh keeps it equal to petals' output
+- 2026-12-25 cli: the first run against the real plotplot found that every release so far carries no garden.json, and the stem reads what to run from the archive: petals was placed and plotplot check answered 'could not judge' (exit 3). The release now holds garden.json beside petals. The stem fetches only over https, so the spec puts the archive's files where the stem's place does and leaves the download to plotplot's own tests
 </script>
 <script src="loop.js"></script>
