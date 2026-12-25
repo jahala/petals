@@ -87,7 +87,7 @@ def check(argv, about):
     if a.format == "sarif":
         sys.stdout.write(report.sarif([(path, findings)], by, __version__))
     else:
-        sys.stdout.write("petals check: %s\n%s" % (report.judged_by(by), report.text(findings, stage, bool(brand.contracts))))
+        sys.stdout.write("petals check: %s\n%s" % (report.judged_by(by), report.text(findings, stage, engine.unstated(brand))))
     return 1 if any(f.level == "error" for f in findings) else 0
 
 

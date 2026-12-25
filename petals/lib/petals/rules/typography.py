@@ -21,14 +21,10 @@ def check(subject):
     yield from findings
     if loaded:
         for key, family in brand.families.items():
-            if key not in loaded and _stated(family) and not is_system_face(family):
+            if key not in loaded and not is_system_face(family):
                 yield warning("typography/unloaded-family", 0, "typography.md names \"%s\" but the page never loads it." % family)
     yield from _faux(page, brand)
     yield from _sizes(page, brand)
-
-
-def _stated(cell):
-    return bool(cell) and "not specified" not in cell.lower()
 
 
 # ---- families -------------------------------------------------------------------------------------
@@ -76,7 +72,7 @@ def _allows(cells, weight):
     """Whether any weights cell holds this weight. A face whose weights are not
     stated, or are the system's, is never called short of one."""
     for cell in cells:
-        if not _stated(cell):
+        if not cell:
             return True
         for low, high in re.findall(r"(\d+)(?:\s*(?:\.\.|-|–)\s*(\d+))?", cell):
             if int(low) <= weight <= int(high or low):
@@ -124,7 +120,7 @@ def _faux(page, brand):
         elif weight and levels and by_role.get("heading") is face and not _allows([face.weights], weight):
             yield error("typography/role-weight", line, "headings are set in %s (typography.md), not %d." % (face.weights, weight))
         styles = [f.styles for f in rows]
-        if re.match(r"italic|oblique", block.value("font-style") or "") and all(_stated(s) and "italic" not in s.lower() for s in styles):
+        if re.match(r"italic|oblique", block.value("font-style") or "") and all(s and "italic" not in s.lower() for s in styles):
             yield error("typography/faux-style", line, "\"%s\" has no italic (typography.md: %s), so the browser fakes it. Drop the italic, or set "
                         "font-synthesis: none." % (face.family, ", ".join(styles)))
 

@@ -91,7 +91,7 @@ class Brand:
     def _identity(self, field):
         for table in markdown.tables(self.text("identity.md")):
             for row in [table.header] + table.rows:
-                if len(row) > 1 and row[0].lower() == field and row[1]:
+                if len(row) > 1 and row[0].lower() == field and _given(row[1]):
                     return row[1]
         return ""
 
@@ -356,7 +356,7 @@ class Brand:
                 if role is None or family is None:
                     continue
                 for row in table.rows:
-                    cells = [row[at] if at is not None and len(row) > at else "" for at in (role, family, weight, style, synthesis)]
+                    cells = [_given(row[at]) if at is not None and len(row) > at else "" for at in (role, family, weight, style, synthesis)]
                     if cells[1]:
                         out.append(Face(cells[0], cells[1].strip("'\""), cells[2], cells[3], cells[4].lower()))
         return out
@@ -403,7 +403,7 @@ class Brand:
 
     @cached_property
     def forbidden_terms(self):
-        return [(term, "" if use == "undecided" else use) for term, use in self._rows("voice.md", "Forbidden Terms", "term", "use instead") if term]
+        return [(term, _given(use)) for term, use in self._rows("voice.md", "Forbidden Terms", "term", "use instead") if _given(term)]
 
     @cached_property
     def terminology(self):
@@ -464,6 +464,11 @@ def _stated(text):
     """The colours a row or a cell states, in order: its hexes, else what its
     colour functions come to."""
     return _hexes(text) or [c.hex for c in map(colour.parse, colour.FUNCTION.findall(text)) if c and c.hex]
+
+
+def _given(cell):
+    """A cell's text, or "" when it only says that nobody gave a value."""
+    return "" if cell.startswith("[FLAG") or cell.lower() in ("not specified", "undecided") else cell
 
 
 def _split(cell):

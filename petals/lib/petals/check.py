@@ -56,9 +56,19 @@ def _allowances(page):
     return allowed, complaints
 
 
+def unstated(brand):
+    """{dimension: why nothing on a page is held to it}, for a brand with gaps."""
+    out = {} if brand.contracts else {"reuse": "no contracts (.brand/components/ holds none)"}
+    if not brand.palette:
+        out["color"] = "not judged (colors.md states no colour)"
+    if not brand.families:
+        out["typography"] = "not judged (typography.md names no font family)"
+    return out
+
+
 def brand_warnings(brand):
     """What is wrong with the brand folder itself, found while judging by it."""
-    out = []
+    out = ["%s %s" % (what, why) for what, why in (("colours", unstated(brand).get("color")), ("fonts", unstated(brand).get("typography"))) if why]
     dark, why = _dark_selectors(brand)
     if dark is None:
         out.append("the brand's dark theme is not read, so night shadows and the brand's own dark selector are not judged: %s" % why)

@@ -42,8 +42,8 @@
 <!-- For people: one row per colour whose value differs between the themes.
      petals reads the CSS blocks at the end. A source that declares an
      unchanged value again in its dark block keeps it in that block and out of
-     this table. A brand with no dark theme deletes this table and the dark
-     block. -->
+     this table. A brand with no dark theme, or a source that names
+     none, deletes this table and the dark block. -->
 
 | Role | Light | Dark |
 |------|-------|------|

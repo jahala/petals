@@ -122,7 +122,7 @@ When extracting from source materials:
 
 - **Color values** — only write a hex, RGB, or CMYK value if it is explicitly stated as a color specification in the source. A color name alone ("Teal", "Warm Orange", "Dark") is NOT a color value. If the source says "Primary: Teal" without providing a hex code, flag it as missing. Never use vision to sample a color from an image or swatch.
 - **Typography** — only write a font weight if it is explicitly stated. "Open Sans" without a weight is incomplete. "Bold" without a numeric weight (700) is acceptable if the source uses standard weight names. "Bigger" or "smaller" without a specific size is incomplete.
-- **Voice rules** — only write forbidden terms and before/after examples if they are explicitly provided in the source. A tone description ("professional but approachable") without specific rules is guidance, not structured data.
+- **Voice rules** — only write forbidden terms if they are explicitly provided in the source. Before/after examples come from the source too, or from its forbidden terms (§8.1), with a line that says petals wrote them. A tone description ("professional but approachable") without specific rules is guidance, not structured data.
 - **Identity** — only write a brand name, tagline, or mission if explicitly stated. Never invent these from context or inference.
 
 ## 4. Ambiguity Detection
@@ -137,7 +137,10 @@ Flag every gap. A flagged gap is better than a guessed value.
 | Vague voice | Tone description without rules | `[FLAG: voice-examples] No before/after examples provided. Add examples to make tone actionable.` |
 | Vague voice | No forbidden terms | `[FLAG: voice-terms] No forbidden terms list. Add terms to avoid.` |
 | Contradiction | Two different values for same field | `[FLAG: conflict-<field>] Two values found: "<A>" and "<B>". Resolve and re-run.` |
+| Any other gap | A value the brand needs and the source lacks | `[FLAG: <file>-<what>] What the owner has to answer.` For example `[FLAG: identity-name] What is the company called?` |
 | Empty folder | Source folder contains no files | Error: Source folder is empty. No `.brand/` created. |
+
+**Where a flag goes.** In the cell or line that would hold the value. When a whole section has nothing, write one flag under its heading and no rows. petals reads a flag, "not specified" and an empty cell the same way: nobody stated a value, so nothing is judged by it.
 
 ## 5. Synthesis into Templates
 
@@ -155,7 +158,12 @@ For each output file, read the corresponding template from `petals/templates/`:
 
 Replace each `{{PLACEHOLDER}}` with the value the source states. Where the source states none:
 - For an optional field (metadata, atmosphere), write "not specified" or remove the line.
-- For a value the brand needs (the primary colour, the heading font), write the flag from section 4.
+- For a value the brand needs (its name, a colour role, a face and its weights, a size, spacing, radius, shadow), write the flag from section 4.
+- For a font style nobody stated, write "not specified". "normal" says the face has no italic, and petals then reports every italic.
+- Rules for photographs and drawings go in DESIGN.md, under Visual Theme & Atmosphere.
+- For a forbidden term without a replacement, leave Use Instead empty and ask the owner for one.
+
+Write all seven files, also one that holds only flags: the questions belong in the brand, where the owner finds them.
 
 Keep the template's sections, headings and table columns, because petals reads them. A section whose comment starts with "Optional" stays only when the brand needs it.
 
@@ -188,7 +196,7 @@ When the markdown is filled in, run `petals tokens`. It writes two files that no
 
 It names every row it skips. `LOST` marks a row that promised a token and gives none: a name CSS cannot hold, or a dark value no dark CSS block declares. `petals tokens --check` fails until you mend it. A brand with a dark theme gets its dark values too, under the selector colors.md gives. The template says which selector to write: the one the source's own code uses. Two dark blocks that disagree, or two prefixes in one block, are refused.
 
-Keep a flagged value out of the CSS blocks in `colors.md` and `typography.md`, so that no token carries a guess.
+Keep a flagged value out of the CSS blocks in `colors.md` and `typography.md`, so that no token carries a guess. A source without a single colour gives no CSS block, and `petals tokens` then stops with exit 4. That is expected: leave the block out, and run the command once the owner has given the colours. Until then `petals check` says that colours were not judged.
 
 ## 6. Asset Copy
 
@@ -210,7 +218,7 @@ Verify each copy is byte-identical to the source. Use `diff` or `cmp` to confirm
 Stop immediately. Report: "Source folder is empty. No `.brand/` created." Do not create any output.
 
 ### 7.2 Images-only source folder
-Copy all image files to `.brand/assets/`. Populate the templates with flags for each missing text-derived field (colors, typography, voice, identity). The output `.brand/` will have populated `assets/` and templates containing only flags.
+Copy all image files to `.brand/assets/`. Populate the templates with flags for each missing text-derived field (colors, typography, voice, identity). The output `.brand/` will have populated `assets/` and templates containing only flags. A colour inside a drawing is no brand colour until someone says so. Ask, and name what you saw: `[FLAG: color-primary] logo-mark.svg uses #10B981. Is that a brand colour?`
 
 ### 7.3 Contradictory values
 If two different values appear for the same field (e.g., "Primary: #FF4D00" on page 3 and "Primary: #E7000B" on page 12), surface both. Write the first occurrence in the template and add a `[FLAG: conflict-<field>]` noting both values and their locations. Do not choose one silently.
@@ -262,7 +270,7 @@ For each forbidden term, generate a before/after example pair across 3-5 context
 
 ### 8.2 When source has tone description but no forbidden terms
 
-Write the tone description into the voice template. Add this flag:
+Write the tone description as the first line under Tone Spectrum, in the source's own words, and delete the table when the source rates no contexts. Add this flag:
 
 ```
 [FLAG: voice-terms] No forbidden terms list in source. Add terms to avoid for actionable voice rules.
