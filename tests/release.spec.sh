@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Spec: scripts/build-release.sh builds the release artifact the stem plants:
-# a .tar.gz whose only member is an executable `petals` that carries every
-# file it needs, so a copy of that one file runs alone (the stem copies just
-# <artifact root>/petals into .plotplot/bin/). The build is deterministic and
+# a .tar.gz with garden.json, which tells the stem what to run, and an
+# executable `petals` that carries every file it needs, so a copy of that one
+# file runs alone (the stem copies it into .plotplot/bin/). The build is deterministic and
 # writes a sha256 beside the tarball (issue #4, part D). Prints TAP.
 cd "$(dirname "$0")/.." || exit 1
 . tests/lib/tap.sh
@@ -12,7 +12,8 @@ bash scripts/build-release.sh "$P/dist2" >/dev/null 2>&1
 v=$(petals/bin/petals --version | awk '{print $2}')
 tgz="$P/dist1/petals-$v.tar.gz"
 [ -f "$tgz" ]; ok "the artifact is named for the version"
-t "the tarball holds only the petals executable" '^petals$' "$(tar -tzf "$tgz" 2>&1)"
+is "the tarball holds the manifest and the petals executable" "$(tar -tzf "$tgz" 2>&1 | tr '\n' ' ')" "garden.json petals "
+tar -xzOf "$tgz" garden.json | cmp -s - garden.json; ok "the manifest is this commit's own"
 want=$(cut -d' ' -f1 "$tgz.sha256" 2>/dev/null); got=$(shasum -a 256 "$tgz" | cut -d' ' -f1)
 [ -n "$want" ] && [ "$want" = "$got" ]; ok "the sha256 file matches the tarball"
 cmp -s "$tgz" "$P/dist2/petals-$v.tar.gz"; ok "two builds of one commit are byte-identical"

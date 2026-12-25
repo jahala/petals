@@ -2,6 +2,14 @@
 
 Newest first. A decision changes only through a new entry that names the one it replaces. "Owner" means Jan said it; "lead" means whoever was leading the work decided.
 
+## D-17 · No rules for the generic AI look · accepted (lead, 2026-12-25)
+
+The plan had a rule pack for output that looks machine-made: gradient text, a card in a card, `transition: all`, bouncing motion, stock button labels, filler words and invented praise. Placeholders, dummy contacts and dead links were built. The rest is dropped, because it would catch next to nothing.
+
+Measured on 2026-12-25 over 1,719 page and style files of the projects on this machine, and the six pages agents built for the kill test. Nearly every gradient text, bounce, stock label and filler word stood in one dashboard that has no brand, so petals never judges it. Of the projects with a brand, one held a single `transition: all`, and petals' own old reference files a few more. The six pages held none. Cards in cards were counted in the plain HTML of three branded projects and the six pages, where there were none, and not in components. What a brand does not want is already said in its own files: colours by the palette, motion by its tokens, words by Forbidden Terms.
+
+Look again when a page petals passed is called generic by a person, and start from that page (issue #9).
+
 ## D-16 · Old findings are read from git, never from a list · accepted (lead, 2026-12-24)
 
 Issue #24 proposed a committed baseline file that may only shrink. The gate already reads the commit a change started from, so with `gate: known: pass` it judges the page as it was and lets through what was there. That gives the same promise with nothing to write, merge or guard. A list that may never grow would also refuse every project the day petals gains a rule. The setting is off by default, because a clean page is worth more where it can be had.
