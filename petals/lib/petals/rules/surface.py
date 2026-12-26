@@ -1,7 +1,7 @@
 """surface: radii, strokes, shadows and easings, and the family's garden row."""
 import re
 
-from .. import cssvalues
+from .. import colour, cssvalues
 from ..findings import did_you_mean, error, scale_neighbours, warning
 from ..page import Page
 
@@ -21,7 +21,7 @@ def check(subject):
         elif _STROKE.fullmatch(d.name):
             yield from _stroke(d, line, brand)
         elif d.name == "box-shadow" or _names_a_shadow(d.name, brand):
-            yield from _shadow(d, line, subject.themes, block, brand)
+            yield from _shadow(d, line, subject, block)
         yield from _motion(d, line, brand)
     yield from _garden_row(page, brand)
 
@@ -62,7 +62,30 @@ def _names_a_shadow(name, brand):
     return brand.owns(name) and re.match(r"--[A-Za-z0-9]+-shadow", name) is not None and name not in brand.tokens[0]
 
 
-def _shadow(d, line, themes, block, brand):
+def _tinted(layers, tint):
+    """The layers with a colour given by name, var(--x), followed to what tint
+    says it is. A name it says nothing of stays."""
+    out = []
+    for layer in layers or ():
+        named = layer.colour and layer.colour[0].startswith("var(")
+        read = tint(layer.colour[0]) if named else None
+        out.append(layer._replace(colour=(read.hex, round(read.alpha, 3))) if read and read.hex else layer)
+    return tuple(out) or None
+
+
+def _same(layers, recipe, page):
+    """Whether a page's shadow is this recipe. A tint named in a stylesheet the
+    page takes from elsewhere cannot be read here, so only the shape is held."""
+    def bare(shape):
+        return [layer._replace(colour=None) for layer in shape]
+    if layers == recipe or not layers or not recipe or len(layers) != len(recipe):
+        return layers == recipe
+    unread = [page.loads_styles and bool(l.colour) and l.colour[0].startswith("var(") for l in layers]
+    return bare(layers) == bare(recipe) and all(skip or l.colour == r.colour for skip, l, r in zip(unread, layers, recipe))
+
+
+def _shadow(d, line, subject, block):
+    page, brand, themes = subject.page, subject.brand, subject.themes
     text = d.value.replace("!important", "").strip()
     if not brand.shadows or text.lower() in _KEYWORDS or text.startswith("var("):
         return
@@ -76,14 +99,19 @@ def _shadow(d, line, themes, block, brand):
     theme = themes.of(block)
     if theme == "dark" and themes.brand_dark is None:
         return  # the brand's night recipes cannot be told; check.brand_warnings says so
+    layers = _tinted(layers, lambda name: themes.colour(name, theme, block))
+    light, night = brand.tokens
+
+    def stated(value, values):
+        """A recipe as the brand's own tokens fill it in."""
+        return _tinted(cssvalues.shadow(value, brand.root_px), lambda name: colour.parse(values.get(re.sub(r"var\(\s*|\s*\)", "", name), "")))
     # a Night column means nothing in a brand without a dark theme
-    recipes = [(r, cssvalues.shadow(r.value, brand.root_px), cssvalues.shadow(r.night, brand.root_px) if r.night and themes.brand_dark else None)
-               for r in brand.shadows]
-    documented = [shape for _, light, night in recipes for shape in (light, night) if shape]
-    if layers in documented:
-        if theme == "dark" and layers not in [night for _, _, night in recipes]:
-            for recipe, light, night in recipes:
-                if light == layers and night:
+    recipes = [(r, stated(r.value, light), stated(r.night, {**light, **night}) if r.night and themes.brand_dark else None) for r in brand.shadows]
+    documented = [shape for _, by_day, by_night in recipes for shape in (by_day, by_night) if shape]
+    if any(_same(layers, shape, page) for shape in documented):
+        if theme == "dark" and not any(_same(layers, by_night, page) for _, _, by_night in recipes):
+            for recipe, by_day, by_night in recipes:
+                if by_night and _same(layers, by_day, page):
                     yield warning("surface/shadow", line, "box-shadow in the dark theme is %s light recipe. Its night recipe is %s (components.md Shadow "
                                   "Recipes, Night)." % ("%s's" % recipe.name if recipe.name else "a", recipe.night))
                     return

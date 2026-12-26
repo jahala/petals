@@ -45,6 +45,7 @@ RULES = {rule.id: rule for rule in (
     Rule("typography/role-weight", "A heading in a weight the brand does not give headings", "0.3.0"),
     Rule("typography/type-scale", "An arbitrary type size off the type scale", "0.3.0"),
     Rule("typography/unloaded-family", "A brand family the page never loads", "0.2.0"),
+    Rule("typography/width", "A font width the brand does not state for the face", "0.8.1"),
     Rule("voice/casing", "A product name not in lowercase", "0.2.0"),
     Rule("voice/em-dash", "An em dash where the brand bans them", "0.2.0"),
     Rule("voice/forbidden-term", "A term the brand forbids", "0.2.0"),

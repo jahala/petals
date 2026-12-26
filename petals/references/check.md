@@ -7,7 +7,7 @@ petals check <file>                  # text
 petals check <file> --format sarif   # one SARIF 2.1.0 log
 ```
 
-It judges colour, type (families, weights, sizes), layout, surface, voice terms, content, tokens, reuse (a control rebuilt where a component contract covers it) and the accessibility a page's source shows. It takes milliseconds and uses no model. Every message says what to change, and `petals rules` lists every rule.
+It judges colour, type (families, weights, widths, sizes), layout, surface, voice terms, content, tokens, reuse (a control rebuilt where a component contract covers it) and the accessibility a page's source shows. It takes milliseconds and uses no model. Every message says what to change, and `petals rules` lists every rule.
 
 | Exit | Meaning |
 |---|---|

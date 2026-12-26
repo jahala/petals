@@ -26,7 +26,7 @@ The first command writes one stylesheet, built only from the brand's tokens, and
 
 ## Writing a contract
 
-- **Home** has one row per place the component is built: the file, the class a use carries, and the raw elements it replaces, as CSS selectors. Keep it to one unless different kinds of page need their own, such as a React component and a stylesheet class. The class of any home counts as a use. An optional **Needs** column lists the attributes every use must carry (`role=switch`); the check reports a use without one.
+- **Home** has one row per place the component is built: the file, the class a use carries, and the raw elements it replaces, as CSS selectors. Keep it to one unless different kinds of page need their own, such as a React component and a stylesheet class. The class of any home counts as a use. It may also stand on the element around the control, as on the `<label>` of a radio. **Covers** then still names the bare element (`input[type=radio]`): a selector with a class in it, `.nav a`, only tells people, and the check holds nothing by it. An optional **Needs** column lists the attributes every use must carry (`role=switch`); the check reports a use without one.
 - **States** lists every state a user can meet: at least default, hover, focus visible, active and disabled for anything clickable. Each state names its tokens.
 - **Tokens** names a token for every value. Use only tokens `tokens.css` defines; `petals tokens --check` fails on a contract that cites one it does not, and on a state that puts words in a colour `colors.md` calls decorative ("Success text" in `--acme-success`). A token with an opacity (`bg-primary/10`) is written `--acme-primary @ 10%`.
 - **Rules** are numbered so a test, a review or a finding can cite them.

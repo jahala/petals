@@ -24,6 +24,8 @@ Round two, only what is still open:
 
 Write `designs/brief.md`: the answers in the owner's own words, and the facts about the project you found yourself, 100 to 300 words. The designers get nothing else, so particular things belong in it, and your own ideas about the look don't. A question nobody answered stays out.
 
+A project often has pictures of its own: photographs, screenshots, clips, drawings. Look at each, and copy the best, fifteen at most, into `designs/material/`. Give them a `README.md` with a line for each: its size, what it shows, and what may be said of it. Leave out anything from an earlier look, because the designers would follow it. Without this folder they show the project in strangers' photographs.
+
 ## 3. Let three agents design it
 
 You have talked with the owner and seen this project's code and your own earlier work, and all of it leaks into a design. An agent that starts with the brief alone looks at the project afresh. So start three, each with none of this conversation, on the strongest model you have, and with a browser. Give each a folder of its own, named with a plain word the owner can say:
@@ -39,7 +41,7 @@ petals draw > designs/three/draw.txt
 
 Give each agent this, with the real paths filled in:
 
-> Design the brand for the project in `designs/brief.md`, and show it in use. Follow `references/design.md` step by step; it starts from `draw.txt` in your folder. Write only in your folder, `designs/one`, and don't look at the other folders beside it. Leave there:
+> Design the brand for the project in `designs/brief.md`, and show it in use. The project's own pictures are in `designs/material`: read its `README.md` first, and show the project in these alone. Follow `references/design.md` step by step; it starts from `draw.txt` in your folder. Write only in your folder, `designs/one`, and don't look at the other folders beside it. Leave there:
 >
 > - `index.html`: the screen or page most people meet first.
 > - `second.html`: the screen or page where they do what they came for. Link the two.
@@ -47,7 +49,9 @@ Give each agent this, with the real paths filled in:
 > - `mark.svg`: the logo without the name, on a small square, in flat colours of the brand.
 > - `DESIGN.md`: what the next designer needs to make another page in the same brand.
 >
-> Make what this project would really put in front of people, at the length it would really have. Fonts come from Google Fonts by link. Photographs are real ones under an open licence, credited in `DESIGN.md`. Invent no real companies, no named real people, no customer quotes and no awards. Look at your pages in a browser at 1440 and 320 pixels wide. Report in under 12 lines what you decided, what you made up, and what you are unsure of.
+> Make what this project would really put in front of people, at the length it would really have. Fonts come from Google Fonts by link. Any other photograph is a real one under an open licence, credited in `DESIGN.md`. Invent no real companies, no named real people, no customer quotes and no awards. Look at your pages in a browser at 1440 and 320 pixels wide. Report in under 12 lines what you decided, what you made up, and what you are unsure of.
+
+Leave the sentence about pictures out when there are none.
 
 When you can't start other agents, design them yourself one after another, each from its own draw, and say so to the owner: they will be more alike.
 
@@ -78,8 +82,11 @@ The picked design becomes the brand's reference: the pages every later agent can
 mkdir -p .brand
 mv designs/<picked> .brand/reference
 mv designs/brief.md .brand/reference/
+mv designs/material .brand/material
 trash designs
 ```
+
+The third move is for a project with pictures of its own. Put the ones its pages don't show in the trash.
 
 Then write `.brand/` from it with `references/extraction-guide.md`, sections 5 to 8. Its pages and its `DESIGN.md` are the source, so nearly every value is stated somewhere. Take each from the pages where the two differ.
 
@@ -88,7 +95,7 @@ Then write `.brand/` from it with `references/extraction-guide.md`, sections 5 t
 - The idea, the light and material, the signature, how pictures are made and what the brand never does go into `DESIGN.md` under Visual Theme & Atmosphere. This is what keeps the tenth page from being a plain one in the right colours.
 - Each control on the pages gets a contract that names its states and tokens: `references/components.md`. Its home is the file in `.brand/reference/` until the product has its own.
 - What the owner did not answer gets a flag, as section 4 of that guide writes it. Never fill it with a guess.
-- What no form has a column for, such as a font's width or the name in a second language, goes in the nearest text.
+- What no form has a column for, such as the name in a second language, goes in the nearest text.
 - The line under the title of `DESIGN.md` says that petals invented this brand, on which day, and that every value is the owner's to change.
 
 ```bash
@@ -108,7 +115,7 @@ Skip this when the owner has a logo; copy theirs into `.brand/assets/` byte for 
 petals marks --use .brand/reference/mark.svg
 ```
 
-It refuses a drawing readers would lose something in, and says where; it has no opinion on style. Otherwise it writes the mark, its browser-tab tile and the wordmark into `.brand/assets/`, a night version when the brand has a dark theme, and the rules for using them into `identity.md`.
+It refuses a drawing readers would lose something in, and says where; it has no opinion on style. Otherwise it writes the mark, its browser-tab tile and the wordmark into `.brand/assets/`, a night version when the brand has a dark theme, a wordmark for light panels when the page is dark, and the rules for using them into `identity.md`.
 
 When the owner likes the design and not the mark, draw three new ones, each from a different thing this project has that others do not, and show them with `petals marks <one>.svg <two>.svg <three>.svg`. Initials, globes, sparks and speech bubbles fit anyone.
 

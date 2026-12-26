@@ -14,7 +14,7 @@ from . import colour, css, cssvalues, markdown
 
 Accent = namedtuple("Accent", "product light night plate")
 Recipe = namedtuple("Recipe", "name value night")
-Face = namedtuple("Face", "role family weights styles synthesis")
+Face = namedtuple("Face", "role family weights styles synthesis widths")
 # One contrast pair as its row states it; kind is reading, large, decorative or "".
 Pairing = namedtuple("Pairing", "foreground background kind stated")
 # One row of the variants table: a role and its colour in each theme.
@@ -359,12 +359,13 @@ class Brand:
             for table in markdown.tables_under(text, "Font Families"):
                 role, family = table.column("role"), table.column("font family", "family", "font")
                 weight, style, synthesis = table.column("weight", "weights"), table.column("style", "styles"), table.column("synthesis")
+                width = table.column("width", "widths")
                 if role is None or family is None:
                     continue
                 for row in table.rows:
-                    cells = [_given(row[at]) if at is not None and len(row) > at else "" for at in (role, family, weight, style, synthesis)]
+                    cells = [_given(row[at]) if at is not None and len(row) > at else "" for at in (role, family, weight, style, synthesis, width)]
                     if cells[1]:
-                        out.append(Face(cells[0], cells[1].strip("'\""), cells[2], cells[3], cells[4].lower()))
+                        out.append(Face(cells[0], cells[1].strip("'\""), cells[2], cells[3], cells[4].lower(), cells[5]))
         return out
 
     @cached_property

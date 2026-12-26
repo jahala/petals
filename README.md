@@ -86,7 +86,7 @@ writes copy.
 | Dimension  | Against        | Finds                                                              |
 |------------|----------------|--------------------------------------------------------------------|
 | color      | colors.md      | off-palette colours in any notation, by name too (with the nearest match), colours outside sRGB, contrast below the minimum in each theme, another product's accent |
-| typography | typography.md  | fonts the brand does not use, weights or italics a face does not ship, sizes off the type scale |
+| typography | typography.md  | fonts the brand does not use, weights, italics or widths a face does not have, sizes off the type scale |
 | layout     | layout.md      | spacing and breakpoints off the scale                              |
 | surface    | components.md  | radii, strokes, shadows and easings off the tokens                 |
 | tokens     | tokens.css     | a custom property nobody defines, or one with another value than the brand's |

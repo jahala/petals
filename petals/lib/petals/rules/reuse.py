@@ -26,9 +26,18 @@ def _rebuilt(subject):
         if selector is None:
             continue
         homes = [h for contract in covering[selector] for h in contract.homes]
-        if subject.home not in {h.file for h in homes} and not set(tag.classes) & {n.lstrip(".") for h in homes for n in h.names}:
+        names = {n.lstrip(".") for h in homes for n in h.names}
+        if subject.home not in {h.file for h in homes} and not set(tag.classes) & names and not _wrapped(page, tag, selector, names):
             yield error("reuse/rebuilt-component", page.line(tag.start), "a raw <%s> rebuilds a component. Use %s."
                         % (_match(selector, tag), ", or ".join(map(_where, covering[selector]))))
+
+
+def _wrapped(page, tag, selector, names):
+    """Whether the class is on an element around this control and no other of
+    its kind, as on the <label> of a radio. A class around several is a part of
+    the page, and says nothing of what is in it."""
+    return any(set(outer.classes) & names and sum(outer.end <= t.start < end and _match(selector, t) is not None for t in page.live_tags if not t.closing) == 1
+               for outer, end in page.around.get(tag.start, ()))
 
 
 def _lacking(subject):
