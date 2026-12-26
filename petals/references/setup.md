@@ -32,7 +32,7 @@ petals needs python3 (3.9 or later) and git, and nothing else.
 
 ## Where the command finds things
 
-`petals` finds the project by walking up from the file it judges, or from the folder you are in, to the nearest `.petalsrc` or `.brand/`. When `petals` is not on the PATH, call it as `bin/petals` in the folder that holds SKILL.md.
+`petals` finds the project by walking up from the file it judges, or from the folder you are in, to the nearest `.petalsrc` or `.brand/`. It stops at the top of the repository: a brand around that is another project's. When `petals` is not on the PATH, call it as `bin/petals` in the folder that holds SKILL.md.
 
 ## In CI
 

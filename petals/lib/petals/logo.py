@@ -94,8 +94,11 @@ def problems(svg, colours):
 
 def _faint(drawn, colours):
     """A colour on the page must show against the page. One that only sits on
-    other colours must show against at least one of them."""
+    other colours must show against at least one of them, and on a mark that
+    brings its own ground every colour does."""
     touching = drawing.borders(drawn, TAB * 2)
+    if _own_tile(drawn):
+        touching = {ink: beside - {""} or beside for ink, beside in touching.items()}
     out = []
     for when, shown in (("day", {c: c for c in colours.tokens}), ("night", colours.night))[:2 if colours.dark else 1]:
         page = shown[colours.ground]

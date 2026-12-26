@@ -28,6 +28,7 @@ refused "a gap too thin for a tab" 'a gap around .* thinner than a pixel' '<path
 refused "a gap between two lines on the mark's own ground" '#8C6700 around .* thinner' '<rect width="24" height="24" fill="#8C6700"/><path d="M6 6h5.5v12H6zM12.5 6H18v12h-5.5z" fill="#FEF9F5"/>'
 refused "a mark too faint by day" 'is 1\.[0-9]:1 against the page by day' "$(line '#F4EFEB' 3)"
 refused "a faint shape inside a strong one" '#3C6AD3 .* is 1\.[0-9]:1 against #8C6700 by day' '<rect x="2" y="2" width="20" height="20" fill="#8C6700"/><circle cx="12" cy="12" r="5" fill="#3C6AD3"/>'
+refused "a faint shape on the mark's own ground, out to its edge" '#3C6AD3 .* is 1\.[0-9]:1 against #8C6700 by day' '<rect width="24" height="24" fill="#8C6700"/><path d="M0 24V12l12-8 12 8v12z" fill="#3C6AD3"/>'
 refused "a drawing that runs out of its square" 'outside its square of 24' '<circle cx="20" cy="12" r="6" fill="#8C6700"/>'
 refused "an embedded picture" 'it holds <image>' '<image href="data:image/png;base64,AAAA" width="24" height="24"/>'
 refused "text that needs a font" 'it holds <text>' '<text x="2" y="20" fill="#8C6700">F</text>'
@@ -42,7 +43,8 @@ out=$(marks --use "$FX/waymark.svg" --brand "$P/dim" --font "$FX/heading.ttf"); 
 t "too faint by night: the report says so" 'against the page by night' "$out"
 # style is the agent's and the owner's: thick, thin enough, sharp and round all pass
 i=0
-for good in "$(line '#8C6700' 2)" "$(line '#26201B' 6)" '<path d="M12 2l10 20H2z" fill="#3C6AD3"/>' '<circle cx="12" cy="12" r="12" fill="#8C6700"/>'; do
+for good in "$(line '#8C6700' 2)" "$(line '#26201B' 6)" '<path d="M12 2l10 20H2z" fill="#3C6AD3"/>' '<circle cx="12" cy="12" r="12" fill="#8C6700"/>' \
+  '<rect width="24" height="24" fill="#8C6700"/><path d="M0 24V12l12-8 12 8v12z" fill="#FEF9F5"/>'; do  # on its own ground, never beside the page (152)
   i=$((i+1)); cp -R "$B" "$P/style$i"; printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">%s</svg>\n' "$good" > "$P/d/good.svg"
   marks --use "$P/d/good.svg" --brand "$P/style$i" --font "$FX/heading.ttf" >/dev/null; is "a sound drawing passes whatever its style ($i)" "$?" 0
 done
