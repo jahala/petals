@@ -2,6 +2,14 @@
 
 Newest first. A decision changes only through a new entry that names the one it replaces. "Owner" means Jan said it; "lead" means whoever was leading the work decided.
 
+## D-19 · Agents design a brand from instructions; petals generates none · accepted (owner, 2026-12-26)
+
+The owner, on twelve brands the generator made: "but the 12 look like they were built from the exact same ideas? where is the uniqueness that suits the individual project? where is the personality?", then "why do we need a SCRIPT ?!?", and "the correct way to run this is to create instructinos and skills and run it through SUBAGENTS that dont have your context".
+
+So the direction form, the generator, the specimen pages, the table of fonts and the history of recent brands are gone. `references/invent.md` has three agents who know only the owner's answers design whole pages by `references/design.md`. The guide says how to work and what must hold: layout, spacing, type, contrast, controls. It names no colour and offers no style, because a guide used by thousands of projects would give them all the same one. The owner picks one by eye, and `.brand/` is written from it, with the picked pages kept as `.brand/reference/`. D-5's mark on every generated value goes too: a line under the title of `DESIGN.md` says that petals invented the brand and that all of it is the owner's to change. Of D-18 the ruling stands, and what it says about a direction goes with the direction.
+
+One thing is left to chance. Agents who choose freely return to a few colours, letters and flat surfaces, and no advice cured it, so `petals draw` says where to begin. The evidence, with what failed, is in `docs/research/designing-by-instructions.md`.
+
 ## D-18 · A brand's colours come from the project, never from a set · accepted (owner, 2026-12-26)
 
 The owner: "why on earth would we lock petals into a set color palette??? IT HAS TO FIT THOUSANDS OF DIFFERENT PROJECTS". A direction could name its main colour only. The page was one of three near-white greys and the second colour always sat opposite the first, so invented brands looked like siblings, as both kill-test judges said.

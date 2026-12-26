@@ -10,7 +10,7 @@ P=$(mktemp -d)
 R="$P/proj"; mkdir -p "$R/drafts" "$P/fakebin"
 printf '#!/bin/sh\nfor a in "$@"; do mv "$a" "%s/.t-$(basename "$a")"; done\n' "$P" > "$P/fakebin/trash"; chmod +x "$P/fakebin/trash"
 export PATH="$P/fakebin:$PATH"
-cleanup() { (cd "$R" && "$PETALS" review --stop >/dev/null 2>&1); rm -rf "$P"; }
+cleanup() { for d in "$R" "$P/bare"; do (cd "$d" 2>/dev/null && "$PETALS" review --stop >/dev/null 2>&1); done; rm -rf "$P"; }
 trap cleanup EXIT
 git -C "$R" init -q -b main
 cp -R test/fixtures/brand-plotplot-v1.9.0/.brand "$R/.brand"
@@ -58,6 +58,15 @@ print(answered)
 PY
 )
 is "forty requests at once are all answered" "$got" 40
+
+# a project without a brand has pages to choose between too
+N="$P/bare"; mkdir -p "$N/designs/one"; git -C "$N" init -q -b main
+printf '<!doctype html><title>one</title><h1>One</h1>\n' > "$N/designs/one/index.html"
+out=$(cd "$N" && "$PETALS" review designs/one/index.html --note "the first" --no-open 2>&1); is "a project with no brand can show pages" "$?" 0
+bare=$(curl -fsS "$(printf '%s' "$out" | grep -oE 'http://127\.0\.0\.1:[0-9]+/[^ ]*' | head -1)" 2>/dev/null)
+t "its index links the page" 'designs/one/index\.html' "$bare"
+absent "and asks for no brand" '\.brand|var\(' "$bare"
+(cd "$N/designs" && "$PETALS" review --stop >/dev/null 2>&1); [ ! -e "$N/.petals-review" ]; ok "and it is stopped from anywhere inside"
 out=$("$PETALS" check "$R/.petals-review/index.html" --brand "$R/.brand" --product - 2>&1)
 t "the index page passes petals check against the brand" '^Result: PASS' "$out"
 # the index loads the brand's own fonts, so its heading and body faces are the brand's

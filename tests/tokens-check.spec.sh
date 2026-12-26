@@ -102,4 +102,15 @@ absent "nothing with a space in its name is written" 'small phone' "$(cat "$P/lo
 out=$("$PETALS" tokens "$P/lost" --check 2>/dev/null); is "--check fails on both" "$?" 1
 is "and names each once" "$(grep -c '^LOST ' <<< "$out")" 2
 absent "and does not call them a match" 'tokens match' "$out"
+
+# 9. two rows on one line: the second was read by nobody, and nothing said so (#148)
+cp -R test/fixtures/brand-template/.brand "$P/glued"
+python3 -I - "$P/glued/colors.md" <<'PY'
+import re, sys
+p = sys.argv[1]; s = open(p, encoding="utf-8").read(); head, tail = s.split("## Contrast Pairings", 1)
+tail, n = re.subn(r"(\|[^\n]*? on [^\n]*\|)\n(\|[^\n]*? on )", r"\1\2", tail, count=1); assert n == 1
+open(p, "w", encoding="utf-8").write(head + "## Contrast Pairings" + tail)
+PY
+out=$("$PETALS" tokens "$P/glued" 2>&1)
+t "two rows on one line are named" '^LOST colors\.md: the row "[^"]+" has [0-9]+ cells under [0-9]+ headings' "$out"
 finish

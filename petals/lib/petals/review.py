@@ -1,6 +1,6 @@
 """Showing pages to the owner in their own browser.
 
-start() writes an index page in the brand into <project>/.petals-review/, kept
+start() writes an index page, in the brand when there is one, into <project>/.petals-review/, kept
 out of commits through git's info/exclude, and serves the project on a free
 port of this machine from a detached server, so a harness time limit cannot end
 it mid-review. stop() ends the server and puts the folder in the trash. A server
@@ -28,19 +28,18 @@ _INDEX = """<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Review: {project}</title>
-{fonts}  <link rel="stylesheet" href="../.brand/tokens.css">
-  <style>
+{links}  <style>
     html {{ font-synthesis: none; }}
-    body {{ margin: 0; background: var({bg}); color: var({text}); font-family: var({prefix}font-body); line-height: 1.6; }}
+    body {{ margin: 0; background: {bg}; color: {text}; font-family: {body}; line-height: 1.6; }}
     main {{ max-width: 960px; margin: 0 auto; padding: 48px 24px; }}
-    h1 {{ font-family: var({prefix}font-heading); font-weight: 400; font-size: 2.4rem; line-height: 1.12; margin: 0 0 8px; }}
-    .lede {{ color: var({soft}); margin: 0 0 32px; }}
+    h1 {{ font-family: {heading}; font-weight: 400; font-size: 2.4rem; line-height: 1.12; margin: 0 0 8px; }}
+    .lede {{ color: {soft}; margin: 0 0 32px; }}
     ol {{ list-style: none; padding: 0; margin: 0; }}
-    li {{ border-top: 1px solid var({border}); padding: 16px 0; }}
-    a {{ color: var({primary}); font-weight: 600; }}
-    .note {{ color: var({soft}); margin: 4px 0 0; }}
-    footer {{ margin-top: 32px; color: var({soft}); }}
-    code {{ font-family: var({prefix}font-code); }}
+    li {{ border-top: 1px solid {border}; padding: 16px 0; }}
+    a {{ color: {primary}; font-weight: 600; }}
+    .note {{ color: {soft}; margin: 4px 0 0; }}
+    footer {{ margin-top: 32px; color: {soft}; }}
+    code {{ font-family: {code}; }}
   </style>
 </head>
 <body>
@@ -74,14 +73,24 @@ Server(("127.0.0.1", port), functools.partial(http.server.SimpleHTTPRequestHandl
 """
 
 
+# What the index wears in a project that has no brand yet: the browser's own.
+_PLAIN = {"links": "  <style>:root { color-scheme: light dark; }</style>\n", "bg": "Canvas", "text": "CanvasText", "soft": "CanvasText", "border": "GrayText",
+          "primary": "LinkText", "body": "system-ui, sans-serif", "heading": "system-ui, sans-serif", "code": "ui-monospace, monospace"}
+
+
 def index(name, brand, entries):
-    """The index page, styled with the brand's own tokens and fonts."""
+    """The index page, in the brand's own tokens and fonts; brand may be None."""
     items = []
     for path, note in entries:
         items.append('      <li><a href="../%s">%s</a>%s</li>' % (
             html.escape(path, quote=True), html.escape(path), '\n        <p class="note">%s</p>' % html.escape(note) if note else ""))
-    return _INDEX.format(project=html.escape(name), items="\n".join(items), fonts="".join("  %s\n" % l for l in brand.font_links), prefix=brand.prefix,
-                         soft=brand.token("text-soft"), **{role: brand.token(role) for role in ("bg", "text", "border", "primary")})
+    return _INDEX.format(project=html.escape(name), items="\n".join(items), **(_worn(brand) if brand else _PLAIN))
+
+
+def _worn(brand):
+    worn = {key: "var(%s)" % brand.token(role) for key, role in (("bg", "bg"), ("text", "text"), ("soft", "text-soft"), ("border", "border"), ("primary", "primary"))}
+    worn.update({face: "var(%sfont-%s)" % (brand.prefix, face) for face in ("body", "heading", "code")})
+    return dict(worn, links="".join("  %s\n" % l for l in brand.font_links) + '  <link rel="stylesheet" href="../.brand/tokens.css">\n')
 
 
 def _load(folder):

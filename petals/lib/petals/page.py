@@ -41,7 +41,6 @@ _VOID = ("area", "base", "br", "col", "embed", "hr", "img", "input", "link", "me
 _UNITLESS = ("line-height", "font-weight", "opacity", "z-index", "flex", "flex-grow", "flex-shrink", "order", "zoom")
 _BREAK = "\0"  # stands where a block tag was, so no phrase is read across it
 
-_HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.S)
 _EMBEDDED = re.compile(r"(<!--.*?(?:-->|\Z))|(<(style|script)\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>)(.*?)(?=</\3\s*>|\Z)", re.S | re.I)
 _TAG = re.compile(r"<(/?)([A-Za-z][\w.:-]*)(?=[\s/>])")
 _ATTRIBUTE = re.compile(r"\s*([^\s=/>{}\"']+)(?:\s*=\s*(\"[^\"]*\"|'[^']*'|(?=\{)|[^\s>{\"']+))?")

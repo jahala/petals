@@ -32,9 +32,9 @@ A module may import from the rows above it, never from its own row or below. `te
 | Readers | `brand`\*, `page`, `findings` | What a brand states; what a page contains; the rule list |
 | Combined | `themes`, `tokens`, `project`\*, `logo`, `fonts`\* | Light and dark values; derived tokens; `.petalsrc` and product choice; what every logo owes its readers; the heading face's file |
 | Rules | `rules/` | One module for each dimension |
-| Work | `check`, `report`, `marks`\*, `new_brand`, `overrides`, `fetch`\*, `vendor`\*, `skill_lint`\*, `fix_typography`, `accents`, `spread`, `controls` | One job each |
-| Flows | `gate`\*, `drift`, `review`\*, `brand_writer` | Jobs that use other jobs |
-| Pages | `specimen` | The pages an owner chooses a direction or a logo by |
+| Work | `check`, `report`, `marks`\*, `draw`, `overrides`, `fetch`\*, `vendor`\*, `skill_lint`\*, `fix_typography`, `accents`, `controls` | One job each |
+| Flows | `gate`\*, `drift`, `review`\* | Jobs that use other jobs |
+| Pages | `specimen` | The board an owner chooses a logo by |
 | Edge | `cli`\* | Arguments in, text and exit codes out |
 
 A new rule needs an entry in `findings.py`, a function in its dimension's module, and a violation on the control page (`test/fixtures/control/`), which has to trip every rule.
@@ -70,8 +70,8 @@ A new rule needs an entry in `findings.py`, a function in its dimension's module
 | `*-night.svg`, `*-favicon.svg` in `assets/` | Night versions and browser-tab tiles derived from the day drawings | A day drawing changes | `petals marks` writes them again; `--check` fails when they differ |
 | `<repo>/petals/` with `VERSION` | A vendored copy | The next `petals vendor` | `petals vendor` replaces it whole |
 | The release cache | The unpacked release, in `<repo>/.plotplot/cache/petals/` or `~/.cache/petals/` | A new version runs | That run puts older copies in the trash |
-| `.petals-review/` | The index, the three directions or marks on show, the server's state and its log | The review ends | `petals review --stop`. A server nobody stops ends by itself after 12 idle hours, or when the folder is gone |
-| `~/.local/state/petals/directions.json` | The look of the last twenty projects petals wrote a brand for, on this machine only | A twenty-first is written | That write drops the oldest |
+| `.petals-review/` | The index, the marks on show, the server's state and its log | The review ends | `petals review --stop`. A server nobody stops ends by itself after 12 idle hours, or when the folder is gone |
+| `designs/` in a project | Three designs for a project without a brand, each with its draw | The owner has picked one | The recipe moves that one to `.brand/reference/` and puts the rest in the trash |
 | Scratch folders | One run's working files | The run ends | The run itself, also when it fails |
 
 ## Security
@@ -86,4 +86,4 @@ A new rule needs an entry in `findings.py`, a function in its dimension's module
 
 petals checks what the source of a file shows. It does not open a browser, so contrast over a picture, text that overflows and layouts that break stay with a person or a rendered check. Whether a heading has the right face, and whether the tone is right, stay with the agent.
 
-Inventing a brand is being built: `petals system` does the arithmetic and, with `--write`, writes the whole brand folder; `petals directions` shows the owner three to choose from. Logos and the interview are planned in [this plan](plans/2026-11-11-invent-a-brand.md) and tracked in issue #5.
+petals doesn't design either. For a project without a brand, `references/invent.md` has agents design it by the instructions in `references/design.md`, and petals only draws where they start, shows the owner the pages, and checks what is written down ([D-19](decisions.md)).

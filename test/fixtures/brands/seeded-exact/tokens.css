@@ -1,0 +1,95 @@
+/* quince design tokens, generated from .brand/*.md (canonical).
+   Regenerate via: petals tokens
+   Import this file and reference the variables; never hard-code brand values. */
+
+:root {
+  /* color */
+  --quince-primary: #F2B705;
+  --quince-accent: #7A1F4B;
+  --quince-text: #2E1D15;
+  --quince-text-soft: #725E55;
+  --quince-bg: #FFE3D6;
+  --quince-surface: #FFEFE8;
+  --quince-border: #D8BDB1;
+  --quince-primary-text: #856300;
+  --quince-on-primary: #2E1D15;
+  --quince-error: #B93F33;
+  --quince-success: #107A18;
+  --quince-warning: #7D4500;
+  --quince-info: #1C67C3;
+
+  /* type */
+  --quince-font-heading: 'Anton', system-ui, sans-serif;
+  --quince-font-body: 'Lora', Georgia, serif;
+  --quince-font-code: 'Space Mono', ui-monospace, monospace;
+  --quince-text-h1: clamp(2.75rem, 4.98vw, 3.1875rem);
+  --quince-text-h2: 2.375rem;
+  --quince-text-h3: 1.75rem;
+  --quince-text-body: 1rem;
+  --quince-text-small: 0.875rem;
+  --quince-text-caption: 0.75rem;
+  --quince-leading-h1: 1.15;
+  --quince-leading-h2: 1.2;
+  --quince-leading-h3: 1.2;
+  --quince-leading-body: 1.6;
+  --quince-leading-small: 1.55;
+  --quince-leading-caption: 1.5;
+
+  /* space */
+  --quince-space-2xs: 4px;
+  --quince-space-xs: 8px;
+  --quince-space-sm: 16px;
+  --quince-space-md: 24px;
+  --quince-space-lg: 32px;
+  --quince-space-xl: 48px;
+  --quince-space-2xl: 64px;
+  --quince-space-3xl: 96px;
+
+  /* layout */
+  --quince-container-max: 1200px;
+  --quince-gutter: 24px;
+  --quince-breakpoint-narrow: 640px;
+  --quince-breakpoint-wide: 1024px;
+
+  /* radius */
+  --quince-radius-xs: 4px;
+  --quince-radius-sm: 8px;
+  --quince-radius-md: 16px;
+  --quince-radius-lg: 24px;
+  --quince-radius-full: 999px;
+
+  /* stroke */
+  --quince-stroke-hairline: 1px;
+  --quince-stroke-emphasis: 2px;
+  --quince-stroke-rule: 3px;
+
+  /* shadow */
+  --quince-shadow-rest: 0 1px 2px rgba(46, 29, 21, 0.08);
+  --quince-shadow-lift: 0 4px 16px rgba(46, 29, 21, 0.12);
+  --quince-shadow-float: 0 12px 32px rgba(46, 29, 21, 0.16);
+
+  /* motion */
+  --quince-ease: cubic-bezier(0.2, 0, 0, 1);
+  --quince-dur-entrance: 0.3s;
+  --quince-dur-micro: 0.15s;
+  --quince-stagger-step: 0.05s;
+}
+
+[data-theme="dark"] {
+  --quince-primary: #F2B705;
+  --quince-accent: #7A1F4B;
+  --quince-text: #F9E4F2;
+  --quince-text-soft: #BFAAB8;
+  --quince-bg: #2B1024;
+  --quince-surface: #34182C;
+  --quince-border: #4B2D42;
+  --quince-primary-text: #F2B705;
+  --quince-on-primary: #2B1024;
+  --quince-error: #FF7F6E;
+  --quince-success: #66C464;
+  --quince-warning: #FFB06B;
+  --quince-info: #70ADFF;
+  --quince-shadow-rest: 0 1px 2px rgba(12, 5, 10, 0.4);
+  --quince-shadow-lift: 0 4px 16px rgba(12, 5, 10, 0.5);
+  --quince-shadow-float: 0 12px 32px rgba(12, 5, 10, 0.6);
+}

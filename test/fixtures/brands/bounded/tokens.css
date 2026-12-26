@@ -1,0 +1,95 @@
+/* Cove design tokens, generated from .brand/*.md (canonical).
+   Regenerate via: petals tokens
+   Import this file and reference the variables; never hard-code brand values. */
+
+:root {
+  /* color */
+  --cove-primary: #2F86C4;
+  --cove-accent: #D67F45;
+  --cove-text: #1F2128;
+  --cove-text-soft: #5F636D;
+  --cove-bg: #F8FAFF;
+  --cove-surface: #EEF0F5;
+  --cove-border: #CED2DA;
+  --cove-primary-text: #1272AF;
+  --cove-on-primary: #16181E;
+  --cove-error: #96353F;
+  --cove-success: #347C33;
+  --cove-warning: #6F5200;
+  --cove-info: #3951A0;
+
+  /* type */
+  --cove-font-heading: 'Bricolage Grotesque', system-ui, sans-serif;
+  --cove-font-body: 'Figtree', system-ui, sans-serif;
+  --cove-font-code: 'JetBrains Mono', ui-monospace, monospace;
+  --cove-text-h1: clamp(2.1875rem, 3.81vw, 2.4375rem);
+  --cove-text-h2: 1.9375rem;
+  --cove-text-h3: 1.5625rem;
+  --cove-text-body: 1rem;
+  --cove-text-small: 0.875rem;
+  --cove-text-caption: 0.8125rem;
+  --cove-leading-h1: 1.15;
+  --cove-leading-h2: 1.2;
+  --cove-leading-h3: 1.2;
+  --cove-leading-body: 1.6;
+  --cove-leading-small: 1.55;
+  --cove-leading-caption: 1.5;
+
+  /* space */
+  --cove-space-2xs: 4px;
+  --cove-space-xs: 8px;
+  --cove-space-sm: 16px;
+  --cove-space-md: 24px;
+  --cove-space-lg: 32px;
+  --cove-space-xl: 48px;
+  --cove-space-2xl: 64px;
+  --cove-space-3xl: 96px;
+
+  /* layout */
+  --cove-container-max: 1200px;
+  --cove-gutter: 24px;
+  --cove-breakpoint-narrow: 640px;
+  --cove-breakpoint-wide: 1024px;
+
+  /* radius */
+  --cove-radius-xs: 2px;
+  --cove-radius-sm: 4px;
+  --cove-radius-md: 8px;
+  --cove-radius-lg: 12px;
+  --cove-radius-full: 999px;
+
+  /* stroke */
+  --cove-stroke-hairline: 1px;
+  --cove-stroke-emphasis: 2px;
+  --cove-stroke-rule: 3px;
+
+  /* shadow */
+  --cove-shadow-rest: 0 1px 2px rgba(31, 33, 40, 0.08);
+  --cove-shadow-lift: 0 4px 16px rgba(31, 33, 40, 0.12);
+  --cove-shadow-float: 0 12px 32px rgba(31, 33, 40, 0.16);
+
+  /* motion */
+  --cove-ease: cubic-bezier(0.2, 0, 0, 1);
+  --cove-dur-entrance: 0.3s;
+  --cove-dur-micro: 0.15s;
+  --cove-stagger-step: 0.05s;
+}
+
+[data-theme="dark"] {
+  --cove-primary: #3389C7;
+  --cove-accent: #EA9258;
+  --cove-text: #E6ECF4;
+  --cove-text-soft: #ABB2BB;
+  --cove-bg: #101215;
+  --cove-surface: #1A1C1F;
+  --cove-border: #2E3238;
+  --cove-primary-text: #3389C7;
+  --cove-on-primary: #101215;
+  --cove-error: #FFA9AC;
+  --cove-success: #76C074;
+  --cove-warning: #EABD57;
+  --cove-info: #ABC3FF;
+  --cove-shadow-rest: 0 1px 2px rgba(4, 7, 15, 0.4);
+  --cove-shadow-lift: 0 4px 16px rgba(4, 7, 15, 0.5);
+  --cove-shadow-float: 0 12px 32px rgba(4, 7, 15, 0.6);
+}

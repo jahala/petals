@@ -52,9 +52,9 @@ The number is still useful the other way round, to find pairs that need a look. 
 ## What petals does with it
 
 - `colour.apart` is the CAM16-UCS distance and `colour.ALIKE` is 20. The unit tests hold it to colorjs.io's published values and to the owner's verdicts.
-- `petals system` places the primary, the accent and the status colours as far apart as small moves allow, and lists every pair under 20 as `look`. The table below shows what that changed.
+- Until 2026-12-26 a generator placed the main, second and status colours as far apart as small moves allowed. The table below shows what that did. The generator is gone ([D-19](../decisions.md)).
 - `petals accents` names the product accents under 20, and lists the colours that are still free.
-- CIEDE2000 stays for one job, holding a bounded seed "no further than" a stated distance. It was made for small differences.
+- CIEDE2000 is only in the study's own script now. It was made for small differences.
 
 ## Chasing the number spoiled the colours
 

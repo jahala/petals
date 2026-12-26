@@ -8,7 +8,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "petals", "lib"))
-from petals.colour import apart, cam16_ucs, delta_e, hex_to_oklch, linear_to_oklab, rgb, to_linear
+from petals.colour import apart, cam16_ucs, linear_to_oklab, rgb, to_linear
 
 CLOSE = [("#FA9074", "#FA88AD"), ("#FA9074", "#EB9F2C"), ("#B7376B", "#BC3D17"), ("#C799F6", "#FAB2F2"),
          ("#E95AB4", "#B1257C"), ("#3FC7CB", "#319ECD"), ("#541026", "#793620"), ("#5C136F", "#541026")]
@@ -18,6 +18,66 @@ EIGHTH = ["#185ACD", "#2F97DC", "#A5216D", "#3BBDB9", "#C3A6F7", "#5C136F", "#DC
 # Machado, Oliveira and Fernandes 2009, severity 1, on linear sRGB
 VISION = {"protan": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998)),
           "deutan": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881))}
+
+
+def hex_to_oklch(h):
+    L, a, b = linear_to_oklab(*(to_linear(c / 255) for c in rgb(h)))
+    return L, math.hypot(a, b), math.degrees(math.atan2(b, a)) % 360
+
+
+def _hex_to_lab(h):
+    r, g, b = (to_linear(c / 255) for c in rgb(h))
+    x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047
+    y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b
+    z = (0.0193339 * r + 0.1191920 * g + 0.9503041 * b) / 1.08883
+
+    def f(t):
+        return t ** (1 / 3) if t > (6 / 29) ** 3 else t / (3 * (6 / 29) ** 2) + 4 / 29
+    return 116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))
+
+
+def ciede2000(lab1, lab2):
+    """CIEDE2000 colour difference of two CIELAB colours (Sharma, Wu and Dalal, 2005)."""
+    L1, a1, b1 = lab1
+    L2, a2, b2 = lab2
+    cbar = (math.hypot(a1, b1) + math.hypot(a2, b2)) / 2
+    g = 0.5 * (1 - math.sqrt(cbar ** 7 / (cbar ** 7 + 25 ** 7)))
+    a1p, a2p = (1 + g) * a1, (1 + g) * a2
+    c1p, c2p = math.hypot(a1p, b1), math.hypot(a2p, b2)
+    h1p = 0.0 if a1p == 0 and b1 == 0 else math.degrees(math.atan2(b1, a1p)) % 360
+    h2p = 0.0 if a2p == 0 and b2 == 0 else math.degrees(math.atan2(b2, a2p)) % 360
+    dlp, dcp = L2 - L1, c2p - c1p
+    if c1p * c2p == 0:
+        dhp = 0.0
+    else:
+        dhp = h2p - h1p
+        if dhp > 180:
+            dhp -= 360
+        elif dhp < -180:
+            dhp += 360
+    dHp = 2 * math.sqrt(c1p * c2p) * math.sin(math.radians(dhp / 2))
+    lbarp, cbarp = (L1 + L2) / 2, (c1p + c2p) / 2
+    if c1p * c2p == 0:
+        hbarp = h1p + h2p
+    elif abs(h1p - h2p) <= 180:
+        hbarp = (h1p + h2p) / 2
+    elif h1p + h2p < 360:
+        hbarp = (h1p + h2p + 360) / 2
+    else:
+        hbarp = (h1p + h2p - 360) / 2
+    t = (1 - 0.17 * math.cos(math.radians(hbarp - 30)) + 0.24 * math.cos(math.radians(2 * hbarp))
+         + 0.32 * math.cos(math.radians(3 * hbarp + 6)) - 0.20 * math.cos(math.radians(4 * hbarp - 63)))
+    dtheta = 30 * math.exp(-(((hbarp - 275) / 25) ** 2))
+    rc = 2 * math.sqrt(cbarp ** 7 / (cbarp ** 7 + 25 ** 7))
+    sl = 1 + 0.015 * (lbarp - 50) ** 2 / math.sqrt(20 + (lbarp - 50) ** 2)
+    sc = 1 + 0.045 * cbarp
+    sh = 1 + 0.015 * cbarp * t
+    rt = -math.sin(math.radians(2 * dtheta)) * rc
+    return math.sqrt((dlp / sl) ** 2 + (dcp / sc) ** 2 + (dHp / sh) ** 2 + rt * (dcp / sc) * (dHp / sh))
+
+
+def delta_e(h1, h2):
+    return ciede2000(_hex_to_lab(h1), _hex_to_lab(h2))
 
 
 def pairs(colours):

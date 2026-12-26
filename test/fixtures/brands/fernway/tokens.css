@@ -1,0 +1,95 @@
+/* fernway design tokens, generated from .brand/*.md (canonical).
+   Regenerate via: petals tokens
+   Import this file and reference the variables; never hard-code brand values. */
+
+:root {
+  /* color */
+  --fernway-primary: #FABB00;
+  --fernway-accent: #3C6AD3;
+  --fernway-text: #26201B;
+  --fernway-text-soft: #6B615A;
+  --fernway-bg: #FEF9F5;
+  --fernway-surface: #F4EFEB;
+  --fernway-border: #D9D0C9;
+  --fernway-primary-text: #8C6700;
+  --fernway-on-primary: #26201B;
+  --fernway-error: #BD4235;
+  --fernway-success: #177E1C;
+  --fernway-warning: #834800;
+  --fernway-info: #005A8F;
+
+  /* type */
+  --fernway-font-heading: 'Young Serif', Georgia, serif;
+  --fernway-font-body: 'Figtree', system-ui, sans-serif;
+  --fernway-font-code: 'DM Mono', ui-monospace, monospace;
+  --fernway-text-h1: clamp(2.75rem, 4.98vw, 3.1875rem);
+  --fernway-text-h2: 2.375rem;
+  --fernway-text-h3: 1.75rem;
+  --fernway-text-body: 1rem;
+  --fernway-text-small: 0.875rem;
+  --fernway-text-caption: 0.75rem;
+  --fernway-leading-h1: 1.15;
+  --fernway-leading-h2: 1.2;
+  --fernway-leading-h3: 1.2;
+  --fernway-leading-body: 1.6;
+  --fernway-leading-small: 1.55;
+  --fernway-leading-caption: 1.5;
+
+  /* space */
+  --fernway-space-2xs: 4px;
+  --fernway-space-xs: 8px;
+  --fernway-space-sm: 16px;
+  --fernway-space-md: 24px;
+  --fernway-space-lg: 32px;
+  --fernway-space-xl: 48px;
+  --fernway-space-2xl: 64px;
+  --fernway-space-3xl: 96px;
+
+  /* layout */
+  --fernway-container-max: 1200px;
+  --fernway-gutter: 24px;
+  --fernway-breakpoint-narrow: 640px;
+  --fernway-breakpoint-wide: 1024px;
+
+  /* radius */
+  --fernway-radius-xs: 4px;
+  --fernway-radius-sm: 8px;
+  --fernway-radius-md: 16px;
+  --fernway-radius-lg: 24px;
+  --fernway-radius-full: 999px;
+
+  /* stroke */
+  --fernway-stroke-hairline: 1px;
+  --fernway-stroke-emphasis: 2px;
+  --fernway-stroke-rule: 3px;
+
+  /* shadow */
+  --fernway-shadow-rest: 0 1px 2px rgba(38, 32, 27, 0.08);
+  --fernway-shadow-lift: 0 4px 16px rgba(38, 32, 27, 0.12);
+  --fernway-shadow-float: 0 12px 32px rgba(38, 32, 27, 0.16);
+
+  /* motion */
+  --fernway-ease: cubic-bezier(0.2, 0, 0, 1);
+  --fernway-dur-entrance: 0.3s;
+  --fernway-dur-micro: 0.15s;
+  --fernway-stagger-step: 0.05s;
+}
+
+[data-theme="dark"] {
+  --fernway-primary: #FABB00;
+  --fernway-accent: #7FA9FF;
+  --fernway-text: #F2EAE2;
+  --fernway-text-soft: #B9AFA6;
+  --fernway-bg: #14110E;
+  --fernway-surface: #1E1B18;
+  --fernway-border: #37312B;
+  --fernway-primary-text: #FABB00;
+  --fernway-on-primary: #14110E;
+  --fernway-error: #FF7F6E;
+  --fernway-success: #66C464;
+  --fernway-warning: #FFB06B;
+  --fernway-info: #8DCBFF;
+  --fernway-shadow-rest: 0 1px 2px rgba(12, 6, 2, 0.4);
+  --fernway-shadow-lift: 0 4px 16px rgba(12, 6, 2, 0.5);
+  --fernway-shadow-float: 0 12px 32px rgba(12, 6, 2, 0.6);
+}

@@ -1,0 +1,93 @@
+/* tarn design tokens, generated from .brand/*.md (canonical).
+   Regenerate via: petals tokens
+   Import this file and reference the variables; never hard-code brand values. */
+
+:root {
+  /* color */
+  --tarn-primary: #1F4BB4;
+  --tarn-accent: #8C2F00;
+  --tarn-text: #222222;
+  --tarn-text-soft: #535353;
+  --tarn-bg: #FFFFFF;
+  --tarn-surface: #F5F5F5;
+  --tarn-border: #D6D6D6;
+  --tarn-on-primary: #FFFFFF;
+  --tarn-error: #92323D;
+  --tarn-success: #136116;
+  --tarn-warning: #6B4F00;
+  --tarn-info: #004169;
+
+  /* type */
+  --tarn-font-heading: 'IBM Plex Sans', system-ui, sans-serif;
+  --tarn-font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --tarn-font-code: 'IBM Plex Mono', ui-monospace, monospace;
+  --tarn-text-h1: clamp(2.1875rem, 3.81vw, 2.4375rem);
+  --tarn-text-h2: 1.9375rem;
+  --tarn-text-h3: 1.5625rem;
+  --tarn-text-body: 1rem;
+  --tarn-text-small: 0.875rem;
+  --tarn-text-caption: 0.8125rem;
+  --tarn-leading-h1: 1.1;
+  --tarn-leading-h2: 1.15;
+  --tarn-leading-h3: 1.15;
+  --tarn-leading-body: 1.45;
+  --tarn-leading-small: 1.4;
+  --tarn-leading-caption: 1.35;
+
+  /* space */
+  --tarn-space-2xs: 4px;
+  --tarn-space-xs: 8px;
+  --tarn-space-sm: 12px;
+  --tarn-space-md: 16px;
+  --tarn-space-lg: 24px;
+  --tarn-space-xl: 32px;
+  --tarn-space-2xl: 48px;
+  --tarn-space-3xl: 64px;
+
+  /* layout */
+  --tarn-container-max: 1120px;
+  --tarn-gutter: 16px;
+  --tarn-breakpoint-narrow: 640px;
+  --tarn-breakpoint-wide: 1024px;
+
+  /* radius */
+  --tarn-radius-xs: 0px;
+  --tarn-radius-sm: 2px;
+  --tarn-radius-md: 4px;
+  --tarn-radius-lg: 6px;
+  --tarn-radius-full: 999px;
+
+  /* stroke */
+  --tarn-stroke-hairline: 1px;
+  --tarn-stroke-emphasis: 2px;
+  --tarn-stroke-rule: 3px;
+
+  /* shadow */
+  --tarn-shadow-rest: 0 1px 2px rgba(34, 34, 34, 0.08);
+  --tarn-shadow-lift: 0 4px 16px rgba(34, 34, 34, 0.12);
+  --tarn-shadow-float: 0 12px 32px rgba(34, 34, 34, 0.16);
+
+  /* motion */
+  --tarn-ease: cubic-bezier(0.2, 0, 0, 1);
+  --tarn-dur-entrance: 0.2s;
+  --tarn-dur-micro: 0.1s;
+  --tarn-stagger-step: 0.03s;
+}
+
+[data-theme="dark"] {
+  --tarn-primary: #6A9AFF;
+  --tarn-accent: #FFB38A;
+  --tarn-text: #EBEBEB;
+  --tarn-text-soft: #B1B1B1;
+  --tarn-bg: #000000;
+  --tarn-surface: #0F0F0F;
+  --tarn-border: #2A2A2A;
+  --tarn-on-primary: #000000;
+  --tarn-error: #F1878D;
+  --tarn-success: #76C074;
+  --tarn-warning: #D0A43A;
+  --tarn-info: #8DCBFF;
+  --tarn-shadow-rest: 0 1px 2px rgba(14, 5, 7, 0.4);
+  --tarn-shadow-lift: 0 4px 16px rgba(14, 5, 7, 0.5);
+  --tarn-shadow-float: 0 12px 32px rgba(14, 5, 7, 0.6);
+}

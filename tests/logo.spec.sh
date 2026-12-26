@@ -8,11 +8,11 @@ cd "$(dirname "$0")/.." || exit 1
 FX="$PWD/test/fixtures/logo"
 P=$(mktemp -d); R="$P/proj"; B="$R/.brand"; mkdir -p "$R" "$P/fakebin" "$P/d"
 printf '#!/bin/sh\nfor a in "$@"; do mv "$a" "%s/.t-$(basename "$a")"; done\n' "$P" > "$P/fakebin/trash"; chmod +x "$P/fakebin/trash"
-export PATH="$P/fakebin:$PATH" XDG_STATE_HOME="$P/state"
+export PATH="$P/fakebin:$PATH"
 cleanup() { (cd "$R" && "$PETALS" review --stop >/dev/null 2>&1); rm -rf "$P"; }
 trap cleanup EXIT
 git -C "$R" init -q -b main
-"$PETALS" system test/fixtures/directions/set/lantern.json --brief test/fixtures/directions/fernway.brief.json --write "$B" >/dev/null 2>&1
+cp -R test/fixtures/brands/fernway "$B"
 before=$(LC_ALL=C ls -R "$B")
 marks() { (cd "$R" && "$PETALS" marks "$@" 2>&1); }
 # one drawing on a 24-unit square, beside two that pass

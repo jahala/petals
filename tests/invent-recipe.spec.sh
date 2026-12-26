@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
-# Spec: the recipe an agent follows to invent a brand (/petals init --new) can
-# be followed as written. Its questions stay few, its examples build, its
-# choices are the ones petals takes, and its commands, run in the order they
-# stand, end in a whole brand with a logo (#5). Prints TAP.
+# Spec: a project with no brand gets one from written instructions that agents
+# without the lead's knowledge follow (/petals init --new, D-19). The recipe
+# asks few questions, its commands run in the order they stand, the draw is
+# chance and says so, and the design guide names no colour, so that nothing in
+# it can become a house style. Prints TAP. Run from the repo root.
+# shellcheck disable=SC2016  # the backticks are literal markdown
 cd "$(dirname "$0")/.." || exit 1
 . tests/lib/tap.sh
-DOC="$PWD/petals/references/invent.md"; FX="$PWD/test/fixtures"
-P=$(mktemp -d); R="$P/proj"; mkdir -p "$R" "$P/fakebin" "$P/drafts"
+DOC="$PWD/petals/references/invent.md"; GUIDE="$PWD/petals/references/design.md"; FX="$PWD/test/fixtures"
+P=$(mktemp -d); R="$P/proj"; mkdir -p "$R" "$P/fakebin"
 printf '#!/bin/sh\nfor a in "$@"; do mv "$a" "%s/.t-$(basename "$a")"; done\n' "$P" > "$P/fakebin/trash"; chmod +x "$P/fakebin/trash"
 ln -s "$PETALS" "$P/fakebin/petals"
-export PATH="$P/fakebin:$PATH" XDG_STATE_HOME="$P/state"
+export PATH="$P/fakebin:$PATH"
 cleanup() { (cd "$R" && petals review --stop >/dev/null 2>&1); rm -rf "$P"; }
 trap cleanup EXIT
-git -C "$R" init -q -b main
+git -C "$R" init -q -b main; mkdir "$R/designs"; echo "Who comes: walkers." > "$R/designs/brief.md"
 
 # ---- the questions ----
 asked() { awk -v from="$1" 'index($0, from)==1{on=1; next} on && /^[0-9]+\. /{n++; next} on && n && /^[^ ]/{exit} END{print n+0}' "$DOC"; }
@@ -21,55 +23,51 @@ holds "round one asks one to three questions ($one)" [ "$one" -ge 1 ] && holds "
 holds "round two asks one to three questions ($two)" [ "$two" -ge 1 ] && holds "it asks no more" [ "$two" -le 3 ]
 is "there are two rounds at most" "$(grep -c '^Round ' "$DOC")" 2
 
-# ---- the examples ----
-python3 -I - "$DOC" "$P/drafts" <<'PY'
-import re, sys
-doc = open(sys.argv[1], encoding="utf-8").read()
-for name, body in zip(("brief", "request"), re.findall(r"```json\n(.*?)```", doc, re.S)):
-    open("%s/%s.json" % (sys.argv[2], name), "w", encoding="utf-8").write(body)
-open(sys.argv[2] + "/commands", "w").write("".join(re.findall(r"```bash\n(.*?)```", doc, re.S)))
-PY
-out=$(petals system "$P/drafts/request.json" --brief "$P/drafts/brief.json" --write "$P/example" 2>&1); is "its example brief and direction build a brand" "$?" 0
-id=$(cat "$P/example/identity.md")
-t "an answer is kept in the owner's words" 'Mission \| Tell a beekeeper which hive to open today' "$id"
-t "a question nobody answered is undecided" 'Tagline \| undecided \|$' "$id"
-absent "and nothing generated stands in for it" 'undecided.*<!-- generated -->' "$id"
-said=$(python3 -B - "$DOC" petals/lib <<'PY'
+# ---- the design guide ----
+guide=$(cat "$GUIDE")
+absent "the guide holds no colour value" '#[0-9A-Fa-f]{3,8}\b|(rgba?|hsla?|oklch|oklab)\(' "$guide"
+is "and names no colour" "$(python3 -B - "$GUIDE" petals/lib <<'PY'
 import re, sys
 sys.path.insert(0, sys.argv[2])
-from petals import brand_writer, new_brand
-doc = open(sys.argv[1], encoding="utf-8").read()
-for field, choices in new_brand.CHOICES.items():
-    row = re.search(r"^\| `%s` \| (.*) \|$" % field, doc, re.M)
-    told = [w for w in re.findall(r"`([a-z]+)`", row.group(1))] if row else []
-    if told != choices:
-        print("%s: told %s, petals takes %s" % (field, told, choices))
-for field in list(new_brand.FIELDS) + list(new_brand.OPTIONAL) + list(brand_writer.BRIEF) + list(brand_writer.FOR_THE_CHOICE) + list(brand_writer.SAMPLE):
-    if '"%s"' % field not in doc and "`%s`" % field not in doc:
-        print("%s is never mentioned" % field)
+from petals import colour
+words = set(re.findall(r"[a-z]+", open(sys.argv[1], encoding="utf-8").read().lower()))
+print(" ".join(sorted(words & set(colour.NAMED))))
 PY
-)
-is "it tells every choice petals takes, and no other" "$said" ""
+)" ""
+t "it starts from the draw" '`draw\.txt`' "$guide"
+t "and leaves a DESIGN.md behind" '`DESIGN\.md`' "$guide"
 
 # ---- the commands, in order ----
-set_="$FX/directions/set"; logos="$FX/logo"; ran=0
+design() { # what an agent leaves in its folder
+  printf '<!doctype html><html lang="en"><title>%s</title><h1>%s</h1></html>\n' "$1" "$1" | tee "$R/designs/$1/index.html" > "$R/designs/$1/second.html"
+  echo 'body { margin: 0; }' > "$R/designs/$1/brand.css"
+  echo "# $1" > "$R/designs/$1/DESIGN.md"; cp "$FX/logo/fern.svg" "$R/designs/$1/mark.svg"; }
+ran=0
 while IFS= read -r line; do
-  line=${line//brief.json/$FX/directions/fernway.brief.json}
+  line=${line//<picked>/two}
   case "$line" in
-    "petals directions "*) line="$line --no-open"; line=${line/<one>/$set_/lantern}; line=${line/<two>/$set_/contour}; line=${line/<three>/$set_/dusk} ;;
-    "petals controls") line="$line --no-open" ;;
-    "petals system "*) line=${line/<picked>/$set_/lantern} ;;
-    "petals marks --use "*) line="${line/<picked>/$logos/fern} --font $logos/heading.ttf" ;;
-    "petals marks "*) line="$line --font $logos/heading.ttf --no-open"; line=${line/<one>/$logos/waymark}; line=${line/<two>/$logos/fern}; line=${line/<three>/$logos/stamp} ;;
+    "petals review --stop") ;;
+    "petals review "*) for w in one two three; do design "$w"; done; line="$line --no-open" ;;
+    "petals tokens"*) [ -f "$R/.brand/colors.md" ] || cp -R "$FX/brands/fernway/." "$R/.brand/" ;;
+    "petals marks --use "*) line="$line --font $FX/logo/heading.ttf" ;;
   esac
-  out=$(cd "$R" && bash -c "$line" 2>&1); ok "runs as written: ${line%% /*}" "$out"
+  out=$(cd "$R" && bash -c "$line" 2>&1); ok "runs as written: ${line%% --no-open*}" "$out"
+  case "$line" in "petals review designs"*) shown=$out ;; esac
   ran=$((ran+1))
-done < "$P/drafts/commands"
-holds "the recipe has its eight commands ($ran)" [ "$ran" -eq 8 ]
-holds "they end in a brand" [ -f "$R/.brand/tokens.css" ]
-holds "with controls" [ -f "$R/src/controls.css" ]
-holds "with a logo" [ -f "$R/.brand/assets/fernway-mark.svg" ]
-[ ! -e "$R/.petals-review" ]; ok "and leave no review behind"
+done < <(python3 -I -c 'import re, sys; print("".join(re.findall(r"```bash\n(.*?)```", open(sys.argv[1], encoding="utf-8").read(), re.S)), end="")' "$DOC")
+holds "the recipe has commands to run ($ran)" [ "$ran" -ge 6 ]
+t "the owner is shown the designs before there is a brand" 'http://127\.0\.0\.1:' "$shown"
+for w in one three; do holds "$w is put away" [ ! -e "$R/designs/$w" ]; done
+holds "the picked design stays beside the brand" [ -f "$R/.brand/reference/index.html" ]
+holds "with the draw it started from" [ -s "$R/.brand/reference/draw.txt" ]
+holds "and the owner's own words" [ -s "$R/.brand/reference/brief.md" ]
+holds "and gives the brand its mark" [ -f "$R/.brand/assets/fernway-mark.svg" ]
+[ ! -e "$R/.petals-review" ]; ok "no review is left behind"
+
+# ---- the draw ----
+a=$(petals draw); b=$(petals draw)
+t "a draw says it is chance" '[Bb]y chance' "$a"
+holds "two draws differ" [ "$a" != "$b" ]
 
 # ---- the way in ----
 skill=$(cat petals/SKILL.md)
