@@ -58,9 +58,10 @@ Each direction is a different answer to "what is this product to these people?".
 {
   "name": "Skep",
   "idea": "A field notebook that has been out in the rain.",
-  "key": {"hue": 95},
+  "key": {"hex": "#B5381E"},
+  "accent": {"hex": "#2F5D73"},
+  "page": {"day": "#D9DCC6", "night": "#1B2119"},
   "loudness": "quiet",
-  "neutrals": "warm",
   "contrast": "standard",
   "shape": "soft",
   "density": "roomy",
@@ -68,11 +69,12 @@ Each direction is a different answer to "what is this product to these people?".
 }
 ```
 
-| Field | Choices |
+| Field | What it takes |
 |---|---|
-| `key` | `{"hue": 0 to 360}`, or the owner's colour: `{"hex": "#…", "hold": "exact"}`, `"flexible"`, or `"bounded"` with `"within"`, how far it may move. A hue keeps its name: a yellow stays yellow, and words take the darker `primary-text` |
+| `key` | the main colour, any at all: `{"hex": "#…", "night": "#…"}`, or `{"hue": 0 to 360}` and petals finds the shade. The night may be left out, unless the day's colour looks dull there: a purple button on an orange page can be orange on purple. The owner's own colour also says how far it may move: `"hold": "exact"`, `"flexible"`, or `"bounded"` with `"within"`. A colour too light for words stays as it is, and words take the darker `primary-text`. |
+| `accent` | the second colour, any at all: `{"hex": "#…", "night": "#…"}` or `{"hue": 0 to 360}` |
+| `page` | the colour of the page itself, any at all: `{"day": "#…", "night": "#…"}`. The day may be dark. Without a night, petals makes one from the day |
 | `loudness` | `quiet`, `balanced`, `loud`: how strong the colours are and how big the headings get |
-| `neutrals` | `warm`, `neutral`, `cool` |
 | `idea` | one sentence the owner reads beside the page; it opens `DESIGN.md`. May be left out |
 | `text` | `standard`, or `large` for 18px body text when readers need it bigger. May be left out |
 | `contrast` | `standard`, or `high` when the audience needs it |
@@ -81,8 +83,9 @@ Each direction is a different answer to "what is this product to these people?".
 | `faces` | families from `data/fonts.tsv`, all under an open licence |
 
 - **Take the choice from the brief.** Be able to say, for each field, which answer led to it. A dashboard read all day and a festival poster do not share a density.
+- **Take the colours from the product.** There is no palette to pick from. Look at what this product is about: its material, its place, its hour of the day, the thing people hold in their hands. A page can be the green of a ledger, the pink of a racing paper or the blue-black of a night shift. petals works out the card, the lines, the words and the status colours around the three you choose, and keeps every word readable.
 - **Pick faces for this product.** The first families that come to mind are the ones every agent picks. Read down the table for the category you need and look at a few. Check that the face has the letters of the owner's language.
-- **Spread them.** Any two directions differ in at least two of loudness, neutrals, shape and density, have their own heading face, and have key colours nobody takes for each other.
+- **Spread them.** Any two directions differ in at least two of page, loudness, shape and density, have their own heading face, and have key colours nobody takes for each other.
 - **Say what each one calls to mind.** Look at the whole of it: the letters, the colours, the marks together. Name the first three things a stranger would think of, and drop a direction when one of them would hurt. A folk-tale brief once got a heavy blackletter face with deep red and near-black on warm paper. Each part had a reason, and the owner saw the Third Reich.
 - **Add no culture the brief does not name.** Where the owner lives, or their name, is no answer to a question. A tool for merging PDFs was once offered Norwegian names with a Norwegian feel; nobody had asked for one.
 - **Question the reflex.** A cream page, a serif heading and one muted colour is where agents end up unasked, and people have learned to spot it. Let a direction look like that only when an answer in the brief leads there.
@@ -94,7 +97,7 @@ Each direction is a different answer to "what is this product to these people?".
 petals directions <one>.json <two>.json <three>.json --brief brief.json
 ```
 
-It refuses a set whose directions are too alike, or too close to a project made lately, and says which. Change the idea, not one field until it passes. Then it opens the three pages in the owner's browser and prints the command that writes each one. A `LOOK` line names two colours people may take for one. Between an action and an error it is worth another hue; elsewhere a word or an icon is enough.
+It refuses a set whose directions are too alike, or too close to a project made lately, and says which. Change the idea, not one field until it passes. Then it opens the three pages in the owner's browser and prints the command that writes each one. A `LOOK` line names two colours people may take for one, or a colour that hardly shows on the page. Between an action and an error it is worth another colour; elsewhere a word or an icon is enough. A button that melts into the page needs another page, another colour or a border.
 
 Ask which one they would use. "None of these" is a useful answer: ask what is wrong with the nearest one, add that to the brief, and draft three new ones.
 

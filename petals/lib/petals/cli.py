@@ -447,10 +447,11 @@ def directions(argv, about):
 
 
 def _look_twice(made):
-    """Name the colours of each system that people may take for one."""
+    """Name the colours of each system that people may take for one, or not see on the page."""
     for label, system_ in made.items():
         for x in system_["look"]:
-            print("LOOK %s: %s and %s (%s) may be taken for one colour: %.1f" % (label, *x["roles"], x["theme"], x["apart"]))
+            print(("LOOK %s: %s and %s (%s) may be taken for one colour: %.1f" if x["roles"][1] != "bg" else "LOOK %s: %s hardly shows on %s (%s): %.1f")
+                  % (label, *x["roles"], x["theme"], x["apart"]))
 
 
 def system(argv, about):

@@ -6,10 +6,11 @@ Two directions are too alike when
   - they set headings in one face, unless the owner settled on that face
   - a person may take their key colours for one (colour.ALIKE), unless both
     hold the owner's own colour
-  - fewer than two of loudness, neutrals, shape and density differ: one
-    design in another colour is no second option
+  - fewer than two of page, loudness, shape and density differ: one design in
+    another key colour is no second option. Pages differ when nobody would take
+    one for the other; two near-white pages are one page
 A recent project is too close when it has the same heading face, or a key
-colour like it with fewer than two of the four choices apart. Colour alone is
+colour like it with fewer than two of those four apart. Colour alone is
 not held against a new project: twenty projects would use up every hue.
 """
 import json
@@ -17,7 +18,7 @@ import json
 from . import colour
 
 KEPT = 20
-CHOICES = ("loudness", "neutrals", "shape", "density")
+CHOICES = ("page", "loudness", "shape", "density")
 APART = 2  # how many of CHOICES must differ; a dial, judged by the kill test
 
 
@@ -28,8 +29,8 @@ class HistoryError(Exception):
 def record(system):
     """What the history keeps of a system."""
     asked = system["request"]
-    return {"name": system["name"], "primary": system["light"]["primary"], "seed": asked["key"].get("hex", ""), "heading": system["faces"]["heading"]["family"],
-            **{c: asked[c] for c in CHOICES}}
+    return {"name": system["name"], "primary": system["light"]["primary"], "seed": asked["key"]["hex"] if "hold" in asked["key"] else "", "heading": system["faces"]["heading"]["family"],
+            **{c: asked[c] for c in CHOICES if c != "page"}, "page": system["light"]["bg"]}
 
 
 def parse_history(text):
@@ -49,7 +50,7 @@ def remember(history, system):
 
 def _same_choices(a, b):
     """The choices two directions share, when too few differ; else none."""
-    shared = [c for c in CHOICES if a[c] == b[c]]
+    shared = [c for c in CHOICES if (colour.apart(a[c], b[c]) < colour.ALIKE if c == "page" else a[c] == b[c])]
     return shared if len(CHOICES) - len(shared) < APART else []
 
 

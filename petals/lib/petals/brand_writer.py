@@ -158,7 +158,7 @@ def _prepared(name, form, system):
         "DESIGN.md": [("- {{DONT_1}}\n", "- {{NEVER_1}}\n- {{DONT_1}}\n"), ("| Wide | {{BP_WIDE}} | {{LAYOUT_WIDE}} | {{COLS_WIDE}} |\n", "")],
         "layout.md": [('State the rule if the scale is generative (e.g. "multiples of 4px").', "Every step is a multiple of 4px." + MARK)],
         "components.md": [("State the shadow colour policy (for example ink-tinted, never pure black)\nand the full CSS value of each recipe.",
-                           "Shadows are tinted with the text colour by day and with the background by night, never pure black." + MARK),
+                           "Shadows take the tint of the text on a light page and of the background on a dark one, never pure black." + MARK),
                           ("| Token | Value | Usage |\n|-------|-------|-------|\n| shadow-rest", "| Token | Value | Night | Usage |\n|-------|-------|-------|-------|\n| shadow-rest"),
                           ] + [("{{SHADOW_%s}} |" % n, "{{SHADOW_%s}} | {{SHADOW_%s_NIGHT}} |" % (n, n)) for n in ("REST", "LIFT", "FLOAT")],
         "typography.md": [("< {{BP_MOBILE}}", "< {{BP_TABLET}}")] + [
@@ -219,9 +219,11 @@ def _values(system):
     head, body, code = faces["heading"], faces["body"], faces["code"]
     strong = body["weights"][-1]
     words = "primary-text" if "primary-text" in light else "primary"
+    classes = {p["class"] for p in system["pairs"] if p["fg"] == "accent"}
+    accent = next(c for c in ("decorative", "large", "reading") if c in classes)  # what it can do on every page
     use = {
         "primary": "The one main action on a screen, links and selected states" if words == "primary" else "Fills and marks; words take Primary text",
-        "accent": "The one thing to look at that is not an action; type from 24px, marks and fills",
+        "accent": "The one thing to look at that is not an action; " + {"decorative": "marks and fills, never words", "large": "type from 24px, marks and fills", "reading": "words, marks and fills"}[accent],
         "text": "Headings and body", "text-soft": "Secondary copy and captions", "bg": "Page background", "surface": "Cards and panels", "border": "Dividers and outlines",
         "error": "Something failed or will be lost", "success": "Something worked", "warning": "Something needs care", "info": "Something to know",
     }
@@ -233,7 +235,7 @@ def _values(system):
     pairs = {(system[p["theme"]][p["fg"]], system[p["theme"]][p["bg"]]): p for p in system["pairs"]}
     out.update(FG_NAME=[_title(p["fg"]) for p in pairs.values()], BG_NAME=[_title(p["bg"]) for p in pairs.values()], FG_HEX=[fg for fg, _ in pairs], BG_HEX=[bg for _, bg in pairs],
                RATIO=["%.2f" % p["ratio"] for p in pairs.values()], CLASS=[p["class"] for p in pairs.values()])
-    out["FORBIDDEN_COMBO"] = ["Text in a status colour on a fill of another status colour", "Accent text under 24px"]
+    out["FORBIDDEN_COMBO"] = ["Text in a status colour on a fill of another status colour", *{"decorative": ["Words in the accent"], "large": ["Accent text under 24px"], "reading": []}[accent]]
     # type
     for key, face in (("HEADING", head), ("BODY", body), ("CODE", code)):
         out.update({"FONT_" + key: face["family"], "FONT_%s_WEIGHTS" % key: ", ".join(map(str, face["weights"])), "FONT_%s_STYLES" % key: "normal, italic" if face["italic"] else "normal",
@@ -299,7 +301,7 @@ def _owned(system, brief, chosen):
         out["NEVER"] = brief["never"]
     if "idea" in system["request"]:
         out["VISUAL_THEME"] = system["request"]["idea"]
-    key = system["request"]["key"]
+    key = system["request"]["key"] if "hold" in system["request"]["key"] else {}  # without a hold the colour is petals' choice
     for theme, blank in (("light", "COLOR_PRIMARY_HEX"), ("dark", "PRIMARY_DARK")):
         if key.get("hex") == system[theme]["primary"]:
             out.update({blank: key["hex"]})
@@ -336,7 +338,8 @@ def _receipt(system, brief):
     asked = dict(system["request"], faces={role: face["family"] for role, face in system["faces"].items()})
     lines += ["", "## Direction", "", "```json", json.dumps(asked, indent=2, ensure_ascii=False), "```", "", "## Look at these", ""]
     lines += ["- %s and %s, %s theme, measure %.1f; under %d people may take two colours for one. Show an icon, a mark or a word with them."
-              % (*x["roles"], x["theme"], x["apart"], colour.ALIKE) for x in system["look"]] or ["- No two roles measure as look-alikes."]
+              % (*x["roles"], x["theme"], x["apart"], colour.ALIKE) if x["roles"][1] != "bg" else
+              "- %s hardly shows on the page, %s theme, measure %.1f. Give a fill in it a border in Text." % (x["roles"][0], x["theme"], x["apart"]) for x in system["look"]] or ["- No two roles measure as look-alikes."]
     lines += ["", "## Values", "", "| Role | Theme | From | To | Why |", "|---|---|---|---|---|"]
     lines += ["| %s | %s | %s | %s | %s |" % (x["role"], x["theme"] or "both", x["from"] or "", x["to"] or "", x["why"]) for x in system["receipt"]]
     return "\n".join(lines) + "\n"

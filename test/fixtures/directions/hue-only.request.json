@@ -1,1 +1,1 @@
-{"name": "fernway", "key": {"hue": 160}, "loudness": "quiet", "neutrals": "cool", "contrast": "standard", "shape": "soft", "density": "compact", "faces": {"heading": "Newsreader", "body": "Public Sans", "code": "Spline Sans Mono"}}
+{"name": "fernway", "key": {"hue": 160}, "accent": {"hue": 330}, "page": {"day": "#CFE3D4"}, "loudness": "quiet", "contrast": "standard", "shape": "soft", "density": "compact", "faces": {"heading": "Newsreader", "body": "Public Sans", "code": "Spline Sans Mono"}}

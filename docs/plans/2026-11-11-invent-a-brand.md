@@ -87,13 +87,14 @@ design:
 
 - a key colour: the owner's own, marked exact, bounded or flexible (the
   palette approach agreed on #5), or one the agent picks for the brief;
-- how loud the palette is, the temperature of its neutrals and its contrast
-  level;
+- the page's own colour and a second colour, any at all
+  ([D-18](../decisions.md));
+- how loud the palette is, and its contrast level;
 - a heading face and a body face, from open-licensed families;
 - the shape (sharp, soft or round) and the density (compact or roomy).
 
-A script turns each request into a full system: tints and shades, light and
-dark neutrals, status colours with contrast floors in both themes, and the
+A script turns each request into a full system: card, lines and ink around the
+page's colour by day and by night, status colours with contrast floors in both themes, and the
 type, spacing, radius and motion scales.
 
 The same script refuses a set that is too alike (key colours too close, the

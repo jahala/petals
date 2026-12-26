@@ -7,6 +7,7 @@
 #   - an exact seed comes back unchanged, and a seed too light for words gets
 #     a primary-text shade and an on-primary colour, named in the receipt;
 #   - a bounded seed moves no further than its stated CIEDE2000 distance;
+#   - the page, the main colour and the second colour are the request's own;
 #   - every two roles a person may take for one colour are listed under look;
 #   - the same request prints the same bytes;
 #   - a bad request exits 2 with one line naming the field;
@@ -138,16 +139,23 @@ for rpath in sorted(glob.glob(os.path.join(fx, "*.request.json"))):
         + [(s, "primary") for s in STATUS]
     if "primary-text" in sysm["light"]:
         apart += [("primary-text", "accent")] + [(s, "primary-text") for s in STATUS]
-    apart += [(s, "accent") for s in STATUS]
+    apart += [(s, "accent") for s in STATUS] + [("primary", "bg"), ("accent", "bg")]
     close = {(t, frozenset((a, b))) for t in themes for a, b in apart if colour.apart(sysm[t][a], sysm[t][b]) < alike}
     named = {(e["theme"], frozenset(e["roles"])) for e in sysm.get("look", [("missing",)])}
     ok(close == named, "%s: look lists every two roles closer than %s, and no others" % (base, alike), [str(x) for x in close ^ named])
 
-    # the seed and its hold
+    # what the request chose, it gets
     key = req["key"]
+    asked = [("light", "bg", req["page"]["day"]), ("dark", "bg", req["page"].get("night", sysm["dark"]["bg"]))]
+    asked += [(t, role, req[field].get("night", req[field]["hex"]) if t == "dark" else req[field]["hex"]) for t in themes for role, field in (("accent", "accent"), ("primary", "key"))
+              if "hex" in req[field] and (req[field].get("hold") == "exact" or "hold" not in req[field] and (t == "light" or "night" in req[field] or colour.apart(req[field]["hex"], sysm["dark"]["bg"]) >= alike))]
+    changed = ["%s %s: asked %s, got %s" % (t, r, want, sysm[t][r]) for t, r, want in asked if sysm[t][r] != want]
+    ok(not changed, "%s: the page and the colours are the ones the request names" % base, changed)
+
+    # the seed and its hold
     receipt = sysm.get("receipt", [])
     text = json.dumps(receipt)
-    if "hex" in key:
+    if "hold" in key:
         seed = key["hex"].upper()
         ok(seed in text and key["hold"] in text, "%s: the receipt records the seed and its hold" % base)
         if key["hold"] == "exact":
@@ -188,7 +196,7 @@ PY
 fails=$((fails + $?))
 
 # 3. a bad request exits 2 with one line naming the field
-GOOD='"loudness": "quiet", "neutrals": "warm", "contrast": "standard", "shape": "soft", "density": "roomy", "faces": {"heading": "Lora", "body": "Figtree", "code": "Space Mono"}'
+GOOD='"loudness": "quiet", "accent": {"hue": 220}, "page": {"day": "#FFFFFF"}, "contrast": "standard", "shape": "soft", "density": "roomy", "faces": {"heading": "Lora", "body": "Figtree", "code": "Space Mono"}'
 bad() {
   printf '%s\n' "$2" > "$P/bad.json"
   "$PETALS" system "$P/bad.json" > "$P/bad.out" 2> "$P/bad.err"; code=$?
@@ -209,7 +217,7 @@ The Doorman Fallacy|--thedoormanfallacy-
 Blåbærtrøst|--blabaertrost-
 NAMES
 bad loudness "{\"name\": \"q\", \"key\": {\"hue\": 40}, \"loudness\": \"medium\", ${GOOD#*, }}" "an unknown loudness"
-bad density "{\"name\": \"q\", \"key\": {\"hue\": 40}, \"loudness\": \"quiet\", \"neutrals\": \"warm\", \"contrast\": \"standard\", \"shape\": \"soft\"}" "no density"
+bad density "{\"name\": \"q\", \"key\": {\"hue\": 40}, \"accent\": {\"hue\": 220}, \"page\": {\"day\": \"#FFFFFF\"}, \"loudness\": \"quiet\", \"contrast\": \"standard\", \"shape\": \"soft\"}" "no density"
 bad key.within "{\"name\": \"q\", \"key\": {\"hex\": \"#336699\", \"hold\": \"bounded\"}, $GOOD}" "a bounded hold and no distance"
 bad key.within "{\"name\": \"q\", \"key\": {\"hex\": \"#336699\", \"hold\": \"exact\", \"within\": 4}, $GOOD}" "a distance on an exact hold"
 bad key.hold "{\"name\": \"q\", \"key\": {\"hex\": \"#336699\", \"hold\": \"loose\"}, $GOOD}" "an unknown hold"
@@ -218,6 +226,9 @@ bad key.hue "{\"name\": \"q\", \"key\": {\"hue\": 400}, $GOOD}" "a hue past 360"
 bad key "{\"name\": \"q\", \"key\": {\"hue\": 40, \"hex\": \"#336699\", \"hold\": \"exact\"}, $GOOD}" "both a hue and a hex"
 bad faces "{\"name\": \"q\", \"key\": {\"hue\": 40}, ${GOOD%, \"faces\"*}, \"faces\": {\"heading\": \"Lora\"}}" "a face missing"
 bad faces.body "{\"name\": \"q\", \"key\": {\"hue\": 40}, ${GOOD/Figtree/Helvetica Now}}" "a family that is not open-licensed"
+bad page "{\"name\": \"q\", \"key\": {\"hue\": 40}, ${GOOD/\"day\"/\"night\"}}" "a night page and no day"
+bad page.day "{\"name\": \"q\", \"key\": {\"hue\": 40}, ${GOOD/\#FFFFFF/warm}}" "a page that is no colour"
+bad accent.hue "{\"name\": \"q\", \"key\": {\"hue\": 40}, ${GOOD/220/720}}" "a second colour past 360"
 bad fonts "{\"name\": \"q\", \"key\": {\"hue\": 40}, \"fonts\": \"serif\", $GOOD}" "a field the request does not have"
 bad request "{\"name\": \"q\"," "broken JSON"
 

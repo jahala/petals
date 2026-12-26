@@ -172,7 +172,7 @@ def page(system, brief, tokens):
     css = _CSS.replace("WEIGHT", str(system["faces"]["heading"]["weights"][0])).replace("STRONG", str(system["faces"]["body"]["weights"][-1]))
     css = css.replace("BUTTON", "var(--p-text-body)" if on_fill == "reading" else "var(--p-text-h2)").replace("FOCUS", "primary-text" if "primary-text" in light else "primary")
     css += ".as-h1 { font-size: var(--p-text-h1); line-height: var(--p-leading-h1); }\n.cards-top { margin-top: var(--p-space-xl); }\n"
-    alike = ["%s and %s, %s" % (_CALLED.get(a, a), _CALLED.get(b, b), "by day" if x["theme"] == "light" else "by night") for x in system["look"] for a, b in [x["roles"]]]
+    alike = ["%s and %s, %s" % (_CALLED.get(a, a), _CALLED.get(b, b), "by day" if x["theme"] == "light" else "by night") for x in system["look"] for a, b in [x["roles"]] if b != "bg"]
     notes = '<h3 class="cards-top">Colours to look at twice</h3><p class="reading soft">Some people may take these for one colour, so a page says the difference with a word or an icon too.</p><ul class="notes small">%s</ul>' % "".join(
         "<li>%s</li>" % a.capitalize() for a in alike) if alike else ""
     body = """<header class="hero%s"><div class="wrap"><p class="name">%s</p><div class="split">
@@ -195,8 +195,8 @@ def board(name, systems):
     parts = []
     for label, system in systems.items():
         asked, faces = system["request"], system["faces"]
-        parts.append('<div class="about"><h2>%s</h2>%s<p>Headings in %s, text in %s. A %s palette with %s greys, %s corners and a %s layout.</p><a href="%s.html">Open the whole page</a></div>\n<iframe src="%s.html" title="%s"></iframe>'
-                     % (_e(label), "<p class=\"idea\">%s</p>" % _e(asked["idea"]) if "idea" in asked else "", _e(faces["heading"]["family"]), _e(faces["body"]["family"]), asked["loudness"], asked["neutrals"], asked["shape"], asked["density"], _e(label), _e(label), _e(label)))
+        parts.append('<div class="about"><h2>%s</h2>%s<p>Headings in %s, text in %s. A %s palette, %s corners and a %s layout.</p><a href="%s.html">Open the whole page</a></div>\n<iframe src="%s.html" title="%s"></iframe>'
+                     % (_e(label), "<p class=\"idea\">%s</p>" % _e(asked["idea"]) if "idea" in asked else "", _e(faces["heading"]["family"]), _e(faces["body"]["family"]), asked["loudness"], asked["shape"], asked["density"], _e(label), _e(label), _e(label)))
     return _BOARD % {"name": _e(name), "directions": "\n".join(parts)}
 
 
