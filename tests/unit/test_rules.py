@@ -156,6 +156,11 @@ class Shadows(unittest.TestCase):
         self.assertEqual(judge("p.html", page % (linked, "4px"), by=by), [], "a name the linked stylesheet gives cannot be judged")
         self.assertEqual(judge("p.html", page % (linked, "5px"), by=by), off, "its shape can")
 
+    def test_a_tint_outside_srgb(self):  # 152
+        found = findings("p.css", ".a{box-shadow:inset 0 1px 0 oklch(0.98 0.06 95)}")
+        self.assertIn("surface/shadow", [f.rule for f in found])
+        self.assertTrue(any("outside sRGB" in f.message for f in found))
+
 
 class Typography(unittest.TestCase):
     def test_a_system_face_has_every_weight(self):  # 66
@@ -405,6 +410,17 @@ class Content(unittest.TestCase):
         self.assertEqual(judge("p.html", '<a href="mailto:name@example.com">Write</a>'), ["error content/dummy-contact 1"])
         self.assertEqual(judge("p.html", "<p>name@example.com</p>"), ["error content/dummy-contact 1"])
         self.assertEqual(judge("p.html", '<label>To <input placeholder="Your text here"></label>'), ["error content/placeholder 1"])
+
+    def test_words_may_give_an_example(self):  # 152
+        for words in ("It needs an @ and an ending, like name@example.com.", "Such as name@example.com", "Write it out (e.g. name@example.com)"):
+            self.assertEqual(judge("p.html", "<p>%s</p>" % words), [], words)
+            self.assertEqual(judge("p.js", "say('%s')" % words), [], words)
+        self.assertEqual(judge("p.html", "<p>People like to write to name@example.com</p>"), ["error content/dummy-contact 1"])
+
+    def test_words_that_wait_for_someone(self):  # 152
+        for words in ("[name goes here]", "[Address to be decided]", "[TBD]"):
+            self.assertEqual(judge("p.html", "<p>%s</p>" % words), ["error content/placeholder 1"], words)
+        self.assertEqual(judge("p.html", "<p>He said it [the road] was closed, and goes here [1].</p>"), [])
 
 
 class Voice(unittest.TestCase):

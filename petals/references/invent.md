@@ -62,6 +62,8 @@ Open every page at 1440 and 320 pixels wide, and do on it what a visitor came fo
 - **What it calls to mind.** Look at the letters, the colours and the mark together, and name the first three things a stranger would think of. Set a design aside when one of them would hurt. A folk-tale project once got a heavy blackletter with deep red and near-black on warm paper. Each part had a reason, and the owner saw the Third Reich.
 - **No culture the brief does not name.** Where the owner lives, or their name, is no answer to a question. A tool for merging PDFs was once offered with a Norwegian feel; nobody had asked for one.
 - **What is fixed is kept**, and what the owner fears is nowhere in it.
+- **What it says is true.** Hold every sentence about the project against the project's own records, and the lines in `material/README.md` with them: a wrong label there becomes a wrong sentence on the page.
+- **What the law keeps for others.** Coats of arms, police and rescue emblems, and makers' badges come off the pictures before anyone outside sees them.
 - **What it made up.** Prices, dates, promises and people are examples until the owner says otherwise. Have the list ready.
 
 Send a fault back to the agent that made it, as what a visitor would trip over, and never as a solution. A design with a fault you can't get out is replaced with a new agent and a new draw.
@@ -72,7 +74,9 @@ Send a fault back to the agent that made it, as what a visitor would trip over, 
 petals review designs/one/index.html --note "one" designs/two/index.html --note "two" designs/three/index.html --note "three"
 ```
 
-Give each note the design's own idea in a sentence, from its `DESIGN.md`. Ask which one they would use. "None of these" is a useful answer: ask what is wrong with the nearest one, add it to the brief in their words, and start three new agents with new draws. A wish about the one they picked goes back to the agent that made it.
+Give each note the design's own idea in a sentence, from its `DESIGN.md`. Ask which one they would use. "None of these" is a useful answer: ask what is wrong with the nearest one, add it to the brief in their words, and start three new agents with new draws. 
+
+A wish about the one they picked goes to a new agent, because the one that made it is gone. Copy the picked folder to `designs/<picked>-2`, and give the agent that folder, the brief, the material, and `wishes.md`: the owner's own words, and what a visitor stumbles over on the pages. Name the stumble and never a solution. Show the result beside the one before it, until the owner would put it out.
 
 ## 6. Write the brand
 
@@ -87,6 +91,8 @@ trash designs
 ```
 
 The third move is for a project with pictures of its own. Put the ones its pages don't show in the trash.
+
+When the pages go straight into the product, that is their home, and no copy goes into `.brand/`. Name the product's files wherever this guide says `.brand/reference/`.
 
 Then write `.brand/` from it with `references/extraction-guide.md`, sections 5 to 8. Its pages and its `DESIGN.md` are the source, so nearly every value is stated somewhere. Take each from the pages where the two differ.
 

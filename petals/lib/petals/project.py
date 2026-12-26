@@ -19,13 +19,14 @@ class CannotJudge(Exception):
 
 
 def find_root(start):
-    """The nearest folder, walking up, that holds .petalsrc or .brand/, or None."""
+    """The nearest folder, walking up, that holds .petalsrc or .brand/, or None.
+    The walk ends with the repository: the brand around it is another project's."""
     here = os.path.abspath(start)
     while True:
         if os.path.isfile(os.path.join(here, RC)) or os.path.isdir(os.path.join(here, FOLDER)):
             return here
         above = os.path.dirname(here)
-        if above == here:
+        if above == here or os.path.exists(os.path.join(here, ".git")):
             return None
         here = above
 

@@ -92,7 +92,8 @@ def as_motion(text):
 def shadow(text, root=16):
     """The layers of a box-shadow, or None when it is not one written out in
     full. Two spellings of one shadow give equal layers. A tint given by name,
-    var(--x), stays that name."""
+    var(--x), stays that name, and one outside sRGB, which has no hex, stays as
+    it is written."""
     layers = []
     for part in css.split_list(text.replace("!important", "")):
         found = [m for m in (_NAMED_TINT.search(part), colour.FUNCTION.search(part), colour.HEX.search(part)) if m]
@@ -107,7 +108,7 @@ def shadow(text, root=16):
         if not 2 <= len(sizes) <= 4 or None in sizes:
             return None
         layers.append(Layer(inset, tuple(sizes + [0.0] * (4 - len(sizes))),
-                            (tint.hex, round(tint.alpha, 3)) if tint else None))
+                            (tint.hex or css.one_line(found[0].group(0)), round(tint.alpha, 3)) if tint else None))
     return tuple(layers) or None
 
 
