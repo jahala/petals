@@ -6,11 +6,11 @@
     "gate",
     "capability"
   ],
-  "version": "0.8.0",
+  "version": "0.8.1",
   "install": {
     "git": {
       "url": "https://github.com/jahala/petals",
-      "rev": "714304db9b57be291210c970adf40337c128816c"
+      "rev": "87f2cda6aebf84ee33c1489831cbe902cdbe1d32"
     }
   },
   "faces": {
