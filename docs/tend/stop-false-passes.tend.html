@@ -2,11 +2,11 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>stop-false-passes</title>
+<title>stop-false-passes · garden</title>
 <link rel="stylesheet" href="loop.css">
 <body>
 <script type="text/markdown" id="loop">
-# stop-false-passes: the check says what the README promises
+# The check says what the README promises
 **Goal.** A page that breaks the brand fails the check. Today all five live bed pages loaded the wrong heading face for nine days and each passed with 0 errors. Phase 1 of the roadmap.
 
 ## Tests
@@ -20,7 +20,7 @@
 - [x] (code) Correctly lowercase product names pass silently and only a capitalised one warns (issue #3) · tests/check.spec.sh @237e18672945e6 · by cli
 - [x] (code) A stroke width or shadow recipe outside the surface tokens warns · tests/surface-tokens.spec.sh · reads: petals/lib/petals/, test/fixtures/brand-plotplot-v1.9.0/ @437574abe1c0c8 · by cli
 - [x] (code) petals check --format sarif writes SARIF 2.1.0 with one result per finding · tests/sarif.spec.sh · reads: petals/lib/petals/, test/fixtures/check/, test/fixtures/fonts/bed-tilth.html, test/fixtures/garden/, test/fixtures/brand-plotplot-v1.9.0/, test/fixtures/brand-plotplot-v2.0.0/ @04682b5e830eb9 · by cli
-- [x] (code) Skill lint passes only when the description is present, the name matches its directory, and the skill is named in the always-on text · tests/skill-lint.spec.sh · reads: petals/lib/petals/, petals/SKILL.md, AGENTS.md @69d7cb9d06d2e7 · by cli
+- [x] (code) Skill lint passes only when the description is present, the name matches its directory, and the skill is named in the always-on text · tests/skill-lint.spec.sh · reads: petals/lib/petals/, petals/SKILL.md, AGENTS.md @69d7cb9b82766b · by cli
 - [x] (code) A hand-built control page carrying one known violation per rule fails on every one of them · tests/control-page.spec.sh · reads: petals/lib/petals/, test/fixtures/control/, test/fixtures/brand-plotplot-v1.9.0/ @7604c029fd37d7 · by cli
 - [x] (code) The spacing rule judges only spacing declaration values, so a radius, width or font size on the same line is never reported as spacing · tests/spacing-scope.spec.sh @6fcb6f9e25e494 · by cli
 - [x] (code) In a markdown file, fenced code blocks and inline code are quoted output that no rule judges, and the prose around them keeps its line numbers · tests/markdown-quoted.spec.sh @34bfb5cf5cf409 · by cli

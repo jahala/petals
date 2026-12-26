@@ -2,7 +2,7 @@
 
 petals carries a brand into what coding agents build, and checks what came out. It has two halves: a skill, which is markdown an agent reads before it builds, and a command, `petals`, which judges the result with fixed rules and no model. It needs python3 (3.9 or later) and git, and nothing else.
 
-What petals should become is in [the roadmap](plans/2026-11-05-petals-roadmap.md). Each capability and its evidence is on the map in `docs/tend2/`. Why things are as they are is in [decisions.md](decisions.md), and how we work is in [engineering.md](engineering.md).
+What petals should become is in [the roadmap](plans/2026-11-05-petals-roadmap.md). Each capability and its evidence is on the map in `docs/tend/`. Why things are as they are is in [decisions.md](decisions.md), and how we work is in [engineering.md](engineering.md).
 
 ## Principles
 

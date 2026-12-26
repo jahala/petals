@@ -31,7 +31,7 @@ Write the failing test first. An issue's own example is the best test there is.
 - The commit body says why.
 - A change that makes a doc wrong fixes the doc.
 - A decision that would be costly to reopen gets an entry in [decisions.md](decisions.md).
-- The map in `docs/tend2/` records what each capability is held to. Only `tend2 verify` marks a check as passed.
+- The map in `docs/tend/` records what each capability is held to. Only `tend verify` marks a check as passed.
 - Until petals has users, replacing something means deleting the old one in the same pull request.
 - GitHub's [terms for Actions](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features) allow testing and publishing this repository's own code, and nothing else. So no workflow runs on a timer, answers issues or watches a site. Push finished work instead of every step, because each push starts a run. When a run hangs in GitHub's queue, cancel it; an empty commit only adds another.
 
