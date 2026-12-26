@@ -7,8 +7,15 @@
       "hex": "#2B59C3",
       "hold": "flexible"
     },
+    "accent": {
+      "hex": "#8C2F00",
+      "night": "#FFB38A"
+    },
+    "page": {
+      "day": "#FFFFFF",
+      "night": "#000000"
+    },
     "loudness": "balanced",
-    "neutrals": "neutral",
     "contrast": "high",
     "shape": "sharp",
     "density": "compact",
@@ -44,15 +51,15 @@
         "primary",
         "info"
       ],
-      "apart": 17.3
+      "apart": 16.9
     },
     {
       "theme": "light",
       "roles": [
-        "error",
-        "warning"
+        "accent",
+        "error"
       ],
-      "apart": 18.9
+      "apart": 12.2
     },
     {
       "theme": "dark",
@@ -60,7 +67,15 @@
         "primary",
         "info"
       ],
-      "apart": 14.7
+      "apart": 18.4
+    },
+    {
+      "theme": "dark",
+      "roles": [
+        "accent",
+        "error"
+      ],
+      "apart": 16.5
     },
     {
       "theme": "dark",
@@ -68,43 +83,35 @@
         "accent",
         "warning"
       ],
-      "apart": 13.0
-    },
-    {
-      "theme": "dark",
-      "roles": [
-        "error",
-        "warning"
-      ],
-      "apart": 16.0
+      "apart": 18.1
     }
   ],
   "light": {
-    "primary": "#1C48B1",
-    "on-primary": "#FAFAFA",
-    "accent": "#8C6700",
+    "primary": "#1F4BB4",
+    "on-primary": "#FFFFFF",
+    "accent": "#8C2F00",
     "text": "#222222",
-    "text-soft": "#505050",
-    "bg": "#FAFAFA",
-    "surface": "#F0F0F0",
-    "border": "#D4D4D4",
-    "error": "#8F3026",
-    "success": "#0F5E13",
-    "warning": "#5C3100",
-    "info": "#003E64"
+    "text-soft": "#535353",
+    "bg": "#FFFFFF",
+    "surface": "#F5F5F5",
+    "border": "#D6D6D6",
+    "error": "#92323D",
+    "success": "#136116",
+    "warning": "#6B4F00",
+    "info": "#004169"
   },
   "dark": {
-    "primary": "#79A5FF",
-    "on-primary": "#121212",
-    "accent": "#CFA448",
+    "primary": "#6A9AFF",
+    "on-primary": "#000000",
+    "accent": "#FFB38A",
     "text": "#EBEBEB",
     "text-soft": "#B1B1B1",
-    "bg": "#121212",
-    "surface": "#1C1C1C",
-    "border": "#3A3A3A",
-    "error": "#F2897A",
+    "bg": "#000000",
+    "surface": "#0F0F0F",
+    "border": "#2A2A2A",
+    "error": "#F1878D",
     "success": "#76C074",
-    "warning": "#FFB06B",
+    "warning": "#D0A43A",
     "info": "#8DCBFF"
   },
   "pairs": [
@@ -113,44 +120,58 @@
       "bg": "bg",
       "theme": "light",
       "class": "reading",
-      "ratio": 15.24
+      "ratio": 15.91
     },
     {
       "fg": "text",
       "bg": "surface",
       "theme": "light",
       "class": "reading",
-      "ratio": 13.96
+      "ratio": 14.59
     },
     {
       "fg": "text-soft",
       "bg": "bg",
       "theme": "light",
       "class": "reading",
-      "ratio": 7.73
+      "ratio": 7.69
     },
     {
       "fg": "text-soft",
-      "bg": "surface",
-      "theme": "light",
-      "class": "reading",
-      "ratio": 7.08
-    },
-    {
-      "fg": "primary",
-      "bg": "bg",
-      "theme": "light",
-      "class": "reading",
-      "ratio": 7.71
-    },
-    {
-      "fg": "primary",
       "bg": "surface",
       "theme": "light",
       "class": "reading",
       "ratio": 7.06
     },
     {
+      "fg": "primary",
+      "bg": "bg",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 7.71
+    },
+    {
+      "fg": "primary",
+      "bg": "surface",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 7.07
+    },
+    {
+      "fg": "accent",
+      "bg": "bg",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 8.33
+    },
+    {
+      "fg": "accent",
+      "bg": "surface",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 7.64
+    },
+    {
       "fg": "on-primary",
       "bg": "primary",
       "theme": "light",
@@ -158,109 +179,95 @@
       "ratio": 7.71
     },
     {
-      "fg": "accent",
-      "bg": "bg",
-      "theme": "light",
-      "class": "large",
-      "ratio": 4.96
-    },
-    {
-      "fg": "accent",
-      "bg": "surface",
-      "theme": "light",
-      "class": "large",
-      "ratio": 4.54
-    },
-    {
       "fg": "error",
-      "bg": "bg",
-      "theme": "light",
-      "class": "reading",
-      "ratio": 7.68
-    },
-    {
-      "fg": "error",
-      "bg": "surface",
-      "theme": "light",
-      "class": "reading",
-      "ratio": 7.04
-    },
-    {
-      "fg": "success",
       "bg": "bg",
       "theme": "light",
       "class": "reading",
       "ratio": 7.65
     },
     {
+      "fg": "error",
+      "bg": "surface",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 7.02
+    },
+    {
+      "fg": "success",
+      "bg": "bg",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 7.64
+    },
+    {
       "fg": "success",
       "bg": "surface",
       "theme": "light",
       "class": "reading",
-      "ratio": 7.0
+      "ratio": 7.01
     },
     {
       "fg": "warning",
       "bg": "bg",
       "theme": "light",
       "class": "reading",
-      "ratio": 10.62
+      "ratio": 7.65
     },
     {
       "fg": "warning",
       "bg": "surface",
       "theme": "light",
       "class": "reading",
-      "ratio": 9.73
+      "ratio": 7.02
     },
     {
       "fg": "info",
       "bg": "bg",
       "theme": "light",
       "class": "reading",
-      "ratio": 10.74
+      "ratio": 10.71
     },
     {
       "fg": "info",
       "bg": "surface",
       "theme": "light",
       "class": "reading",
-      "ratio": 9.84
+      "ratio": 9.83
     },
     {
       "fg": "text",
       "bg": "bg",
       "theme": "dark",
       "class": "reading",
-      "ratio": 15.71
+      "ratio": 17.62
     },
     {
       "fg": "text",
       "bg": "surface",
       "theme": "dark",
       "class": "reading",
-      "ratio": 14.3
+      "ratio": 16.08
     },
     {
       "fg": "text-soft",
       "bg": "bg",
       "theme": "dark",
       "class": "reading",
-      "ratio": 8.74
+      "ratio": 9.79
     },
     {
       "fg": "text-soft",
       "bg": "surface",
       "theme": "dark",
       "class": "reading",
-      "ratio": 7.95
+      "ratio": 8.94
     },
     {
       "fg": "primary",
       "bg": "bg",
       "theme": "dark",
       "class": "reading",
-      "ratio": 7.71
+      "ratio": 7.68
     },
     {
       "fg": "primary",
@@ -268,83 +275,83 @@
       "theme": "dark",
       "class": "reading",
       "ratio": 7.01
+    },
+    {
+      "fg": "accent",
+      "bg": "bg",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 12.07
+    },
+    {
+      "fg": "accent",
+      "bg": "surface",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 11.01
     },
     {
       "fg": "on-primary",
       "bg": "primary",
       "theme": "dark",
       "class": "reading",
-      "ratio": 7.71
-    },
-    {
-      "fg": "accent",
-      "bg": "bg",
-      "theme": "dark",
-      "class": "large",
-      "ratio": 8.08
-    },
-    {
-      "fg": "accent",
-      "bg": "surface",
-      "theme": "dark",
-      "class": "large",
-      "ratio": 7.35
+      "ratio": 7.68
     },
     {
       "fg": "error",
       "bg": "bg",
       "theme": "dark",
       "class": "reading",
-      "ratio": 7.7
+      "ratio": 8.59
     },
     {
       "fg": "error",
       "bg": "surface",
       "theme": "dark",
       "class": "reading",
-      "ratio": 7.01
+      "ratio": 7.84
     },
     {
       "fg": "success",
       "bg": "bg",
       "theme": "dark",
       "class": "reading",
-      "ratio": 8.53
+      "ratio": 9.56
     },
     {
       "fg": "success",
       "bg": "surface",
       "theme": "dark",
       "class": "reading",
-      "ratio": 7.76
+      "ratio": 8.73
     },
     {
       "fg": "warning",
       "bg": "bg",
       "theme": "dark",
       "class": "reading",
-      "ratio": 10.41
+      "ratio": 9.05
     },
     {
       "fg": "warning",
       "bg": "surface",
       "theme": "dark",
       "class": "reading",
-      "ratio": 9.47
+      "ratio": 8.26
     },
     {
       "fg": "info",
       "bg": "bg",
       "theme": "dark",
       "class": "reading",
-      "ratio": 10.81
+      "ratio": 12.12
     },
     {
       "fg": "info",
       "bg": "surface",
       "theme": "dark",
       "class": "reading",
-      "ratio": 9.83
+      "ratio": 11.06
     }
   ],
   "type": {
@@ -415,9 +422,9 @@
       "shadow-float": "0 12px 32px rgba(34, 34, 34, 0.16)"
     },
     "dark": {
-      "shadow-rest": "0 1px 2px rgba(10, 7, 1, 0.4)",
-      "shadow-lift": "0 4px 16px rgba(10, 7, 1, 0.5)",
-      "shadow-float": "0 12px 32px rgba(10, 7, 1, 0.6)"
+      "shadow-rest": "0 1px 2px rgba(14, 5, 7, 0.4)",
+      "shadow-lift": "0 4px 16px rgba(14, 5, 7, 0.5)",
+      "shadow-float": "0 12px 32px rgba(14, 5, 7, 0.6)"
     }
   },
   "layout": {
@@ -474,106 +481,106 @@
       "role": "text-soft",
       "theme": "light",
       "from": "#636363",
-      "to": "#505050",
-      "why": "darkened to reach the 7.0:1 reading floor on bg and surface (now 7.73:1 on bg)"
+      "to": "#535353",
+      "why": "darkened to reach the 7.0:1 reading floor on bg and surface (now 7.69:1 on bg)"
     },
     {
       "role": "primary",
       "theme": "light",
       "from": "#2B59C3",
-      "to": "#1C48B1",
-      "why": "seed held flexible; darkened from #2B59C3 to #1C48B1 to reach the 7.0:1 reading floor on bg and surface (now 7.71:1 on bg, 5.79 from the seed)"
+      "to": "#1F4BB4",
+      "why": "seed held flexible; darkened from #2B59C3 to #1F4BB4 to reach the 7.0:1 reading floor on bg and surface (now 7.71:1 on bg, 4.80 from the seed)"
     },
     {
       "role": "primary",
       "theme": "dark",
       "from": "#2B59C3",
-      "to": "#79A5FF",
-      "why": "seed held flexible; lightened from #2B59C3 to #79A5FF to reach the 7.0:1 reading floor on bg and surface (now 7.71:1 on bg, 26.82 from the seed); sRGB holds 0.140 of the 0.174 chroma asked for at this lightness"
+      "to": "#6A9AFF",
+      "why": "seed held flexible; lightened from #2B59C3 to #6A9AFF to reach the 7.0:1 reading floor on bg and surface (now 7.68:1 on bg, 23.89 from the seed); sRGB holds 0.158 of the 0.174 chroma asked for at this lightness"
     },
     {
       "role": "on-primary",
       "theme": "light",
       "from": null,
-      "to": "#FAFAFA",
+      "to": "#FFFFFF",
       "why": "text on a primary fill takes bg, 7.71:1 on the primary"
     },
     {
       "role": "on-primary",
       "theme": "dark",
       "from": null,
-      "to": "#121212",
-      "why": "text on a primary fill takes bg, 7.71:1 on the primary"
+      "to": "#000000",
+      "why": "text on a primary fill takes bg, 7.68:1 on the primary"
     },
     {
       "role": "accent",
       "theme": "light",
-      "from": null,
-      "to": "#8C6700",
-      "why": "180 degrees round from the primary at balanced chroma; meets the 4.5:1 large floor on bg and surface (4.96:1 on bg, 53.46 from the primary); sRGB holds 0.110 of the 0.120 chroma asked for at this lightness"
+      "from": "#8C2F00",
+      "to": "#8C2F00",
+      "why": "the direction's own colour (8.33:1 on bg, 52.19 from the primary)"
     },
     {
       "role": "accent",
       "theme": "dark",
-      "from": null,
-      "to": "#CFA448",
-      "why": "180 degrees round from the primary at balanced chroma; meets the 4.5:1 large floor on bg and surface (8.08:1 on bg, 49.27 from the primary)"
+      "from": "#FFB38A",
+      "to": "#FFB38A",
+      "why": "the direction's own colour (12.07:1 on bg, 47.51 from the primary)"
     },
     {
       "role": "error",
       "theme": "light",
       "from": null,
-      "to": "#8F3026",
-      "why": "at the hue of its meaning; meets the 7.0:1 reading floor on bg and surface (7.68:1 on bg); nearest role accent at 27.16"
+      "to": "#92323D",
+      "why": "turned -12 degrees from the hue of its meaning; meets the 7.0:1 reading floor on bg and surface (7.65:1 on bg); nearest role accent at 12.20"
     },
     {
       "role": "error",
       "theme": "dark",
       "from": null,
-      "to": "#F2897A",
-      "why": "at the hue of its meaning; meets the 7.0:1 reading floor on bg and surface (7.70:1 on bg); nearest role accent at 22.55"
+      "to": "#F1878D",
+      "why": "turned -12 degrees from the hue of its meaning; meets the 7.0:1 reading floor on bg and surface (8.59:1 on bg); nearest role accent at 16.47"
     },
     {
       "role": "warning",
       "theme": "light",
       "from": null,
-      "to": "#5C3100",
-      "why": "turned -12 degrees from the hue of its meaning, 0.08 further from the background in lightness; meets the 7.0:1 reading floor on bg and surface (10.62:1 on bg); nearest role error at 18.91; sRGB holds 0.084 of the 0.130 chroma asked for at this lightness"
+      "to": "#6B4F00",
+      "why": "turned +12 degrees from the hue of its meaning; meets the 7.0:1 reading floor on bg and surface (7.65:1 on bg); nearest role accent at 21.13; sRGB holds 0.091 of the 0.130 chroma asked for at this lightness"
     },
     {
       "role": "warning",
       "theme": "dark",
       "from": null,
-      "to": "#FFB06B",
-      "why": "turned -12 degrees from the hue of its meaning, 0.08 further from the background in lightness; meets the 7.0:1 reading floor on bg and surface (10.41:1 on bg); nearest role accent at 12.98"
+      "to": "#D0A43A",
+      "why": "turned +12 degrees from the hue of its meaning; meets the 7.0:1 reading floor on bg and surface (9.05:1 on bg); nearest role accent at 18.08"
     },
     {
       "role": "success",
       "theme": "light",
       "from": null,
-      "to": "#0F5E13",
-      "why": "at the hue of its meaning; meets the 7.0:1 reading floor on bg and surface (7.65:1 on bg); nearest role accent at 28.54"
+      "to": "#136116",
+      "why": "at the hue of its meaning; meets the 7.0:1 reading floor on bg and surface (7.64:1 on bg); nearest role warning at 23.87"
     },
     {
       "role": "success",
       "theme": "dark",
       "from": null,
       "to": "#76C074",
-      "why": "at the hue of its meaning; meets the 7.0:1 reading floor on bg and surface (8.53:1 on bg); nearest role accent at 24.89"
+      "why": "at the hue of its meaning; meets the 7.0:1 reading floor on bg and surface (9.56:1 on bg); nearest role warning at 25.01"
     },
     {
       "role": "info",
       "theme": "light",
       "from": null,
-      "to": "#003E64",
-      "why": "turned -12 degrees from the hue of its meaning, 0.08 further from the background in lightness; meets the 7.0:1 reading floor on bg and surface (10.74:1 on bg); nearest role primary at 17.27; sRGB holds 0.087 of the 0.130 chroma asked for at this lightness"
+      "to": "#004169",
+      "why": "turned -12 degrees from the hue of its meaning, 0.08 further from the background in lightness; meets the 7.0:1 reading floor on bg and surface (10.71:1 on bg); nearest role primary at 16.87; sRGB holds 0.090 of the 0.130 chroma asked for at this lightness"
     },
     {
       "role": "info",
       "theme": "dark",
       "from": null,
       "to": "#8DCBFF",
-      "why": "turned -12 degrees from the hue of its meaning, 0.08 further from the background in lightness; meets the 7.0:1 reading floor on bg and surface (10.81:1 on bg); nearest role primary at 14.68; sRGB holds 0.097 of the 0.130 chroma asked for at this lightness"
+      "why": "turned -12 degrees from the hue of its meaning, 0.08 further from the background in lightness; meets the 7.0:1 reading floor on bg and surface (12.12:1 on bg); nearest role primary at 18.40; sRGB holds 0.097 of the 0.130 chroma asked for at this lightness"
     }
   ]
 }

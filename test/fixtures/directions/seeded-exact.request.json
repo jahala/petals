@@ -1,1 +1,1 @@
-{"name": "quince", "key": {"hex": "#F2B705", "hold": "exact"}, "loudness": "loud", "neutrals": "warm", "contrast": "standard", "shape": "round", "density": "roomy", "faces": {"heading": "Anton", "body": "Lora", "code": "Space Mono"}}
+{"name": "quince", "key": {"hex": "#F2B705", "hold": "exact"}, "accent": {"hex": "#7A1F4B"}, "page": {"day": "#FFE3D6", "night": "#2B1024"}, "loudness": "loud", "contrast": "standard", "shape": "round", "density": "roomy", "faces": {"heading": "Anton", "body": "Lora", "code": "Space Mono"}}

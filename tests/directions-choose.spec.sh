@@ -27,6 +27,9 @@ vary("dusk", "face", face="Young Serif")
 vary("dusk", "hue", key={"hue": 48}, loudness="loud")
 vary("contour", "recoloured", key={"hue": 330}, face="Literata")
 vary("dusk", "other", name="tarn")
+vary("lantern", "white", key={"hue": 265}, face="Literata", density="compact", page={"day": "#F4F8FF"})
+vary("lantern", "rose", key={"hue": 265}, face="Literata", density="compact", page={"day": "#F29CB0"})
+vary("dusk", "melts", key={"hex": "#222A52"})
 for n in base:
     vary(n, "own-" + n, key={"hex": "#2B59C3", "hold": "exact"})
     vary(n, "set-" + n, face="Inter")
@@ -63,7 +66,11 @@ out=$(three hue); is "two with key colours a person may take for one are refused
 t "with the measure" 'lantern and hue .*key colour.*[0-9]' "$out"
 out=$(three recoloured); is "one design in another colour is refused" "$?" 1
 t "naming what has to differ" 'contour and recoloured .*(loudness|shape)' "$out"
+out=$(three white); is "two pages near white are one page" "$?" 1
+t "and it is named" 'lantern and white share page' "$out"
 [ ! -e "$R/.petals-review" ]; ok "a refusal shows nothing"
+out=$(three rose); is "a page of another colour makes another direction" "$?" 0
+out=$(three melts); t "a main colour that melts into the page is named" '^LOOK melts: primary hardly shows on bg \(light\)' "$out"
 out=$(go "$P/req/own-lantern.json" "$P/req/own-contour.json" "$P/req/own-dusk.json"); is "the owner's own colour may be in all three" "$?" 0
 printf '{"fixed_face": "Inter"}' > "$P/fixed.json"
 out=$(go "$P/req/set-lantern.json" "$P/req/set-contour.json" "$P/req/set-dusk.json" --brief "$P/fixed.json"); is "and so may the face the owner has settled on" "$?" 0

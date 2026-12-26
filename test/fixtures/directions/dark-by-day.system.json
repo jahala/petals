@@ -1,0 +1,591 @@
+{
+  "name": "Moth",
+  "prefix": "--moth-",
+  "request": {
+    "name": "Moth",
+    "key": {
+      "hex": "#FFD23F"
+    },
+    "accent": {
+      "hex": "#FF7A59"
+    },
+    "page": {
+      "day": "#123C34"
+    },
+    "loudness": "loud",
+    "contrast": "standard",
+    "shape": "soft",
+    "density": "roomy",
+    "faces": {
+      "heading": {
+        "name": "Lora",
+        "category": "Serif",
+        "upright": "400..700",
+        "italic": "400..700"
+      },
+      "body": {
+        "name": "Figtree",
+        "category": "Sans Serif",
+        "upright": "300..900",
+        "italic": "300..900"
+      },
+      "code": {
+        "name": "Space Mono",
+        "category": "Monospace",
+        "upright": "400,700",
+        "italic": "400,700"
+      }
+    }
+  },
+  "floors": {
+    "reading": 4.5,
+    "large": 3.0
+  },
+  "look": [
+    {
+      "theme": "light",
+      "roles": [
+        "primary",
+        "warning"
+      ],
+      "apart": 19.5
+    },
+    {
+      "theme": "light",
+      "roles": [
+        "accent",
+        "error"
+      ],
+      "apart": 16.2
+    },
+    {
+      "theme": "light",
+      "roles": [
+        "accent",
+        "warning"
+      ],
+      "apart": 18.1
+    },
+    {
+      "theme": "dark",
+      "roles": [
+        "primary",
+        "warning"
+      ],
+      "apart": 19.5
+    },
+    {
+      "theme": "dark",
+      "roles": [
+        "accent",
+        "error"
+      ],
+      "apart": 16.2
+    },
+    {
+      "theme": "dark",
+      "roles": [
+        "accent",
+        "warning"
+      ],
+      "apart": 18.1
+    }
+  ],
+  "light": {
+    "primary": "#FFD23F",
+    "on-primary": "#123C34",
+    "accent": "#FF7A59",
+    "text": "#D7F2EB",
+    "text-soft": "#9EB8B1",
+    "bg": "#123C34",
+    "surface": "#19423A",
+    "border": "#2C554C",
+    "error": "#FFA9AC",
+    "success": "#66C464",
+    "warning": "#EC9411",
+    "info": "#70ADFF"
+  },
+  "dark": {
+    "primary": "#FFD23F",
+    "on-primary": "#123C34",
+    "accent": "#FF7A59",
+    "text": "#D7F2EB",
+    "text-soft": "#9EB8B1",
+    "bg": "#123C34",
+    "surface": "#19423A",
+    "border": "#2C554C",
+    "error": "#FFA9AC",
+    "success": "#66C464",
+    "warning": "#EC9411",
+    "info": "#70ADFF"
+  },
+  "pairs": [
+    {
+      "fg": "text",
+      "bg": "bg",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 10.33
+    },
+    {
+      "fg": "text",
+      "bg": "surface",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 9.45
+    },
+    {
+      "fg": "text-soft",
+      "bg": "bg",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 5.78
+    },
+    {
+      "fg": "text-soft",
+      "bg": "surface",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 5.29
+    },
+    {
+      "fg": "primary",
+      "bg": "bg",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 8.45
+    },
+    {
+      "fg": "primary",
+      "bg": "surface",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 7.73
+    },
+    {
+      "fg": "accent",
+      "bg": "bg",
+      "theme": "light",
+      "class": "large",
+      "ratio": 4.75
+    },
+    {
+      "fg": "accent",
+      "bg": "surface",
+      "theme": "light",
+      "class": "large",
+      "ratio": 4.35
+    },
+    {
+      "fg": "on-primary",
+      "bg": "primary",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 8.45
+    },
+    {
+      "fg": "error",
+      "bg": "bg",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 6.69
+    },
+    {
+      "fg": "error",
+      "bg": "surface",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 6.12
+    },
+    {
+      "fg": "success",
+      "bg": "bg",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 5.6
+    },
+    {
+      "fg": "success",
+      "bg": "surface",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 5.13
+    },
+    {
+      "fg": "warning",
+      "bg": "bg",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 5.12
+    },
+    {
+      "fg": "warning",
+      "bg": "surface",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 4.68
+    },
+    {
+      "fg": "info",
+      "bg": "bg",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 5.29
+    },
+    {
+      "fg": "info",
+      "bg": "surface",
+      "theme": "light",
+      "class": "reading",
+      "ratio": 4.84
+    },
+    {
+      "fg": "text",
+      "bg": "bg",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 10.33
+    },
+    {
+      "fg": "text",
+      "bg": "surface",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 9.45
+    },
+    {
+      "fg": "text-soft",
+      "bg": "bg",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 5.78
+    },
+    {
+      "fg": "text-soft",
+      "bg": "surface",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 5.29
+    },
+    {
+      "fg": "primary",
+      "bg": "bg",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 8.45
+    },
+    {
+      "fg": "primary",
+      "bg": "surface",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 7.73
+    },
+    {
+      "fg": "accent",
+      "bg": "bg",
+      "theme": "dark",
+      "class": "large",
+      "ratio": 4.75
+    },
+    {
+      "fg": "accent",
+      "bg": "surface",
+      "theme": "dark",
+      "class": "large",
+      "ratio": 4.35
+    },
+    {
+      "fg": "on-primary",
+      "bg": "primary",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 8.45
+    },
+    {
+      "fg": "error",
+      "bg": "bg",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 6.69
+    },
+    {
+      "fg": "error",
+      "bg": "surface",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 6.12
+    },
+    {
+      "fg": "success",
+      "bg": "bg",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 5.6
+    },
+    {
+      "fg": "success",
+      "bg": "surface",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 5.13
+    },
+    {
+      "fg": "warning",
+      "bg": "bg",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 5.12
+    },
+    {
+      "fg": "warning",
+      "bg": "surface",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 4.68
+    },
+    {
+      "fg": "info",
+      "bg": "bg",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 5.29
+    },
+    {
+      "fg": "info",
+      "bg": "surface",
+      "theme": "dark",
+      "class": "reading",
+      "ratio": 4.84
+    }
+  ],
+  "type": {
+    "base": "16px",
+    "ratio": 1.333,
+    "levels": [
+      {
+        "level": "h1",
+        "size": "51px",
+        "line": 1.15
+      },
+      {
+        "level": "h2",
+        "size": "38px",
+        "line": 1.2
+      },
+      {
+        "level": "h3",
+        "size": "28px",
+        "line": 1.2
+      },
+      {
+        "level": "body",
+        "size": "16px",
+        "line": 1.6
+      },
+      {
+        "level": "small",
+        "size": "14px",
+        "line": 1.55
+      },
+      {
+        "level": "caption",
+        "size": "12px",
+        "line": 1.5
+      }
+    ]
+  },
+  "space": {
+    "unit": "8px",
+    "scale": {
+      "2xs": "4px",
+      "xs": "8px",
+      "sm": "16px",
+      "md": "24px",
+      "lg": "32px",
+      "xl": "48px",
+      "2xl": "64px",
+      "3xl": "96px"
+    }
+  },
+  "radius": {
+    "radius-xs": "2px",
+    "radius-sm": "4px",
+    "radius-md": "8px",
+    "radius-lg": "12px",
+    "radius-full": "999px"
+  },
+  "stroke": {
+    "stroke-hairline": "1px",
+    "stroke-emphasis": "2px",
+    "stroke-rule": "3px"
+  },
+  "shadow": {
+    "light": {
+      "shadow-rest": "0 1px 2px rgba(1, 10, 7, 0.4)",
+      "shadow-lift": "0 4px 16px rgba(1, 10, 7, 0.5)",
+      "shadow-float": "0 12px 32px rgba(1, 10, 7, 0.6)"
+    },
+    "dark": {
+      "shadow-rest": "0 1px 2px rgba(1, 10, 7, 0.4)",
+      "shadow-lift": "0 4px 16px rgba(1, 10, 7, 0.5)",
+      "shadow-float": "0 12px 32px rgba(1, 10, 7, 0.6)"
+    }
+  },
+  "layout": {
+    "container": "1200px",
+    "gutter": "24px",
+    "measure": "65ch",
+    "breakpoints": {
+      "narrow": "640px",
+      "wide": "1024px"
+    }
+  },
+  "motion": {
+    "ease": "cubic-bezier(0.2, 0, 0, 1)",
+    "dur-micro": "0.15s",
+    "dur-entrance": "0.3s",
+    "stagger-step": "0.05s"
+  },
+  "faces": {
+    "heading": {
+      "family": "Lora",
+      "weights": [
+        700
+      ],
+      "italic": false,
+      "fallback": "Georgia, serif"
+    },
+    "body": {
+      "family": "Figtree",
+      "weights": [
+        400,
+        600
+      ],
+      "italic": true,
+      "fallback": "system-ui, sans-serif"
+    },
+    "code": {
+      "family": "Space Mono",
+      "weights": [
+        400
+      ],
+      "italic": false,
+      "fallback": "ui-monospace, monospace"
+    }
+  },
+  "receipt": [
+    {
+      "role": "seed",
+      "theme": null,
+      "from": "#FFD23F",
+      "to": "#FFD23F",
+      "why": "a colour chosen for this direction"
+    },
+    {
+      "role": "bg",
+      "theme": "dark",
+      "from": "#123C34",
+      "to": "#123C34",
+      "why": "no night page given; the day page is dark already, so it stays"
+    },
+    {
+      "role": "primary",
+      "theme": "light",
+      "from": "#FFD23F",
+      "to": "#FFD23F",
+      "why": "the direction's own colour; it meets the 4.5:1 reading floor on bg and surface as it is (8.45:1 on bg)"
+    },
+    {
+      "role": "primary",
+      "theme": "dark",
+      "from": "#FFD23F",
+      "to": "#FFD23F",
+      "why": "the direction's own colour; it meets the 4.5:1 reading floor on bg and surface as it is (8.45:1 on bg)"
+    },
+    {
+      "role": "on-primary",
+      "theme": "light",
+      "from": null,
+      "to": "#123C34",
+      "why": "text on a primary fill takes bg, 8.45:1 on the primary"
+    },
+    {
+      "role": "on-primary",
+      "theme": "dark",
+      "from": null,
+      "to": "#123C34",
+      "why": "text on a primary fill takes bg, 8.45:1 on the primary"
+    },
+    {
+      "role": "accent",
+      "theme": "light",
+      "from": "#FF7A59",
+      "to": "#FF7A59",
+      "why": "the direction's own colour (4.75:1 on bg, 33.55 from the primary)"
+    },
+    {
+      "role": "accent",
+      "theme": "dark",
+      "from": "#FF7A59",
+      "to": "#FF7A59",
+      "why": "the direction's own colour (4.75:1 on bg, 33.55 from the primary)"
+    },
+    {
+      "role": "error",
+      "theme": "light",
+      "from": null,
+      "to": "#FFA9AC",
+      "why": "turned -12 degrees from the hue of its meaning, 0.08 further from the background in lightness; meets the 4.5:1 reading floor on bg and surface (6.69:1 on bg); nearest role accent at 16.23; sRGB holds 0.102 of the 0.160 chroma asked for at this lightness"
+    },
+    {
+      "role": "error",
+      "theme": "dark",
+      "from": null,
+      "to": "#FFA9AC",
+      "why": "turned -12 degrees from the hue of its meaning, 0.08 further from the background in lightness; meets the 4.5:1 reading floor on bg and surface (6.69:1 on bg); nearest role accent at 16.23; sRGB holds 0.102 of the 0.160 chroma asked for at this lightness"
+    },
+    {
+      "role": "warning",
+      "theme": "light",
+      "from": null,
+      "to": "#EC9411",
+      "why": "turned -6 degrees from the hue of its meaning; meets the 4.5:1 reading floor on bg and surface (5.12:1 on bg); nearest role accent at 18.07"
+    },
+    {
+      "role": "warning",
+      "theme": "dark",
+      "from": null,
+      "to": "#EC9411",
+      "why": "turned -6 degrees from the hue of its meaning; meets the 4.5:1 reading floor on bg and surface (5.12:1 on bg); nearest role accent at 18.07"
+    },
+    {
+      "role": "success",
+      "theme": "light",
+      "from": null,
+      "to": "#66C464",
+      "why": "at the hue of its meaning; meets the 4.5:1 reading floor on bg and surface (5.60:1 on bg); nearest role primary at 30.11"
+    },
+    {
+      "role": "success",
+      "theme": "dark",
+      "from": null,
+      "to": "#66C464",
+      "why": "at the hue of its meaning; meets the 4.5:1 reading floor on bg and surface (5.60:1 on bg); nearest role primary at 30.11"
+    },
+    {
+      "role": "info",
+      "theme": "light",
+      "from": null,
+      "to": "#70ADFF",
+      "why": "at the hue of its meaning; meets the 4.5:1 reading floor on bg and surface (5.29:1 on bg); nearest role error at 40.92; sRGB holds 0.135 of the 0.160 chroma asked for at this lightness"
+    },
+    {
+      "role": "info",
+      "theme": "dark",
+      "from": null,
+      "to": "#70ADFF",
+      "why": "at the hue of its meaning; meets the 4.5:1 reading floor on bg and surface (5.29:1 on bg); nearest role error at 40.92; sRGB holds 0.135 of the 0.160 chroma asked for at this lightness"
+    }
+  ]
+}

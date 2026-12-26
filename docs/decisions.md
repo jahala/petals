@@ -2,6 +2,16 @@
 
 Newest first. A decision changes only through a new entry that names the one it replaces. "Owner" means Jan said it; "lead" means whoever was leading the work decided.
 
+## D-18 · A brand's colours come from the project, never from a set · accepted (owner, 2026-12-26)
+
+The owner: "why on earth would we lock petals into a set color palette??? IT HAS TO FIT THOUSANDS OF DIFFERENT PROJECTS". A direction could name its main colour only. The page was one of three near-white greys and the second colour always sat opposite the first, so invented brands looked like siblings, as both kill-test judges said.
+
+A direction now names its page, main colour and second colour itself, any colour at all, each with its own night if it wants one. petals works out what follows: the card, the lines, the ink and the status colours, dark ink or light by what the page can carry. It names two colours people may take for one, and a button that melts into the page. The owner's own colour still never moves.
+
+Measured on 2026-12-26 on 10,000 random combinations, web colours and pure black and white among them. At standard contrast every word reached 4.5:1 and nothing was refused. At high contrast petals refused about half: pages of middle lightness, where neither black nor white reaches 7:1. On a middling page the four status colours come out very dark or very pale; in 37 of the 10,000 two of them were the same colour, which is why a status always has a word or an icon too.
+
+Loudness, shape and density are still short lists. They set how strong the status colours are, the type steps, the corners and the spacing.
+
 ## D-17 · No rules for the generic AI look · accepted (lead, 2026-12-25)
 
 The plan had a rule pack for output that looks machine-made: gradient text, a card in a card, `transition: all`, bouncing motion, stock button labels, filler words and invented praise. Placeholders, dummy contacts and dead links were built. The rest is dropped, because it would catch next to nothing.

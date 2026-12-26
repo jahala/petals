@@ -26,8 +26,8 @@ refused "a colour off the palette" '#FF0000 is not a colour of the brand' "$(lin
 refused "a line too thin for a tab" '#8C6700 around .* thinner than a pixel' "$(line '#8C6700' 1.4)"
 refused "a gap too thin for a tab" 'a gap around .* thinner than a pixel' '<path d="M3 3h8.4v18H3zM12.6 3H21v18h-8.4z" fill="#8C6700"/>'
 refused "a gap between two lines on the mark's own ground" '#8C6700 around .* thinner' '<rect width="24" height="24" fill="#8C6700"/><path d="M6 6h5.5v12H6zM12.5 6H18v12h-5.5z" fill="#FEF9F5"/>'
-refused "a mark too faint by day" 'is 1\.[0-9]:1 against the page by day' "$(line '#F5EFE9' 3)"
-refused "a faint shape inside a strong one" '#3D6AD3 .* is 1\.[0-9]:1 against #8C6700 by day' '<rect x="2" y="2" width="20" height="20" fill="#8C6700"/><circle cx="12" cy="12" r="5" fill="#3D6AD3"/>'
+refused "a mark too faint by day" 'is 1\.[0-9]:1 against the page by day' "$(line '#F4EFEB' 3)"
+refused "a faint shape inside a strong one" '#3C6AD3 .* is 1\.[0-9]:1 against #8C6700 by day' '<rect x="2" y="2" width="20" height="20" fill="#8C6700"/><circle cx="12" cy="12" r="5" fill="#3C6AD3"/>'
 refused "a drawing that runs out of its square" 'outside its square of 24' '<circle cx="20" cy="12" r="6" fill="#8C6700"/>'
 refused "an embedded picture" 'it holds <image>' '<image href="data:image/png;base64,AAAA" width="24" height="24"/>'
 refused "text that needs a font" 'it holds <text>' '<text x="2" y="20" fill="#8C6700">F</text>'
@@ -42,7 +42,7 @@ out=$(marks --use "$FX/waymark.svg" --brand "$P/dim" --font "$FX/heading.ttf"); 
 t "too faint by night: the report says so" 'against the page by night' "$out"
 # style is the agent's and the owner's: thick, thin enough, sharp and round all pass
 i=0
-for good in "$(line '#8C6700' 2)" "$(line '#27201B' 6)" '<path d="M12 2l10 20H2z" fill="#3D6AD3"/>' '<circle cx="12" cy="12" r="12" fill="#8C6700"/>'; do
+for good in "$(line '#8C6700' 2)" "$(line '#26201B' 6)" '<path d="M12 2l10 20H2z" fill="#3C6AD3"/>' '<circle cx="12" cy="12" r="12" fill="#8C6700"/>'; do
   i=$((i+1)); cp -R "$B" "$P/style$i"; printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">%s</svg>\n' "$good" > "$P/d/good.svg"
   marks --use "$P/d/good.svg" --brand "$P/style$i" --font "$FX/heading.ttf" >/dev/null; is "a sound drawing passes whatever its style ($i)" "$?" 0
 done
@@ -72,11 +72,11 @@ A="$B/assets"
 is "with every file that follows from it" "$(LC_ALL=C ls "$A" | tr '\n' ' ')" "fernway-favicon-night.svg fernway-favicon.svg fernway-mark-night.svg fernway-mark.svg fernway-wordmark-night.svg fernway-wordmark.svg "
 holds "the mark is the drawing, untouched" cmp -s "$FX/fern.svg" "$A/fernway-mark.svg"
 night=$(cat "$A/fernway-mark-night.svg")
-t "by night the word shade of the primary is the night one" '#FABB00' "$night"; t "by night the accent is the night accent" '#80A9FF' "$night"
-absent "and no day colour is left" '#8C6700|#3D6AD3' "$night"
+t "by night the word shade of the primary is the night one" '#FABB00' "$night"; t "by night the accent is the night accent" '#7FA9FF' "$night"
+absent "and no day colour is left" '#8C6700|#3C6AD3' "$night"
 t "the tile stands on the page's colour" '<rect [^>]*fill="#FEF9F5"' "$(cat "$A/fernway-favicon.svg")"
 word=$(cat "$A/fernway-wordmark.svg")
-t "the name is outlines in the text colour" '<path fill="#27201B" d="M' "$word"; absent "and needs no font" '<text|font-family' "$word"
+t "the name is outlines in the text colour" '<path fill="#26201B" d="M' "$word"; absent "and needs no font" '<text|font-family' "$word"
 t "a reader of the page hears the name" 'aria-label="fernway"' "$word"
 id=$(cat "$B/identity.md")
 t "identity.md says how small the mark may be" 'assets/fernway-mark\.svg .*16px' "$id"
