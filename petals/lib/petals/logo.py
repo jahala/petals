@@ -28,8 +28,10 @@ _HEX = re.compile(r"#[0-9A-Fa-f]{6}\b")
 _ROOT = re.compile(r"\A.*?<svg\b[^>]*>", re.S)
 
 # tokens is {colour by day: token}, night {colour by day: colour by night};
-# ground is the page's colour by day, corner a tile's radius on a unit square
-Palette = namedtuple("Palette", "tokens night ground dark corner")
+# ground is the page's colour by day, corner a tile's radius on a unit square.
+# panel is None when the page's text also reads on the brand's surface colour,
+# else (the surface's token, words that read on it by day, and by night)
+Palette = namedtuple("Palette", "tokens night ground dark corner panel")
 
 
 def palette(brand):
@@ -44,7 +46,23 @@ def palette(brand):
         tokens.setdefault(day[name], name)
         night.setdefault(day[name], late[name])
     corner = re.fullmatch(r"([0-9.]+)px", light.get(brand.prefix + "radius-lg", "0px"))
-    return Palette(tokens, night, day[brand.token("bg")], bool(brand.dark_selectors), min(0.5, float(corner.group(1)) / APP) if corner else 0)
+    return Palette(tokens, night, day[brand.token("bg")], bool(brand.dark_selectors), min(0.5, float(corner.group(1)) / APP) if corner else 0, _panel(brand, day, late))
+
+
+def _panel(brand, day, late):
+    text, surface = brand.token("text"), brand.token("surface")
+    if text not in day or surface not in day:
+        return None
+    # a colour made for a status is no logo's, but an ink may also tell of errors
+    status = {values.get(brand.prefix + role) for role in ("error", "success", "warning", "info") for values in (day, late)}
+    inks = []
+    for values in (day, late):
+        ink, ground = values[text], values[surface]
+        if colour.contrast(ink, ground) < VISIBLE:
+            words = [fg for (fg, bg), kind in brand.pairs.items() if bg == ground and kind == "reading" and fg not in status]
+            ink = max(words, key=lambda fg: colour.contrast(fg, ground), default="")
+        inks.append(ink)
+    return None if inks == [day[text], late[text]] else (surface, *inks)
 
 
 # ---- what would let people down -----------------------------------------------------------------------
@@ -137,6 +155,12 @@ def derived(path, svg, colours):
         out[stem[:-len("-mark")] + "-favicon.svg"] = _noted(tile(svg, colours), path)
         if colours.dark:
             out[stem[:-len("-mark")] + "-favicon-night.svg"] = _noted(night(tile(svg, colours), colours), path)
+    if path.endswith("-wordmark.svg") and colours.panel:
+        surface, *inks = colours.panel
+        if not all(inks):
+            raise BrandError("colors.md pairs no words with %s, and the page's text cannot be read on it; add the pair to Contrast Pairings" % surface)
+        for ending, ink in zip(("", "-night") if colours.dark else ("",), inks):
+            out[stem + "-on-surface%s.svg" % ending] = _noted(_HEX.sub(ink, svg), path)
     if colours.dark:
         out[stem + "-night.svg"] = _noted(night(svg, colours), path)
     return out
@@ -163,11 +187,14 @@ def section(slug, svg, colours, smallest):
     rows = [("mark", "Beside the name, or alone where the name is already said", _listed(inks), "%dpx" % TAB, "a quarter of its width"),
             ("favicon", "Browser tab and home screen", _listed(inks), "%dpx" % TAB, "none; the tile holds it"),
             ("wordmark", "The name, wherever it stands as a logo", "text", "%dpx high" % smallest, "half its height")]
+    if colours.panel:
+        rows.append(("wordmark-on-surface", "The name on %s" % colours.panel[0], colours.tokens[colours.panel[1]], "%dpx high" % smallest, "half its height"))
     said = ["## Marks", "", "| File | Use | Ink | Smallest size | Clear space |", "|------|-----|-----|---------------|-------------|"]
     said += ["| assets/%s-%s.svg | %s | %s | %s | %s |%s" % (slug, kind, use, ink.replace("`", ""), size, clear, _MARK) for kind, use, ink, size, clear in rows]
     said += [""] + (["The idea: %s" % drawn.idea, ""] if drawn.idea else []) + [built + " A new icon or a product's mark is built the same way." + _MARK, ""]
     said += ["- %s%s" % (rule, _MARK) for rule in
              (("On a dark surface use the file ending in -night.",) if colours.dark else ()) + (
+                 ("On `%s` use the wordmark ending in -on-surface, and the favicon in place of the mark: it brings its own ground." % colours.panel[0],) if colours.panel else ()) + (
                  "Never stretch, turn, outline, shade or recolour a logo file.", "Never set the name in another face and call it the logo.", "Never draw the mark again by hand; place the file.")]
     return "\n".join(said) + "\n"
 

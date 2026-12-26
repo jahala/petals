@@ -343,6 +343,23 @@ class Page:
         return "".join(out)
 
     @cached_property
+    def around(self):
+        """{tag offset: the elements around that tag, outermost first}, each as
+        (its opening tag, where it ends)."""
+        found, open_tags, ends = {}, [], {}
+        for tag in self.tags:
+            if tag.closing and tag.start in self._elements:
+                while open_tags and open_tags[-1].name != tag.name:
+                    open_tags.pop()
+                if open_tags:
+                    ends[open_tags.pop().start] = tag.start
+            elif not tag.closing:
+                found[tag.start] = list(open_tags)
+                if tag.start in self._elements:
+                    open_tags.append(tag)
+        return {at: [(t, ends[t.start]) for t in tags if t.start in ends] for at, tags in found.items()}
+
+    @cached_property
     def _elements(self):
         """The offsets of tags that open or close an element: a tag whose other
         half is in the file. A TypeScript generic such as <string> has none."""

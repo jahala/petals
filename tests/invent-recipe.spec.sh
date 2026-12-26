@@ -15,6 +15,7 @@ export PATH="$P/fakebin:$PATH"
 cleanup() { (cd "$R" && petals review --stop >/dev/null 2>&1); rm -rf "$P"; }
 trap cleanup EXIT
 git -C "$R" init -q -b main; mkdir "$R/designs"; echo "Who comes: walkers." > "$R/designs/brief.md"
+mkdir "$R/designs/material"; echo "| view.jpg | The path |" > "$R/designs/material/README.md"; echo x > "$R/designs/material/view.jpg"
 
 # ---- the questions ----
 asked() { awk -v from="$1" 'index($0, from)==1{on=1; next} on && /^[0-9]+\. /{n++; next} on && n && /^[^ ]/{exit} END{print n+0}' "$DOC"; }
@@ -39,7 +40,7 @@ t "and leaves a DESIGN.md behind" '`DESIGN\.md`' "$guide"
 
 # ---- the commands, in order ----
 design() { # what an agent leaves in its folder
-  printf '<!doctype html><html lang="en"><title>%s</title><h1>%s</h1></html>\n' "$1" "$1" | tee "$R/designs/$1/index.html" > "$R/designs/$1/second.html"
+  printf '<!doctype html><html lang="en"><title>%s</title><h1>%s</h1><img src="../material/view.jpg" alt="The path"></html>\n' "$1" "$1" | tee "$R/designs/$1/index.html" > "$R/designs/$1/second.html"
   echo 'body { margin: 0; }' > "$R/designs/$1/brand.css"
   echo "# $1" > "$R/designs/$1/DESIGN.md"; cp "$FX/logo/fern.svg" "$R/designs/$1/mark.svg"; }
 ran=0
@@ -61,6 +62,8 @@ for w in one three; do holds "$w is put away" [ ! -e "$R/designs/$w" ]; done
 holds "the picked design stays beside the brand" [ -f "$R/.brand/reference/index.html" ]
 holds "with the draw it started from" [ -s "$R/.brand/reference/draw.txt" ]
 holds "and the owner's own words" [ -s "$R/.brand/reference/brief.md" ]
+holds "its pages still find the project's own pictures" [ -s "$R/.brand/reference/$(grep -o '\.\./[^"]*' "$R/.brand/reference/index.html")" ]
+t "the designers are told of those pictures" 'designs/material' "$(awk '/^## 3/{on=1} /^## 4/{on=0} on && /^>/' "$DOC")"
 holds "and gives the brand its mark" [ -f "$R/.brand/assets/fernway-mark.svg" ]
 [ ! -e "$R/.petals-review" ]; ok "no review is left behind"
 

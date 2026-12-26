@@ -141,6 +141,22 @@ class Utilities(unittest.TestCase):
             self.assertEqual(judge("p.tsx", "<div %s>x</div>" % written), ["warning layout/spacing 1"], written)
 
 
+class Shadows(unittest.TestCase):
+    def test_a_tint_given_by_name(self):  # 148
+        by = brand([("components.md", "| shadow-rest | `0 1px 2px rgba(31, 42, 36, 0.08)` |", "| shadow-rest | `inset 0 4px var(--larch-text)` |")],
+                   files={"tokens.css": ":root{--larch-text:%s}" % INK})
+        off = ["warning surface/shadow 1"]
+        own = ":root{--ink:%s} .a{box-shadow:inset 0 4px var(--ink)}"
+        self.assertEqual(css(".a{box-shadow:inset 0 4px var(--larch-text)}", by=by), [])
+        self.assertEqual(css(".a{box-shadow:inset 0 4px %s}" % INK, by=by), [], "the same colour written out")
+        self.assertEqual(css(own % INK, by=by), [], "the page's own name for it")
+        self.assertEqual(css(own % PAPER, by=by), off, "a name for another colour")
+        page = '%s<style>.a{box-shadow:inset 0 %s var(--ink)}</style>'
+        linked = '<link rel="stylesheet" href="brand.css">'
+        self.assertEqual(judge("p.html", page % (linked, "4px"), by=by), [], "a name the linked stylesheet gives cannot be judged")
+        self.assertEqual(judge("p.html", page % (linked, "5px"), by=by), off, "its shape can")
+
+
 class Typography(unittest.TestCase):
     def test_a_system_face_has_every_weight(self):  # 66
         for cell in ("not specified", "400"):
@@ -168,6 +184,19 @@ class Typography(unittest.TestCase):
     def test_a_phone_size_the_brand_states_is_on_the_scale(self):
         self.assertEqual(css("h1{font-size:2.25rem}"), [])
         self.assertEqual(css("h1{font-size:2.25rem}", by=brand([("typography.md", "| 2.25rem |", "| 2rem |")])), ["warning typography/type-scale 1"])
+
+
+    def test_a_width_the_brand_does_not_state(self):  # 148
+        narrow = brand([("typography.md", "| Heading | Fraunces | 400, 600 | normal | | |", "| Heading | Fraunces | 400, 600 | normal | | 75%, 87.5..100% |")])
+        for off in ("font-family:Fraunces,serif;font-stretch:80%", "font:600 3rem/1.1 var(--larch-font-heading);font-stretch:extra-condensed",
+                    "font-family:var(--larch-font-heading);font-variation-settings:'opsz' 40, 'wdth' 110"):
+            self.assertEqual(css(".a{%s}" % off, by=narrow), ["error typography/width 1"], off)
+        for on in ("font-family:Fraunces,serif;font-stretch:75%", "font-family:Fraunces,serif;font-stretch:condensed", "font-family:Fraunces,serif;font-stretch:90%",
+                   "font-family:Fraunces,serif;font-stretch:var(--w)", "font-family:Inter,sans-serif;font-stretch:80%"):
+            self.assertEqual(css(".a{%s}" % on, by=narrow), [], on)
+        self.assertIn("Fraunces has no width 80% (typography.md: 75%, 87.5..100%)", findings("t.css", ".a{font-family:Fraunces;font-stretch:80%}", narrow)[0].message)
+        self.assertEqual(css(".a{font-family:Fraunces,serif;font-stretch:80%}"), [], "a brand that states no width")
+        self.assertNotIn("error typography/width 1", css("@font-face{font-family:Fraunces;font-stretch:50%}", by=narrow), "what a file holds is no use of it")
 
 
 class Tokens(unittest.TestCase):
@@ -302,6 +331,18 @@ class Reuse(unittest.TestCase):
                 self.assertEqual(judge(page, "<button %s>x</button>" % use, by=by), [], use)
         for use in ('className={"button"}', "className={d}", 'className={kind === "btn" ? "x" : "y"}', "className={`${d}btn`}"):
             self.assertEqual(judge("p.jsx", "<button %s>x</button>" % use, by=by), raw, use)
+
+
+    def test_a_class_on_the_wrapper(self):  # 148
+        by = brand(files={"components/choice.md": self.contract("ui.css", ".pick", "input[type=radio]"), "components/button.md": self.contract("ui.css", ".btn, .plain", "button")})
+        radio = '<input type="radio" name="a" id="%s">'
+        raw = ["error reuse/rebuilt-component 1"]
+        for use in ('<label class="pick">%s Town</label>', '<label class="pick"><span>%s</span> Town</label>'):
+            self.assertEqual(judge("p.html", use % radio % "a", by=by), [], use)
+        self.assertEqual(judge("p.html", '<label class="other">%s Town</label>' % radio % "a", by=by), raw)
+        self.assertEqual(judge("p.html", '<p class="pick">Where?</p><label>%s Town</label>' % radio % "a", by=by), raw, "beside it is not around it")
+        # one class around many is a part of the page, and says nothing of the controls in it
+        self.assertEqual(judge("p.html", '<section class="plain"><button>a</button><button>b</button></section>', by=by), raw)
 
 
 class ClassWords(unittest.TestCase):

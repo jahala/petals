@@ -10,6 +10,9 @@ _BOLD_BY_DEFAULT = re.compile(r"(?:^|[ ,>+~])(?:h[1-6]|b|strong|th)(?=[ ,.:#\[>+
 _HEADING = re.compile(r"(?:^|[ ,>+~])(h[1-6])(?=[ ,.:#\[>+~]|$)")
 _ROLES = (("heading", r"head|display"), ("code", r"code|mono"), ("interface", r"interface|\bui\b|-ui"), ("body", r"body|text|sans"))
 _WEIGHTS = {"normal": 400, "bold": 700}
+# CSS's names for the widths of a face, in percent
+_WIDTHS = {"ultra-condensed": 50, "extra-condensed": 62.5, "condensed": 75, "semi-condensed": 87.5, "normal": 100,
+           "semi-expanded": 112.5, "expanded": 125, "extra-expanded": 150, "ultra-expanded": 200}
 _IS_ROOT = re.compile(r"html|:root")
 
 
@@ -24,6 +27,7 @@ def check(subject):
             if key not in loaded and not is_system_face(family):
                 yield warning("typography/unloaded-family", 0, "typography.md names \"%s\" but the page never loads it." % family)
     yield from _faux(page, brand)
+    yield from _widths(page, brand)
     yield from _sizes(page, brand)
 
 
@@ -131,6 +135,43 @@ def _face(family, faces, by_role):
     if family.strip().startswith("var("):
         return by_role.get(_role_of(re.sub(r"^var\(\s*--[a-z0-9]+-", "", family.strip().split(",")[0])))
     return next(iter(faces.get(_first_family(family).lower(), [])), None)
+
+
+# ---- widths ---------------------------------------------------------------------------------------
+
+def _width(d):
+    """The width a declaration sets, in percent, or None."""
+    if d.name in ("font-stretch", "font-width"):
+        text = d.value.replace("!important", "").strip().lower()
+        m = re.fullmatch(r"(\d+(?:\.\d+)?)%", text)
+        return _WIDTHS.get(text, float(m.group(1)) if m else None)
+    m = re.search(r"[\"']wdth[\"']\s+(\d+(?:\.\d+)?)", d.value) if d.name == "font-variation-settings" else None
+    return float(m.group(1)) if m else None
+
+
+def _has_width(cell, width):
+    cell = re.sub("|".join(sorted(_WIDTHS, key=len, reverse=True)), lambda m: str(_WIDTHS[m.group(0)]), cell.lower())
+    return any(float(low) <= width <= float(high or low) for low, high in re.findall(r"(\d+(?:\.\d+)?)%?(?:\s*(?:\.\.|-|–)\s*(\d+(?:\.\d+)?))?", cell))
+
+
+def _widths(page, brand):
+    """A width set on a face whose widths typography.md states. A rule that
+    names no face could be about any of them."""
+    faces, by_role = {}, {}
+    for face in brand.faces:
+        faces.setdefault(face.family.lower(), []).append(face)
+        by_role.setdefault(_role_of(face.role), face)
+    by_role.pop(None, None)
+    for d, block in page.declarations:
+        width = _width(d)
+        if width is None or (block and block.levels[-1].startswith("@")):
+            continue
+        named = [block.value("font-family")] + css.split_list(block.value("font") or "", r"\s+") if block else []
+        face = next((f for f in (_face(text, faces, by_role) for text in named) if f), None)
+        rows = faces[face.family.lower()] if face else brand.faces
+        if all(f.widths and not _has_width(f.widths, width) for f in rows):
+            yield error("typography/width", page.line(d.start), "%s has no width %s%% (typography.md: %s)."
+                        % (face.family if face else "no face of the brand", cssvalues.number(width), ", ".join(dict.fromkeys(f.widths for f in rows))))
 
 
 # ---- type sizes -----------------------------------------------------------------------------------

@@ -66,6 +66,29 @@ out=$("$PETALS" check "$P/board.html" --brand "$B" 2>&1); is "the board passes t
 is "nothing is written before the owner picks" "$(LC_ALL=C ls -R "$B")" "$before"
 (cd "$R" && "$PETALS" review --stop >/dev/null 2>&1)
 
+# ---- a dark page with light panels: the name cannot be read on them in the page's text colour (148) ----
+# fernway with its day turned over: the first value of each token is the day's
+dusk() { cp -R "$B" "$1"; for v in 'bg: #FEF9F5=#26201B' 'text: #26201B=#FEF9F5' 'primary-text: #8C6700=#FABB00' 'accent: #3C6AD3=#7FA9FF'; do
+  subst "$1/tokens.css" "--fernway-${v%=*};" "--fernway-${v%%:*}: ${v#*=};"; done; }
+dusk "$P/dusk"; D="$P/dusk"
+# the ink that also tells of errors is still the brand's ink
+printf '\n## Token Roles\n\n| Role | Token |\n|---|---|\n| error | --fernway-bg |\n' >> "$D/colors.md"
+sed 's/#8C6700/#FABB00/g; s/#3C6AD3/#7FA9FF/g' "$FX/fern.svg" > "$P/d/dusk.svg"
+marks --use "$P/d/dusk.svg" --brand "$D" --font "$FX/heading.ttf" >/dev/null; is "a dark brand's mark is kept" "$?" 0
+t "its name is in the page's text colour" 'fill="#FEF9F5"' "$(cat "$D/assets/fernway-wordmark.svg")"
+t "and once more in the strongest words the brand pairs with its panels" 'fill="#26201B"' "$(cat "$D/assets/fernway-wordmark-on-surface.svg" 2>&1)"
+t "by night the panels are dark, so there the words are light" 'fill="#F2EAE2"' "$(cat "$D/assets/fernway-wordmark-on-surface-night.svg" 2>&1)"
+id=$(tr -d '`' < "$D/identity.md")
+t "identity.md says where that one goes" 'assets/fernway-wordmark-on-surface\.svg .*--fernway-surface' "$id"
+t "and what the mark does there" 'On --fernway-surface .*favicon' "$id"
+marks --check --brand "$D" >/dev/null; is "petals marks --check holds it" "$?" 0
+dusk "$P/mute"; subst "$P/mute/colors.md" '| Text #26201B on Surface #F4EFEB | 14.10 | reading |' '| Text #26201B on Surface #F4EFEB | 14.10 | decorative |'
+subst "$P/mute/colors.md" '| Text (soft) #6B615A on Surface #F4EFEB | 5.28 | reading |' '| Text (soft) #6B615A on Surface #F4EFEB | 5.28 | decorative |'
+subst "$P/mute/colors.md" '| Primary text #8C6700 on Surface #F4EFEB |' '| Primary text #8C6700 on Surface #FEF9F5 |'
+subst "$P/mute/colors.md" '| Accent #3C6AD3 on Surface #F4EFEB | 4.39 | large |' '| Accent #3C6AD3 on Surface #F4EFEB | 4.39 | decorative |'
+out=$(marks --use "$P/d/dusk.svg" --brand "$P/mute" --font "$FX/heading.ttf"); is "a brand that pairs no words with its panels is not served" "$?" 4
+t "and is told what is missing" 'colors\.md pairs no words with --fernway-surface' "$out"
+
 # ---- the chosen one becomes the brand's ----
 out=$(marks --use "$FX/fern.svg" --font "$FX/heading.ttf"); is "the chosen mark is kept" "$?" 0
 A="$B/assets"

@@ -17,16 +17,18 @@
      The weights in the Heading row are also the weights a heading may have.
      Synthesis is off when the brand forbids faked styles: a page that uses
      the face must then set font-synthesis: none. Otherwise leave it empty.
+     Width is for a face with several widths, in percent as font-stretch takes
+     them: 75%, or 75..100%. Leave it empty for any other face.
      A system stack ships no face of its own: write the family as the source
      does (ui-monospace), with system as its weights and styles.
      Keep the roles Heading, Body and Code; add Interface when it is a
      different face from Body. -->
 
-| Role | Font Family | Weight | Style | Synthesis |
-|------|------------|--------|-------|-----------|
-| Heading | {{FONT_HEADING}} | {{FONT_HEADING_WEIGHTS}} | {{FONT_HEADING_STYLES}} | {{FONT_HEADING_SYNTHESIS}} |
-| Body | {{FONT_BODY}} | {{FONT_BODY_WEIGHTS}} | {{FONT_BODY_STYLES}} | {{FONT_BODY_SYNTHESIS}} |
-| Code | {{FONT_CODE}} | {{FONT_CODE_WEIGHTS}} | {{FONT_CODE_STYLES}} | {{FONT_CODE_SYNTHESIS}} |
+| Role | Font Family | Weight | Style | Synthesis | Width |
+|------|------------|--------|-------|-----------|-------|
+| Heading | {{FONT_HEADING}} | {{FONT_HEADING_WEIGHTS}} | {{FONT_HEADING_STYLES}} | {{FONT_HEADING_SYNTHESIS}} | {{FONT_HEADING_WIDTHS}} |
+| Body | {{FONT_BODY}} | {{FONT_BODY_WEIGHTS}} | {{FONT_BODY_STYLES}} | {{FONT_BODY_SYNTHESIS}} | {{FONT_BODY_WIDTHS}} |
+| Code | {{FONT_CODE}} | {{FONT_CODE_WEIGHTS}} | {{FONT_CODE_STYLES}} | {{FONT_CODE_SYNTHESIS}} | {{FONT_CODE_WIDTHS}} |
 
 ## Weight Scale
 
