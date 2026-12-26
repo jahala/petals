@@ -1,5 +1,9 @@
 # Inventing a brand from scratch (issue #5)
 
+**Replaced on 2026-12-26.** The generator, the direction form and the specimen pages
+this plan describes were built, tried and removed ([D-19](../decisions.md)). The
+interview, the choice between three by eye, and the logo stand.
+
 2026-11-11. The owner's decision of 2026-11-05 stands: when a project has no brand,
 petals invents one and holds every agent to it. A brand that exists is only read.
 Two rulings of 2026-11-11 shape it: no presets, so every direction is

@@ -17,8 +17,8 @@ LAYERS = (
     ("brand", "page", "findings"),
     ("themes", "tokens", "project", "logo", "fonts"),
     ("rules",),
-    ("check", "marks", "new_brand", "overrides", "fetch", "vendor", "skill_lint", "fix_typography", "report", "accents", "spread", "controls"),
-    ("gate", "drift", "review", "brand_writer"),
+    ("check", "marks", "draw", "overrides", "fetch", "vendor", "skill_lint", "fix_typography", "report", "accents", "controls"),
+    ("gate", "drift", "review"),
     ("specimen",),
     ("cli",),
 )
@@ -84,7 +84,7 @@ class Layers(unittest.TestCase):
                 self.assertEqual({x for x in names if names.count(x) > 1}, set(), inside)
 
     def test_nothing_outside_the_standard_library(self):
-        known = {"argparse", "ast", "base64", "bisect", "collections", "filecmp", "fnmatch", "functools", "hashlib", "html", "io", "itertools", "json", "math", "os", "re", "struct", "urllib", "xml",
+        known = {"argparse", "ast", "base64", "bisect", "collections", "filecmp", "fnmatch", "functools", "hashlib", "html", "io", "itertools", "json", "math", "os", "re", "random", "struct", "urllib", "xml",
                  "shutil", "signal", "socket", "subprocess", "sys", "tarfile", "tempfile", "time", "unicodedata", "webbrowser"}
         for inside, tree in modules():
             self.assertLessEqual(imports(tree, inside)[1], known, inside)

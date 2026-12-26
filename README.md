@@ -68,10 +68,11 @@ a deck) or from a central brand repository:
 ```
 
 A project with no brand at all can make one: `/petals init --new`. The agent
-asks what the product is for, then shows you three directions as whole pages,
-by day and by night. You pick one, and then a logo from three. petals does the
-arithmetic (contrast, scales, night colours) and marks every value it chose, so
-you can change any of them.
+asks what the project is for, then has three other agents design it, each from
+your answers alone and from its own starting point drawn by chance. You get
+three finished pairs of pages to click through and pick one. What you picked
+becomes the brand, logo and controls included, and every value is yours to
+change.
 
 Extraction writes `.brand/`: seven markdown files (colors, typography,
 layout, components, voice, identity, DESIGN), two token files derived from
@@ -188,4 +189,4 @@ MIT
 
 ---
 
-Version 0.7.1 · part of the plotplot garden.
+Version 0.8.0 · part of the plotplot garden.

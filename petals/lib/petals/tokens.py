@@ -57,7 +57,7 @@ def derive(brand):
         twice = sorted({n for n in names if names.count(n) > 1})
         if twice:
             raise BrandError("these %stokens come out twice: %s" % (theme, ", ".join(twice)))
-    lost += _undeclared(brand, dark)
+    lost += _undeclared(brand, dark) + _glued(brand)
     return Derived(light, dark, skipped, lost)
 
 
@@ -91,6 +91,19 @@ def _accents(brand, dark, lost):
         if name not in declared and _named(a.product, "colors.md Product Accents", lost) and not (dark and a.night == a.light):
             out.append(Token("color", name, a.night if dark else a.light, "color", "color", a.product.lower(), "colors.md"))
     return out if not dark or brand.dark_selectors else []
+
+
+def _glued(brand):
+    """Rows with more cells than their table has headings. Two rows ended up on
+    one line, or a | in a text is not escaped, and nobody reads the rest."""
+    out = []
+    for name in sorted(n for n in brand.files if n.endswith(".md") and not n.startswith("reference/")):
+        for table in markdown.tables(brand.text(name)):
+            for row in table.rows:
+                cells = [c for c in row if not c.startswith("<!--")]
+                if len(cells) > len(table.header):
+                    out.append('%s: the row "%s" has %d cells under %d headings, so its end is not read' % (name, row[0], len(cells), len(table.header)))
+    return out
 
 
 def _undeclared(brand, dark):

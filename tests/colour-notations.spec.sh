@@ -9,7 +9,7 @@
 #     and per theme as well;
 #   - a colour outside sRGB gets its own message and no suggestion;
 #   - a value built from var() or calc() is not judged, nor is quoted output;
-#   - the oklch conversion is petals system's, compared on a sweep of inputs,
+#   - the oklch conversion agrees with CSS Color 4's (the sweep is in unit),
 #     and the hsl conversion matches exact rational arithmetic.
 # Prints TAP. Run from the repo root: bash tests/colour-notations.spec.sh
 cd "$(dirname "$0")/.." || exit 1

@@ -1,145 +1,116 @@
 # /petals init --new
 
-For a project that has no brand at all. You judge: what the product needs, which three directions are worth showing, what the mark could be. `petals` does the arithmetic: contrast, scales, look-alike colours, night versions. The owner chooses, twice, by eye. Work in the project; keep the drafts in a temporary folder outside it, since `receipt.md` records what the brand was made from.
+For a project that has no brand at all. You find out what the project is, three agents who know nothing but that each design it, the owner picks one by eye, and you write the brand down from what was picked. Nobody fills in a form of colours and fonts, and there is no set to choose from: every brand comes from its own project.
 
 ## 1. Make sure there is nothing
 
 - `.brand/` or `.petalsrc` exists: there is a brand. Stop and read it.
 - The code has a style of its own (CSS custom properties, a theme config, chosen fonts, a logo): show the owner what you found and offer to extract it instead, with `references/extraction-guide.md`. An existing style is read, never replaced unasked.
 
-## 2. Ask about the product
+## 2. Ask about the project
 
 Ask one round, then a second only if the answers leave something open. Never ask about the look: people answer "clean and modern", which decides nothing. "Go ahead" skips the rest.
 
 Round one:
 
-1. Who is it for, and what is the one job it does for them?
-2. Which end is it nearer: calm or loud, plain or playful, technical or warm?
+1. Who comes to it, and what is the one thing they want done?
+2. What would you like people to think of you, and what do you fear they might think?
 3. What is fixed already: the name, a colour, a logo, a font you hold a licence for, an accessibility need?
 
 Round two, only what is still open:
 
 1. What would be wrong for these people? A word, a colour or a style they would distrust.
-2. What do they do first? The words on the main button come from this.
+2. What is true of you and of nobody else in your field? Numbers, habits, places and people all help.
 
-A question nobody answered stays out of the brief. petals writes `undecided` in its place; never fill it with a guess. Write the answers down in the owner's words as `brief.json`, and take the `sample` words from the product itself, because the owner judges the directions with them on the page:
+Write `designs/brief.md`: the answers in the owner's own words, and the facts about the project you found yourself, 100 to 300 words. The designers get nothing else, so particular things belong in it, and your own ideas about the look don't. A question nobody answered stays out.
 
-```json
-{
-  "job": "Tell a beekeeper which hive to open today.",
-  "audience": "People with two to ten hives and a day job",
-  "tone": ["calm", "exact", "never alarming"],
-  "avoid": [{"term": "smart hive", "reason": "It promises more than a scale and a thermometer do", "use_instead": "hive monitor"}],
-  "never": ["Never look like a farm supplier's catalogue"],
-  "sample": {
-    "headline": "Know which hive needs you today",
-    "action": "See today's hives",
-    "second": "Add a hive",
-    "field": "Hive name",
-    "hint": "What you call it when you walk up to it.",
-    "error": "Two hives have this name. Give one of them another.",
-    "cards": [
-      {"title": "Hive 3 lost 400 grams", "text": "The others gained. Open it before noon."},
-      {"title": "Too cold to open", "text": "11 degrees at two o'clock. Tomorrow is warmer."}
-    ]
-  }
-}
-```
+## 3. Let three agents design it
 
-`avoid` holds words, and needs a `use_instead` only when the owner has one: without it the check says "say it another way". `never` holds the looks and habits that would be wrong; they open the Don't list. `headline` is what the page would say at the top, where `job` is a note to ourselves. Take the example sentences you write in `voice.md` later from these words too.
-
-It may also hold `industry`, `tagline`, `website`, `story`, and `fixed_face` when the owner has settled the heading face.
-
-## 3. Draft three directions
-
-Each direction is a different answer to "what is this product to these people?". Find the three ideas first; the colours and faces follow from them. Three moods of one idea are no choice. Name each file after its idea in one word, `lantern.json`. `name` inside it is the project's own name, the same in all three.
-
-```json
-{
-  "name": "Skep",
-  "idea": "A field notebook that has been out in the rain.",
-  "key": {"hex": "#B5381E"},
-  "accent": {"hex": "#2F5D73"},
-  "page": {"day": "#D9DCC6", "night": "#1B2119"},
-  "loudness": "quiet",
-  "contrast": "standard",
-  "shape": "soft",
-  "density": "roomy",
-  "faces": {"heading": "Bitter", "body": "Source Sans 3", "code": "Source Code Pro"}
-}
-```
-
-| Field | What it takes |
-|---|---|
-| `key` | the main colour, any at all: `{"hex": "#…", "night": "#…"}`, or `{"hue": 0 to 360}` and petals finds the shade. The night may be left out, unless the day's colour looks dull there: a purple button on an orange page can be orange on purple. The owner's own colour also says how far it may move: `"hold": "exact"`, `"flexible"`, or `"bounded"` with `"within"`. A colour too light for words stays as it is, and words take the darker `primary-text`. |
-| `accent` | the second colour, any at all: `{"hex": "#…", "night": "#…"}` or `{"hue": 0 to 360}` |
-| `page` | the colour of the page itself, any at all: `{"day": "#…", "night": "#…"}`. The day may be dark. Without a night, petals makes one from the day |
-| `loudness` | `quiet`, `balanced`, `loud`: how strong the colours are and how big the headings get |
-| `idea` | one sentence the owner reads beside the page; it opens `DESIGN.md`. May be left out |
-| `text` | `standard`, or `large` for 18px body text when readers need it bigger. May be left out |
-| `contrast` | `standard`, or `high` when the audience needs it |
-| `shape` | `sharp`, `soft`, `round` |
-| `density` | `compact`, `roomy` |
-| `faces` | families from `data/fonts.tsv`, all under an open licence |
-
-- **Take the choice from the brief.** Be able to say, for each field, which answer led to it. A dashboard read all day and a festival poster do not share a density.
-- **Take the colours from the product.** There is no palette to pick from. Look at what this product is about: its material, its place, its hour of the day, the thing people hold in their hands. A page can be the green of a ledger, the pink of a racing paper or the blue-black of a night shift. petals works out the card, the lines, the words and the status colours around the three you choose, and keeps every word readable.
-- **Pick faces for this product.** The first families that come to mind are the ones every agent picks. Read down the table for the category you need and look at a few. Check that the face has the letters of the owner's language.
-- **Spread them.** Any two directions differ in at least two of page, loudness, shape and density, have their own heading face, and have key colours nobody takes for each other.
-- **Say what each one calls to mind.** Look at the whole of it: the letters, the colours, the marks together. Name the first three things a stranger would think of, and drop a direction when one of them would hurt. A folk-tale brief once got a heavy blackletter face with deep red and near-black on warm paper. Each part had a reason, and the owner saw the Third Reich.
-- **Add no culture the brief does not name.** Where the owner lives, or their name, is no answer to a question. A tool for merging PDFs was once offered Norwegian names with a Norwegian feel; nobody had asked for one.
-- **Question the reflex.** A cream page, a serif heading and one muted colour is where agents end up unasked, and people have learned to spot it. Let a direction look like that only when an answer in the brief leads there.
-- **Keep what is fixed.** The owner's own colour goes into all three as `exact` unless they said it may move.
-
-## 4. Let the owner choose
+You have talked with the owner and seen this project's code and your own earlier work, and all of it leaks into a design. An agent that starts with the brief alone looks at the project afresh. So start three, each with none of this conversation, on the strongest model you have, and with a browser. Give each a folder of its own, named with a plain word the owner can say:
 
 ```bash
-petals directions <one>.json <two>.json <three>.json --brief brief.json
+mkdir -p designs/one designs/two designs/three
+petals draw > designs/one/draw.txt
+petals draw > designs/two/draw.txt
+petals draw > designs/three/draw.txt
 ```
 
-It refuses a set whose directions are too alike, or too close to a project made lately, and says which. Change the idea, not one field until it passes. Then it opens the three pages in the owner's browser and prints the command that writes each one. A `LOOK` line names two colours people may take for one, or a colour that hardly shows on the page. Between an action and an error it is worth another colour; elsewhere a word or an icon is enough. A button that melts into the page needs another page, another colour or a border.
+`petals draw` decides by chance where colour, lettering and surface begin. Agents who choose freely come back to the same few sets and find a good reason for each, so the start is not theirs to choose. Draw once for each folder and keep what comes: drawing until you like it brings the habit back.
 
-Ask which one they would use. "None of these" is a useful answer: ask what is wrong with the nearest one, add that to the brief, and draft three new ones.
+Give each agent this, with the real paths filled in:
 
-## 5. Write the brand
+> Design the brand for the project in `designs/brief.md`, and show it in use. Follow `references/design.md` step by step; it starts from `draw.txt` in your folder. Write only in your folder, `designs/one`, and don't look at the other folders beside it. Leave there:
+>
+> - `index.html`: the screen or page most people meet first.
+> - `second.html`: the screen or page where they do what they came for. Link the two.
+> - `brand.css`: every style the two pages share, with each control in all its states. A third page has to work from this file alone.
+> - `mark.svg`: the logo without the name, on a small square, in flat colours of the brand.
+> - `DESIGN.md`: what the next designer needs to make another page in the same brand.
+>
+> Make what this project would really put in front of people, at the length it would really have. Fonts come from Google Fonts by link. Photographs are real ones under an open licence, credited in `DESIGN.md`. Invent no real companies, no named real people, no customer quotes and no awards. Look at your pages in a browser at 1440 and 320 pixels wide. Report in under 12 lines what you decided, what you made up, and what you are unsure of.
+
+When you can't start other agents, design them yourself one after another, each from its own draw, and say so to the owner: they will be more alike.
+
+## 4. Look before the owner does
+
+Open every page at 1440 and 320 pixels wide, and do on it what a visitor came for.
+
+- **What it calls to mind.** Look at the letters, the colours and the mark together, and name the first three things a stranger would think of. Set a design aside when one of them would hurt. A folk-tale project once got a heavy blackletter with deep red and near-black on warm paper. Each part had a reason, and the owner saw the Third Reich.
+- **No culture the brief does not name.** Where the owner lives, or their name, is no answer to a question. A tool for merging PDFs was once offered with a Norwegian feel; nobody had asked for one.
+- **What is fixed is kept**, and what the owner fears is nowhere in it.
+- **What it made up.** Prices, dates, promises and people are examples until the owner says otherwise. Have the list ready.
+
+Send a fault back to the agent that made it, as what a visitor would trip over, and never as a solution. A design with a fault you can't get out is replaced with a new agent and a new draw.
+
+## 5. Let the owner choose
 
 ```bash
-petals system <picked>.json --brief brief.json --write .brand
+petals review designs/one/index.html --note "one" designs/two/index.html --note "two" designs/three/index.html --note "three"
 ```
 
-Read every file it wrote as the owner will. Then:
+Give each note the design's own idea in a sentence, from its `DESIGN.md`. Ask which one they would use. "None of these" is a useful answer: ask what is wrong with the nearest one, add it to the brief in their words, and start three new agents with new draws. A wish about the one they picked goes back to the agent that made it.
 
-- A `LOOK` line about colours asks for a word or an icon wherever a page uses both. One about a recent project means the two would look related: tell the owner, and draft again if that is wrong.
-- A line marked `generated` is petals' choice. When the owner replaces a value, the mark goes with it.
-- Leave `undecided` where it stands, and tell the owner which ones are theirs to answer.
+## 6. Write the brand
 
-## 6. Draw the mark
+The picked design becomes the brand's reference: the pages every later agent can look at. The other two go.
+
+```bash
+mkdir -p .brand
+mv designs/<picked> .brand/reference
+mv designs/brief.md .brand/reference/
+trash designs
+```
+
+Then write `.brand/` from it with `references/extraction-guide.md`, sections 5 to 8. Its pages and its `DESIGN.md` are the source, so nearly every value is stated somewhere. Take each from the pages where the two differ.
+
+- Every colour of words, areas, lines and controls gets a row and a job in `colors.md`, and every pair of words and ground its row in Contrast Pairings.
+- A drawing with colours of its own moves into a file in `.brand/assets/`, and the page places it as a picture. Its colours belong to the picture. As rows in the palette they would be allowed on every button too.
+- The idea, the light and material, the signature, how pictures are made and what the brand never does go into `DESIGN.md` under Visual Theme & Atmosphere. This is what keeps the tenth page from being a plain one in the right colours.
+- Each control on the pages gets a contract that names its states and tokens: `references/components.md`. Its home is the file in `.brand/reference/` until the product has its own.
+- What the owner did not answer gets a flag, as section 4 of that guide writes it. Never fill it with a guess.
+- What no form has a column for, such as a font's width or the name in a second language, goes in the nearest text.
+- The line under the title of `DESIGN.md` says that petals invented this brand, on which day, and that every value is the owner's to change.
+
+```bash
+petals tokens
+petals check .brand/reference/index.html
+petals check .brand/reference/second.html
+petals check .brand/reference/brand.css
+```
+
+`petals check` judges the one file you name, so give it any other stylesheet or script too. A finding is a value you forgot to write down or a slip on the page. Decide which, and mend that one, until each file exits 0 and you have read every warning.
+
+## 7. Make the mark the brand's
 
 Skip this when the owner has a logo; copy theirs into `.brand/assets/` byte for byte.
 
-Draw three marks as SVG, each from a different idea of what the product does. Put the idea in a `<desc>`; the owner reads it on the board.
-
-- Start from one thing this product has that others do not. Initials, globes, sparks and speech bubbles fit anyone.
-- Draw simple filled shapes or heavy lines on a small square such as 24 or 32 units, with nothing else in the file: flat hex colours from `.brand/tokens.css`, no text, gradients or styles.
-- Look at it at 16 pixels before you show it. If you have to explain what it is, draw another.
-
 ```bash
-petals marks <one>.svg <two>.svg <three>.svg
-petals marks --use <picked>.svg
+petals marks --use .brand/reference/mark.svg
 ```
 
-The first command refuses a drawing readers would lose something in, and says where; it has no opinion on style. It shows the rest beside the name, set in the heading face. The second writes the mark, its night version, its browser-tab tile and the wordmark into `.brand/assets/`, and the rules for using them into `identity.md`.
+It refuses a drawing readers would lose something in, and says where; it has no opinion on style. Otherwise it writes the mark, its browser-tab tile and the wordmark into `.brand/assets/`, a night version when the brand has a dark theme, and the rules for using them into `identity.md`.
 
-## 7. Give it controls
-
-When the project will have screens, write its first buttons and fields where its styles live, and look at every state:
-
-```bash
-petals controls --write src/controls.css
-petals controls
-```
-
-`references/components.md` says how a contract holds the pages you build next to them.
+When the owner likes the design and not the mark, draw three new ones, each from a different thing this project has that others do not, and show them with `petals marks <one>.svg <two>.svg <three>.svg`. Initials, globes, sparks and speech bubbles fit anyone.
 
 ## 8. Finish
 
@@ -148,4 +119,4 @@ petals tokens --check
 petals review --stop
 ```
 
-Commit `.brand/`: this project is the brand's home. Tell the owner what was made, in a few lines: the direction they picked, what is still undecided, and that every generated value is theirs to change. From here it is a brand like any other, and `SKILL.md` applies.
+Commit `.brand/`: this project is the brand's home. Tell the owner in a few lines what was picked, what is still open, and which facts on the pages were made up. From here it is a brand like any other, and `SKILL.md` applies.

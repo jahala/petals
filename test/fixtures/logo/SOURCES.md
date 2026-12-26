@@ -3,7 +3,7 @@
 Written for `tests/logo.spec.sh` on 2026-12-24.
 
 - `waymark.svg`, `fern.svg`, `stamp.svg`: three candidates for the invented
-  brand `fernway` (`../directions/set/lantern.json`): lines, two filled shapes,
+  brand `fernway` (`../brands/fernway`): lines, two filled shapes,
   and one that brings its own ground.
 - `heading.ttf`: Young Serif by the Young Serif Project Authors, cut down to the
   letters of "Fernway AVfjell" and the pair kerning. SIL Open Font License 1.1,

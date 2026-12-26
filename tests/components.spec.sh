@@ -4,19 +4,18 @@
 # state a contract names on one page (#6). Prints TAP.
 cd "$(dirname "$0")/.." || exit 1
 . tests/lib/tap.sh
-FX="$PWD/test/fixtures/directions"
+FX="$PWD/test/fixtures/brands"
 P=$(mktemp -d); R="$P/fernway"; mkdir -p "$P/fakebin"
 printf '#!/bin/sh\nfor a in "$@"; do mv "$a" "%s/.t-$(basename "$a")"; done\n' "$P" > "$P/fakebin/trash"; chmod +x "$P/fakebin/trash"
-export PATH="$P/fakebin:$PATH" XDG_STATE_HOME="$P/state"
+export PATH="$P/fakebin:$PATH"
 cleanup() { for d in "$P"/*/.petals-review; do [ -d "$d" ] && (cd "$d/.." && "$PETALS" review --stop >/dev/null 2>&1); done; rm -rf "$P"; }
 trap cleanup EXIT
 in_() { (cd "$P/$1" && shift && "$PETALS" "$@" 2>&1); }
 
 # ---- brands that differ: colours that carry words and colours that cannot, every shape and density ----
-for req in "$FX/set/lantern.json" "$FX/set/contour.json" "$FX/seeded-exact.request.json" "$FX/high-contrast.request.json" "$FX/bounded.request.json"; do
-  b=$(basename "$req" .json); b=${b%.request}; [ "$b" = lantern ] && b=fernway
+for b in fernway contour seeded-exact high-contrast bounded; do
   mkdir "$P/$b"; git -C "$P/$b" init -q -b main
-  "$PETALS" system "$req" --write "$P/$b/.brand" >/dev/null 2>&1
+  cp -R "$FX/$b" "$P/$b/.brand"
   out=$(in_ "$b" controls --write src/controls.css); is "$b: the controls are written" "$?" 0
   [ "$b" = fernway ] && wrote=$out
   out=$(in_ "$b" tokens --check); is "$b: its contracts cite only tokens the brand has" "$?" 0
