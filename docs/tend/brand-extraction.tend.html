@@ -50,7 +50,7 @@ When the source folder is empty, extraction reports a clear error and produces n
 
 ## Two views the machines read directly
 
-The markdown is canonical, and markdown is prose — an agent applying a palette wants values, not paragraphs. Extraction therefore emits two derived views alongside the seven files: `tokens.css`, every brand value as a custom property ready to import, and `tokens.json` in the W3C design-tokens shape that build tools and theme configs consume directly. Both are generated, never authored; both regenerate on every /petals update. One honesty rule carries over from extraction itself: a flagged value is never tokenized — a generated view must not launder a guess into a value. For the human reading rather than building, the [brand book](brand-book.tend2.html) renders the same directory back as a single page.
+The markdown is canonical, and markdown is prose — an agent applying a palette wants values, not paragraphs. Extraction therefore emits two derived views alongside the seven files: `tokens.css`, every brand value as a custom property ready to import, and `tokens.json` in the W3C design-tokens shape that build tools and theme configs consume directly. Both are generated, never authored; both regenerate on every /petals update. One honesty rule carries over from extraction itself: a flagged value is never tokenized — a generated view must not launder a guess into a value. For the human reading rather than building, the [brand book](brand-book.tend.html) renders the same directory back as a single page.
 
 ## Families: shared truth up, deltas down
 
@@ -60,7 +60,7 @@ When the source material describes an organization with named products, extracti
 
 The payoff is what does not happen. Nobody pastes a hex code into a prompt. Nobody types "Use Raleway for headings, not Inter" at the start of every session. Nobody catches the framework's default blue in PR review and leaves a comment for the fourth time this week. Nobody discovers three months later that the campaign landing page used the 2023 palette because that was the only colors.ts the agent found.
 
-Extraction creates the layer that [Brand Distribution](brand-distribution.tend2.html) propagates across projects and [Brand Check](brand-check.tend2.html) audits against. Without extraction, there is nothing to distribute and nothing to check. With it, an agent given "build a contact page" — zero brand instructions in the prompt — produces output in the correct primary color, the correct heading font, the correct spacing scale, and the correct voice. `/petals check` on that output reports zero errors. The brand was ambient infrastructure: present, correct, and invisible.
+Extraction creates the layer that [Brand Distribution](brand-distribution.tend.html) propagates across projects and [Brand Check](brand-check.tend.html) audits against. Without extraction, there is nothing to distribute and nothing to check. With it, an agent given "build a contact page" — zero brand instructions in the prompt — produces output in the correct primary color, the correct heading font, the correct spacing scale, and the correct voice. `/petals check` on that output reports zero errors. The brand was ambient infrastructure: present, correct, and invisible.
 
 
 ## Where

@@ -1,6 +1,6 @@
 @AGENTS.md
 
-## tend2
+## tend
 
-- The feature map lives at `docs/tend2/`. Work starts with `/tend2:next` (or `tend2 next docs/tend2`).
-- Only `tend2 verify` writes a pass. Never hand-flip a checkbox.
+- The feature map lives at `docs/tend/`. Work starts with `/tend:next` (or `tend next docs/tend`).
+- Only `tend verify` writes a pass. Never hand-flip a checkbox.
