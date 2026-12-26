@@ -19,6 +19,11 @@ from . import colour
 
 KEPT = 20
 CHOICES = ("page", "loudness", "shape", "density")
+# Pages closer than this look like one page. A whole page is easier to tell from
+# another than two small marks are, so colour.ALIKE is too wide here. The near-white
+# pages that made two brands siblings (tests/kill-test) lie 5 apart or less, and a
+# pale blue or green page lies 9 or more from white. A dial.
+ONE_PAGE = 7
 APART = 2  # how many of CHOICES must differ; a dial, judged by the kill test
 
 
@@ -50,7 +55,7 @@ def remember(history, system):
 
 def _same_choices(a, b):
     """The choices two directions share, when too few differ; else none."""
-    shared = [c for c in CHOICES if (colour.apart(a[c], b[c]) < colour.ALIKE if c == "page" else a[c] == b[c])]
+    shared = [c for c in CHOICES if (colour.apart(a[c], b[c]) < ONE_PAGE if c == "page" else a[c] == b[c])]
     return shared if len(CHOICES) - len(shared) < APART else []
 
 
