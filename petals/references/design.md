@@ -49,7 +49,7 @@ These hold on every project. The numbers are where good practice usually lands; 
 
 ## 4. The play: what makes it theirs
 
-Collect about ten particular, true things about this project and its world. Then draft three directions that differ in kind, not only in mood, and choose the one that serves the person from step 1 best and could least belong to someone else. If you are about to choose the plainest because it feels safest, stop: take what is strongest in the other two and find the form of it that serves this visitor.
+Collect about ten particular, true things about this project and its world. A sentence the owner said can be the best headline you will find. Then draft three directions that differ in kind, not only in mood, and choose the one that serves the person from step 1 best and could least belong to someone else. If you are about to choose the plainest because it feels safest, stop: take what is strongest in the other two and find the form of it that serves this visitor.
 
 For the one you choose, decide each of these with a reason from the project:
 
@@ -82,7 +82,7 @@ Buttons, fields and choices are where people touch the brand, so they get as muc
 
 ## 5. Build it, then be hard on it
 
-**Start with the screen where the visitor does what they came for,** not with the one that welcomes them. Make it whole before it is beautiful: everything they need to decide, check, compare or finish, at the length and depth the real one would have. One complete example is worth more than ten names in a list. Do the task on it yourself, as the visitor. Then give it the character, and see that the task didn't get harder. The first screen comes after that, and shortens the way there.
+**Start with the screen where the visitor does what they came for,** not with the one that welcomes them. Make it whole before it is beautiful: everything they need to decide, check, compare or finish, at the length and depth the real one would have. One complete example is worth more than ten names in a list. Do the task on it yourself, as the visitor. Then give it the character, and see that the task didn't get harder. The first screen comes after that, and shortens the way there. Where people work every day, it is the work itself, already open.
 
 Make real screens with content as particular as the real thing, including the plain ones: a form, an error, an empty state. Everything on them is there for the visitor; nothing explains the design. A picture that shows somebody else's place, people or work says so right beside it, or is left out.
 
@@ -95,7 +95,7 @@ Look at real renderings, large and at 320 px wide. Repair and look again until y
 - **Without the words.** Blur the text until it can't be read, on the first screen and further down. What is left is all the design says. Is there somebody there, and could a stranger guess what they do? If only blocks, lines and a button remain, the design isn't done.
 - **The owner's words.** Read what they asked for and feared once more, then look at each screen as they would. Would they say "that is us", or "that is too much"? Turn down what goes too far, and keep the idea.
 - **Swap.** Put another business's name and words in. If nothing feels wrong, step 4 isn't done.
-- **Your own habits.** Which parts would you have made for any project? Agents drift to big heavy headlines, flat bands of colour across the page, one simple object drawn again and again in a row, rounded cards, or, when asked to be serious, thin lines and small headings on a pale ground. Keep such a thing only when the pitch asks for it.
+- **Your own habits.** Which parts would you have made for any project? Agents drift to big heavy headlines, flat bands of colour across the page, one simple object drawn again and again in a row, an object from the trade in a wide band under the headline, rounded cards, or, when asked to be serious, thin lines and small headings on a pale ground. Keep such a thing only when the pitch asks for it.
 - **Too much.** Cover each part in turn. What nobody would miss goes, and what stays gets its room.
 - **The markings.** Nothing runs into a text at any width between 320 and 1440. Check the grid, spacing steps, type sizes, line lengths and contrast against section 2 and 3 with real measurements.
 

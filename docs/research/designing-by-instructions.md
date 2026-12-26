@@ -22,7 +22,7 @@ Designs used to improve the text never counted as evidence for it. Each judged r
 | 6 | The law firm, the hospice and the magazine were "a bit boring". Agents read "quiet" as "without character" | Volume and character are separate. A part on low voices |
 | 7 | More character, but the visitor was served worse in 8 of 10 verdicts | The owner's wishes and fears are limits |
 | 8 | The visitor recovered. Craft did not, and flat drawings in a row became the new habit | The working screen is made first, and whole |
-| 9 | See below | A draw decides where colour, lettering and surface begin. The answer is the largest thing |
+| 9 | Flat surfaces and the same few colours everywhere | A draw decides where colour, lettering and surface begin. The answer is the largest thing |
 
 Against no guide, out of ten verdicts (with, without, equal):
 
@@ -30,8 +30,21 @@ Against no guide, out of ten verdicts (with, without, equal):
 |---|---|---|---|---|---|---|
 | Version 7 | 6, 4, 0 | 8, 2, 0 | 2, 8, 0 | 7, 2, 1 | 8, 2, 0 | 8, 2, 0 |
 | Version 8 | 7, 3, 0 | 9, 1, 0 | 6, 3, 1 | 4, 3, 3 | 10, 0, 0 | 4, 4, 2 |
+| Version 9 | 8, 2, 0 | 6, 4, 0 | 6, 4, 0 | 6, 4, 0 | 6, 3, 1 | 7, 3, 0 |
 
-Version 7 failed its bar. Version 8 met it for pick, character and visitor, and missed it for craft (7 wanted) and for likeness.
+The bar was 7 for pick, character and craft, and 5 for the visitor. Version 7 failed on pick and on the visitor. Version 8 missed craft. Version 9 missed character by one: both judges gave it to the control for the driving school and the tile painters.
+
+How alike the five first pages in a group are, as the mean of two judges, from 0 to 10:
+
+| | Whole look, with | Whole look, without | Colours, with | Colours, without | Most alike pair, with and without |
+|---|---|---|---|---|---|
+| Version 7 | 3.45 | 3.35 | 2.95 | 3.1 | 5 and 7 |
+| Version 8 | 3.65 | 3.15 | 2.8 | 3.55 | 6 and 5 |
+| Version 9 | 3.25 | 2.45 | 3.15 | 2.4 | 6 and 5 |
+
+**The guide makes one design better. It does not make designs less alike.** That bar, a most alike pair no closer than the control's, was missed in two rounds of three. Every judge said that no group looked like one template. In version 9 they named one shared habit: an object from the trade in a wide band under the headline, picked up again in the controls. The pages without the guide had their own: one flat colour over the first screen, and flat drawings without shade. How to spread the ideas, and not only the colours, is still open (#149).
+
+Version 9 shipped with three short additions made after its round, so nobody has tested them: a tool people work in all day opens on the work and not on a sign-in, an owner's own sentence can be the best headline, and the shared habit is named.
 
 ## Why the start is drawn by chance
 
@@ -50,7 +63,7 @@ So eight projects got their colours from separate agents who chose nothing else,
 
 Better advice didn't help. A good reason can be found for any colour, so asking for reasons spreads nothing. Chance does. Choosing among three draws meets both distances, but nearly every agent there took the palest ground it was offered, and it failed a second mark: no more than three of eight grounds in one family. No text passed everything. The last one is what ships, because it gave eight different heading faces for eight projects where one face had taken half, and because its sets looked clearly less alike by eye.
 
-The same goes for flatness. The owner noticed it: "its obvious that they are all oriented around a flat design". 27 of 37 finished designs forbade shadows in their own guide, with and without our text, and nobody had asked for that. Two of five kinds of surface are now drawn, and the maker takes the one that suits.
+The same goes for flatness. The owner noticed it: "its obvious that they are all oriented around a flat design". 27 of 37 finished designs forbade shadows in their own guide, with and without our text, and nobody had asked for that. Two of five kinds of surface are now drawn, and the maker takes the one that suits. In version 9 one maker rendered whole street scenes with light and shade, and none of the pages without the guide had any depth beyond photographs.
 
 ## Asking for the course of thought fails
 
