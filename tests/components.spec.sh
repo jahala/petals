@@ -18,12 +18,13 @@ for req in "$FX/set/lantern.json" "$FX/set/contour.json" "$FX/seeded-exact.reque
   mkdir "$P/$b"; git -C "$P/$b" init -q -b main
   "$PETALS" system "$req" --write "$P/$b/.brand" >/dev/null 2>&1
   out=$(in_ "$b" controls --write src/controls.css); is "$b: the controls are written" "$?" 0
+  [ "$b" = fernway ] && wrote=$out
   out=$(in_ "$b" tokens --check); is "$b: its contracts cite only tokens the brand has" "$?" 0
   out=$(in_ "$b" check src/controls.css); t "$b: the stylesheet passes the brand's check with nothing to look at" '^Result: PASS \(0 warning' "$out"
   out=$(in_ "$b" controls --no-open); is "$b: no contract promises a state nobody draws" "$?" 0
   out=$(in_ "$b" check .petals-review/controls/index.html); t "$b: so does the page of every state" '^Result: PASS \(0 warning' "$out"
 done
-is "eight contracts" "$(LC_ALL=C ls "$R/.brand/components" | tr '\n' ' ')" "button.md checkbox.md input.md link.md radio.md select.md textarea.md toggle.md "
+is "eleven contracts" "$(LC_ALL=C ls "$R/.brand/components" | tr '\n' ' ')" "button.md checkbox.md field.md input.md link.md list.md radio.md select.md status.md textarea.md toggle.md "
 
 # ---- a contract, its stylesheet and its page say the same ----
 sized=$(awk '/^\.check, \.radio, \.toggle [{]/ { on = 1 } on && /(width|height): 1\.5em/ { n++ } /^[}]/ { on = 0 } END { print n + 0 }' "$R/src/controls.css")
@@ -37,7 +38,7 @@ sys.path.insert(0, sys.argv[2])
 from petals import markdown
 root = sys.argv[1]
 sheet, page = (open(root + p, encoding="utf-8").read() for p in ("/src/controls.css", "/.petals-review/controls/index.html"))
-for name in ("button", "input", "textarea", "select", "checkbox", "radio", "toggle", "link"):
+for name in ("button", "input", "textarea", "select", "checkbox", "radio", "toggle", "link", "field", "list", "status"):
     text = open("%s/.brand/components/%s.md" % (root, name), encoding="utf-8").read()
     (table,) = markdown.tables_under(text, "States")
     shown = [re.findall(r"<p(?: id=\"[^\"]+\")?>([^<]+)</p></div>", s) for s in re.findall(r"<section><h2>%s</h2>(.*?)</section>" % name.capitalize(), page, re.S)]
@@ -71,9 +72,33 @@ cp "$P/whole.css" "$R/src/controls.css"
 
 # ---- the contracts hold the pages built next ----
 printf '<!doctype html><html lang="en"><title>x</title><button>Save</button></html>\n' > "$R/raw.html"
-printf '<!doctype html><html lang="en"><title>x</title><button class="btn">Save</button><label><input type="checkbox" role="switch" class="toggle"> Rain</label><label><input type="checkbox" class="check"> Wind</label></html>\n' > "$R/uses.html"
-out=$(in_ fernway check raw.html); t "a raw button is sent to the control's home" 'raw <button> rebuilds a component\. Use \.btn, \.btn-second from src/controls\.css' "$out"
+printf '<!doctype html><html lang="en"><title>x</title><button class="btn">Save</button><label class="choice"><input type="checkbox" role="switch" class="toggle"> Rain</label><label class="choice"><input type="checkbox" class="check"> Wind</label></html>\n' > "$R/uses.html"
+out=$(in_ fernway check raw.html); t "a raw button is sent to the control's home" 'raw <button> rebuilds a component\. Use \.btn, \.btn-second, \.btn-small from src/controls\.css' "$out"
 out=$(in_ fernway check uses.html); n "the classes pass, a toggle and a checkbox alike" 'rebuilds a component' "$out"
+printf '<!doctype html><html lang="en"><title>x</title><label for="a">Name</label><input class="input" id="a"><table><tr><td>1</td></tr></table><input type="checkbox" class="toggle" aria-label="Rain"></html>\n' > "$R/bare.html"
+out=$(in_ fernway check bare.html); t "a bare label is sent to the form parts" 'raw <label> rebuilds a component\. Use \.field, \.label' "$out"
+t "a bare table to the list" 'raw <table> rebuilds a component\. Use \.list' "$out"
+t "and a toggle that is not read out as a switch is an error" 'ERROR \[reuse\] .*\.toggle without role=switch' "$out"
+
+# ---- a part whose rule is gone is visible too ----
+python3 -I - "$R/src/controls.css" <<'PY'
+import re, sys
+s = open(sys.argv[1]).read()
+s, n = re.subn(r"(?m)^\.problem \{.*\n|, \.problem(?= \{)", "", s)
+assert n == 2
+open(sys.argv[1], "w").write(s)
+PY
+out=$(in_ fernway controls --no-open); is "a part nobody draws fails" "$?" 1
+t "and is named with its state" '^MISSING field: its contract names problem' "$out"
+cp "$P/whole.css" "$R/src/controls.css"
+
+# ---- a brand with button rules of its own is told so ----
+absent "a generated brand has none beside the controls" '^LOOK' "$wrote"
+mkdir "$P/own"; cp -R "$P/fernway/.brand" "$P/own/.brand"; trash "$P/own/.brand/components"
+subst "$P/own/.brand/components.md" '| Button (primary) | Primary fill, On primary text, radius-sm, weight 600 | <!-- generated -->' '| Button (primary) | Primary fill, weight 700; hover deepens the fill |'
+out=$(in_ own controls --write src/controls.css); is "the controls are still written" "$?" 0
+t "with the rule to compare them with" '^LOOK Button \(primary\): Primary fill, weight 700; hover deepens the fill' "$out"
+absent "and no rule petals made itself" '^LOOK (Card|Focus)' "$out"
 
 # ---- they are the project's from then on ----
 echo '/* ours */' >> "$R/src/controls.css"

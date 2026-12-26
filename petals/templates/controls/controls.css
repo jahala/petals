@@ -1,5 +1,5 @@
 /* The controls of {{BRAND_NAME}}: button, input, textarea, select, checkbox,
-   radio, toggle, link. petals wrote this file once; it is yours now, so change
+   radio, toggle, link, field, list, status. petals wrote this file once; it is yours now, so change
    it here and nowhere else. Every value comes from tokens.css, which a page
    loads first. Contracts: .brand/components/. See every state: petals controls */
 
@@ -29,6 +29,18 @@
 .btn:disabled { background: var(--p-surface); border-color: var(--p-border); color: var(--p-text-soft); box-shadow: none; transform: none; cursor: not-allowed; }
 
 .btn-second { background: var(--p-bg); border-color: var(--p-text-soft); color: var(--p-text); font-size: var(--p-text-body); }
+.btn-second.btn-small { padding: var(--p-space-2xs) var(--p-space-sm); font-size: var(--p-text-small); line-height: var(--p-leading-small); }
+
+/* ---- field: a control, its name, a hint and what is wrong with it ---- */
+
+.field { display: grid; gap: var(--p-space-xs); min-width: 0; margin: 0; padding: 0; border: 0; }
+.label { padding: 0; font-weight: {{STRONG}}; }
+legend.label { margin-bottom: var(--p-space-xs); }
+.hint, .problem { margin: 0; font-size: var(--p-text-small); line-height: var(--p-leading-small); }
+.hint { color: var(--p-text-soft); }
+.problem { color: var(--p-error); font-weight: {{STRONG}}; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr)); column-gap: var(--p-space-md); }
+.choice { display: flex; align-items: center; gap: var(--p-space-xs); min-height: var(--p-space-xl); cursor: pointer; }
 
 /* ---- input, textarea, select ---- */
 
@@ -97,6 +109,29 @@ select.input {
 .link:hover, a:not([class]):hover { text-decoration-thickness: var(--p-stroke-emphasis); }
 .link:active, a:not([class]):active { color: var(--p-text); }
 .link:focus-visible, a:not([class]):focus-visible { outline: var(--p-stroke-emphasis) solid var(--p-{{FOCUS}}); outline-offset: var(--p-stroke-emphasis); }
+
+/* ---- list: rows of one kind of thing, as a <table> or a <ul>, and what stands there with none ---- */
+
+.list { width: 100%; margin: 0; padding: 0; border-collapse: collapse; list-style: none; }
+.list th, .list td, .list > li { padding: var(--p-space-sm) 0; border-bottom: var(--p-stroke-hairline) solid var(--p-border); }
+.list > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--p-space-2xs) var(--p-space-md); }
+.list > li > strong:first-child { min-width: 30%; } /* what follows short names lines up */
+.list th, .list td { padding-right: var(--p-space-md); text-align: left; vertical-align: baseline; }
+.list th:last-child, .list td:last-child { padding-right: 0; }
+.list th, .list strong { font-weight: {{STRONG}}; }
+.list thead th { color: var(--p-text-soft); font-size: var(--p-text-small); line-height: var(--p-leading-small); }
+.list .list-end { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; }
+.empty { display: grid; justify-items: start; gap: var(--p-space-sm); padding: var(--p-space-xl) 0; }
+.empty > * { margin: 0; }
+
+/* ---- status: how one thing stands, in a word ---- */
+
+.status { display: inline-flex; align-items: center; gap: var(--p-space-xs); color: var(--p-text-soft); font-size: var(--p-text-small); font-weight: {{STRONG}}; line-height: var(--p-leading-small); }
+.status::before { content: ""; flex: none; width: 0.625em; height: 0.625em; border-radius: var(--p-radius-full); background: currentColor; }
+.status-success { color: var(--p-success); }
+.status-warning { color: var(--p-warning); }
+.status-error { color: var(--p-error); }
+.status-info { color: var(--p-info); }
 
 /* ---- people who set their own colours, or want nothing to move ---- */
 

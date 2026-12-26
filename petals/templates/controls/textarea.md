@@ -11,7 +11,7 @@ Takes text of more than one line.
 ## Owns and does not own
 
 - Owns: its border, its least height, every state.
-- Does not own: its width, its label, its message.
+- Does not own: its width, its label, its message. The field contract has the last two.
 
 ## States
 

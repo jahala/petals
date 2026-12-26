@@ -11,7 +11,7 @@ Picks one of a few choices, all in sight.
 ## Owns and does not own
 
 - Owns: its ring, its dot, every state.
-- Does not own: its label and the space beside it.
+- Does not own: its label and the space beside it. The field contract has those: `.choice`.
 
 ## States
 

@@ -11,14 +11,15 @@ import re
 
 from . import css, markdown
 
-NAMES = ("button", "input", "textarea", "select", "checkbox", "radio", "toggle", "link")
+NAMES = ("button", "input", "textarea", "select", "checkbox", "radio", "toggle", "link", "field", "list", "status")
 # How a state is held still on the page: a class in place of what the reader
 # would do, or the attribute that is the state.
 _DONE = {"hover": "is-hover", "active": "is-active", "focus visible": "is-focus-visible"}
 _SAID = {"disabled": " disabled", "checked": " checked", "invalid": ' aria-invalid="true" aria-describedby="WHY"'}
 _ASKED = {"hover": ":hover", "active": ":active", "focus visible": ":focus-visible", "disabled": ":disabled", "checked": ":checked", "invalid": "[aria-invalid"}
 _FORMS = {
-    "button": ('<button type="button" class="btn%(cls)s"%(attr)s>%(action)s</button>', '<button type="button" class="btn btn-second%(cls)s"%(attr)s>%(second)s</button>'),
+    "button": ('<button type="button" class="btn%(cls)s"%(attr)s>%(action)s</button>', '<button type="button" class="btn btn-second%(cls)s"%(attr)s>%(second)s</button>',
+               '<button type="button" class="btn btn-second btn-small%(cls)s"%(attr)s>%(second)s</button>'),
     "input": ('<input type="text" class="input%(cls)s" aria-label="%(label)s"%(attr)s value="%(field)s">',),
     "textarea": ('<textarea class="input%(cls)s" aria-label="%(label)s"%(attr)s>%(field)s</textarea>',),
     "select": ('<select class="input%(cls)s" aria-label="%(label)s"%(attr)s><option>%(field)s</option></select>',),
@@ -26,6 +27,26 @@ _FORMS = {
     "radio": ('<input type="radio" class="radio%(cls)s" aria-label="%(label)s"%(attr)s>',),
     "toggle": ('<input type="checkbox" role="switch" class="toggle%(cls)s" aria-label="%(label)s"%(attr)s>',),
     "link": ('<a class="link%(cls)s" href="#%(id)s">%(action)s</a>',),
+}
+# The parts whose states are each made of other markup: {part: {state: form}}.
+_FIELD = '<div class="field"><label class="label" for="%%(id)s">%%(field)s</label><input type="text" class="input" id="%%(id)s"%s>%s</div>'
+_ROW = '<strong>%s</strong><span class="status status-%s">%s</span><button type="button" class="btn btn-second btn-small list-end">Change</button>'
+_PARTS = {
+    "field": {
+        "default": _FIELD % ("", ""),
+        "hint": _FIELD % (' aria-describedby="%(id)s-why"', '<p class="hint" id="%(id)s-why">As others will read it</p>'),
+        "problem": _FIELD % (' aria-invalid="true" aria-describedby="%(id)s-why"', '<p class="problem" id="%(id)s-why">Write a name, so others can find it</p>'),
+        "choices": '<fieldset class="field"><legend class="label">Show</legend><div class="choices"><label class="choice"><input type="radio" class="radio" name="%(id)s" checked> All</label>'
+                   '<label class="choice"><input type="radio" class="radio" name="%(id)s"> Open</label></div></fieldset>',
+    },
+    "list": {
+        "default": '<ul class="list"><li>' + _ROW % ("Monday", "success", "Ready") + "</li><li>" + _ROW % ("Tuesday", "warning", "One missing") + '</li></ul>'
+                   '<table class="list"><thead><tr><th scope="col">Day</th><th scope="col" class="list-end">Sold</th></tr></thead>'
+                   '<tbody><tr><th scope="row">Monday</th><td class="list-end">128</td></tr><tr><th scope="row">Tuesday</th><td class="list-end">96</td></tr></tbody></table>',
+        "empty": '<div class="empty"><strong>Nothing here yet</strong><p>What you add will stand here.</p><button type="button" class="btn btn-second">Add the first</button></div>',
+    },
+    "status": {"default": '<span class="status">Not started</span>', "success": '<span class="status status-success">Ready</span>', "warning": '<span class="status status-warning">One missing</span>',
+               "error": '<span class="status status-error">Failed</span>', "info": '<span class="status status-info">Changed today</span>'},
 }
 
 
@@ -86,27 +107,39 @@ def promised(brand):
 def missing(brand, sheet):
     """[(control, state)] a contract promises and no rule of the stylesheet draws."""
     selectors = [s for b in css.parse(sheet).blocks for s in css.split_list(b.selector)]
+    drawn = {c for s in selectors for c in re.findall(r"\.([\w-]+)", s)}
     out = []
     for name, states in promised(brand).items():
-        if name not in _FORMS:
-            continue
-        own = re.search(r'class="([\w-]+)', _FORMS[name][0]).group(1)
         for state in states:
-            asked = _ASKED.get(state)
-            if asked and not any(re.match(r"(?:\w+)?\.%s(?![\w-])" % own, s) and asked in s for s in selectors):
-                out.append((name, state))
+            if name in _PARTS:
+                used = {c for words in re.findall(r'class="([^"]+)"', _PARTS[name].get(state, "")) for c in words.split()}
+                if used - drawn:
+                    out.append((name, state))
+            elif name in _FORMS and state in _ASKED:
+                own = re.search(r'class="([\w-]+)', _FORMS[name][0]).group(1)
+                if not any(re.match(r"(?:\w+)?\.%s(?![\w-])" % own, s) and _ASKED[state] in s for s in selectors):
+                    out.append((name, state))
     return out
+
+
+def own_rules(brand):
+    """[(control, convention)] the owner's brand states for a control in
+    components.md, which the starter controls do not follow by themselves."""
+    said = "\n".join(line for line in brand.text("components.md").split("\n") if "<!-- generated -->" not in line)
+    ours = re.compile(r"(?i)(%s|focus|badge|table|form)" % "|".join(NAMES))
+    return [(name, rule) for table in markdown.tables_under(said, "Component Conventions") for name, rule in table.pairs("component", "convention") if ours.search(name)]
 
 
 def page(brand, sheet, words):
     """Every control in every state its contract names, by day and by night."""
     lost = set(missing(brand, sheet))
-    others = [name for name in promised(brand) if name not in _FORMS]
+    known = {**_FORMS, **_PARTS}
+    others = [name for name in promised(brand) if name not in known]
 
     def controls(theme):
         return "".join('<section><h2>%s</h2><div class="states">%s</div></section>'
                        % (name.capitalize(), "".join(_cell(name, state, words, (name, state) in lost, theme) for state in states))
-                       for name, states in promised(brand).items() if name in _FORMS)
+                       for name, states in promised(brand).items() if name in known)
 
     themes = '<div class="theme">%s</div>' % controls("light")
     if brand.dark_selectors:
@@ -129,15 +162,22 @@ header { display: grid; gap: var(--p-space-xs); padding-top: var(--p-space-2xl);
 .theme { display: grid; gap: var(--p-space-xl); background: var(--p-bg); color: var(--p-text); padding: var(--p-space-2xl) 0; }
 .states { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: var(--p-space-lg); margin-top: var(--p-space-md); }
 .state { display: grid; gap: var(--p-space-sm); align-content: space-between; justify-items: start; }
-.state p { font-size: var(--p-text-caption); line-height: var(--p-leading-caption); color: var(--p-text-soft); }
-.state p.lost { color: var(--p-error); }
+.state > p { font-size: var(--p-text-caption); line-height: var(--p-leading-caption); color: var(--p-text-soft); }
+.state > p.lost { color: var(--p-error); }
+.state .pair { width: 100%; }
+.wide { grid-column: span 2; }
+.pair > .field, .pair > .list, .pair > .empty { flex: 1 1 100%; }
 .pair { display: flex; flex-wrap: wrap; gap: var(--p-space-sm); align-items: center; }
 """
 
 
 def _cell(name, state, words, lost, theme):
-    why = "%s-%s-why" % (name, theme)  # what a wrong field points at: the words under it
-    made = "".join(form % dict(words, cls=" " + _DONE[state] if state in _DONE else "", attr=_SAID.get(state, "").replace("WHY", why), label="%s, %s" % (name, state), id=name) for form in _FORMS[name])
+    at = "%s-%s-%s" % (name, theme, state.replace(" ", "-"))  # an id no other cell has
+    if name in _PARTS:
+        made = _PARTS[name].get(state, "") % dict(words, id=at)
+    else:
+        # a wrong field points at the words under it
+        made = "".join(form % dict(words, cls=" " + _DONE[state] if state in _DONE else "", attr=_SAID.get(state, "").replace("WHY", at), label="%s, %s" % (name, state), id=name) for form in _FORMS[name])
     said = "%s: the stylesheet has no rule for it" if lost else "%s"
-    return '<div class="state"><div class="pair">%s</div><p%s%s>%s</p></div>' % (
-        made, ' id="%s"' % why if state == "invalid" else "", ' class="lost"' if lost else "", said % html.escape(state.capitalize()))
+    return '<div class="state%s"><div class="pair">%s</div><p%s%s>%s</p></div>' % (
+        " wide" if name == "list" else "", made, ' id="%s"' % at if state == "invalid" else "", ' class="lost"' if lost else "", said % html.escape(state.capitalize()))

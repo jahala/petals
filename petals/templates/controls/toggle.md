@@ -11,7 +11,7 @@ Turns something on or off at once, with nothing to send.
 ## Owns and does not own
 
 - Owns: its track, its knob, every state.
-- Does not own: its label and the space beside it.
+- Does not own: its label and the space beside it. The field contract has those: `.choice`.
 
 ## States
 

@@ -352,6 +352,11 @@ def _write_controls(folder, root, brand, home):
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         _write(path, text)
         print("wrote " + _shown(path))
+    own = engine.own_rules(brand)
+    for name, rule in own:
+        print("LOOK %s: %s" % (name, rule))
+    if own:
+        print("These are the brand's own rules in components.md. The stylesheet does not follow them yet: change it where they differ, then run petals controls")
     return 0
 
 
