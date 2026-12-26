@@ -10,15 +10,15 @@
 **Goal.** Every component has one home and a contract naming its states and tokens, and the check flags a component that was rebuilt instead of reused. Phase 5 of the roadmap.
 
 ## Tests
-- [x] (code) petals ships blank component and family contract forms and a guide, and petals tokens --check fails a contract that cites a token the brand does not define, naming the file and the token (issue #6) · tests/contract-tokens.spec.sh @3a4dfc34ff9fb9 · by cli
-- [x] (code) A generated brand writes the starter components as real code, with a contract per component in .brand/components/ naming its home, states and tokens (issue #6) · tests/components.spec.sh @19f13018fec12c · by cli
-- [x] (code) Each starter component's preview page shows every state its contract names (issue #6) · tests/components.spec.sh @794921f8fec12c · by cli
+- [x] (code) petals ships blank component and family contract forms and a guide, and petals tokens --check fails a contract that cites a token the brand does not define, naming the file and the token (issue #6) · tests/contract-tokens.spec.sh @3a4dfc30bfd41e · by cli
+- [x] (code) A generated brand writes the starter components as real code, with a contract per component in .brand/components/ naming its home, states and tokens (issue #6) · tests/components.spec.sh @19f13018097bb5 · by cli
+- [x] (code) Each starter component's preview page shows every state its contract names (issue #6) · tests/components.spec.sh @794921f8097bb5 · by cli
 - [x] (code) A raw button or checkbox in a file that does not import the component is flagged with the component's home (issue #7) · tests/reuse.spec.sh @31df69379dec57 · by cli
 - [x] (code) A second definition of a contracted component outside its home is flagged (issue #7) · tests/reuse.spec.sh @d08afc979dec57 · by cli
 - [x] (code) A component with several homes is one contract: the class of any home is a use, and a file that is any home may build it (issues #108 and #109) · tests/reuse.spec.sh @4b1061b79dec57 · by cli
-- [ ] (code) A use of a component without an attribute its contract needs is flagged, so a toggle without role=switch fails (issue #128) · tests/unit.spec.sh
-- [ ] (code) petals tokens --check names a contract state that puts words in a colour the brand calls decorative, and stays silent when the row cites it for a fill or a border (issue #114) · tests/unit.spec.sh
-- [ ] (code) The starter set has the parts of a form, a list with its empty state, a status label and a small button for rows, each with a contract; writing it into a brand with button rules of its own prints them (issue #131) · tests/components.spec.sh
+- [x] (code) A use of a component without an attribute its contract needs is flagged, so a toggle without role=switch fails (issue #128) · tests/unit.spec.sh @9672afd58d440d · by cli
+- [x] (code) petals tokens --check names a contract state that puts words in a colour the brand calls decorative, and stays silent when the row cites it for a fill or a border (issue #114) · tests/unit.spec.sh @7c5fa2958d440d · by cli
+- [x] (code) The starter set has the parts of a form, a list with its empty state, a status label and a small button for rows, each with a contract; writing it into a brand with button rules of its own prints them (issue #131) · tests/components.spec.sh @47412f28097bb5 · by cli
 - [ ] (code) A graft screen control whose kind matches no component contract is flagged (issue #8) · tests/graft-seam.spec.sh
 - [x] (code) Kill test: across two bootstrapped projects, no rebuilt component and no off-token value passes the check · tests/kill-test.spec.sh @95fa50ce075b45 · by cli
 

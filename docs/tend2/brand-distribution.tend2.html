@@ -99,17 +99,17 @@ Six projects are connected. The central brand tags v1.3.0. Next agent session on
 
 ## Tests
 - [x] (code) /petals init --from <repo-url> fetches .brand/ and populates it locally with all expected files matching the source. · tests/fetch-brand.spec.sh @5636e47efc7377 · by cli
-- [x] (code) A fetch never overwrites a brand file the project commits: a tracked file under the target survives byte for byte and is named on stderr, while untracked cached files are replaced · tests/fetch-keeps-tracked.spec.sh @733b7ffcb5c564 · by cli
+- [x] (code) A fetch never overwrites a brand file the project commits: a tracked file under the target survives byte for byte and is named on stderr, while untracked cached files are replaced · tests/fetch-keeps-tracked.spec.sh @733b7ff2504f6d · by cli
 - [x] (code) When local .brand/ is behind the central repo's latest tag, /petals check (or a dedicated drift subcommand) reports the version gap with both version numbers. · tests/drift.spec.sh @03ac0c3227eec9 · by cli
 - [x] (code) /petals update pulls the latest .brand/ while preserving project-level overrides. Values explicitly set in .petalsrc survive; null-inherited values update to central's current. · tests/update-overrides.spec.sh @9e208f6a99b141 · by cli
 - [x] (code) Fetching from a repo without .brand/ produces a clear error and does not modify local state. · tests/fetch-brand.spec.sh @c927e67efc7377 · by cli
 - [x] (code) When the source repo is unreachable (deleted, private without access), the local .brand/ is preserved unchanged and the error message clearly explains the connection failure. · tests/drift.spec.sh @7f8d2d6227eec9 · by cli
-- [x] (code) A git source is fetched as a shallow clone of its latest version tag, or of the ref asked for, whole, with every file the brand has (issue #12) · tests/fetch-keeps-tracked.spec.sh @16e654bcb5c564 · by cli
+- [x] (code) A git source is fetched as a shallow clone of its latest version tag, or of the ref asked for, whole, with every file the brand has (issue #12) · tests/fetch-keeps-tracked.spec.sh @16e654b2504f6d · by cli
 - [x] (code) The drift detection mechanism (petals drift) correctly identifies brand version mismatches across all four states - current, drift (local behind), ahead, and unreachable - each producing the correct exit code and JSON output, confirming the why claim that drift is detected before someone ships the wrong blue. · tests/drift.spec.sh @bc9d2e9227eec9 · by cli
 - [x] (code) The fetch + override roundtrip works end-to-end - fetching from the central repo, applying project overrides, and preserving local divergence while syncing structural updates - confirming the impact claim of zero-human-propagation: one push, N projects sync, zero chat messages. · tests/update-overrides.spec.sh @889798fa99b141 · by cli
 - [ ] (agent) An agent that follows the guide for init --from asks before it replaces a brand, records source and version in a .petalsrc that petals reads, and keeps the cached brand out of git; after an update it derives the tokens and says which pages now fail · tests/update/rubric.md
-- [ ] (code) An override reaches every file a page builder reads, so DESIGN.md never states a colour or a face the project replaced · tests/overrides.spec.sh
-- [ ] (code) A fetch over a brand that git tracks says the folder holds part of two brands, names the files and gives the way out · tests/fetch-keeps-tracked.spec.sh
+- [x] (code) An override reaches every file a page builder reads, so DESIGN.md never states a colour or a face the project replaced · tests/overrides.spec.sh @f051b3aa54f11e · by cli
+- [x] (code) A fetch over a brand that git tracks says the folder holds part of two brands, names the files and gives the way out · tests/fetch-keeps-tracked.spec.sh @53835e72504f6d · by cli
 
 ## For #brand-operator
 ## Needs #ground
