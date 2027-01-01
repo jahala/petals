@@ -24,6 +24,8 @@
    ```bash
    petals fetch <source from .petalsrc>
    ```
+   With no source, `petals fetch` brings the version `.petalsrc` pins, which is the old one here.
+
    The new files are complete before the first one is copied, so a failed download changes nothing. The project's own committed files, such as the product layer it owns, stay as they are. Files the brand dropped go to the trash. The JSON line names what was `kept`, `removed` and `left`. A file under `mixed` is an old copy that git tracks: the project now has part of two brands. Ask, take those files out of git with `git rm --cached`, and fetch again.
 
 4. **Put the project's overrides back.**
@@ -32,7 +34,7 @@
    ```
    It applies the `overrides` in `.petalsrc` and lists each key as applied, or skipped with the reason. Tell the user about every skipped key.
 
-5. **Record and derive.** Write the fetched version into `.petalsrc`, then run `petals tokens`. If `.brand/book.html` exists, make it again (`references/book-guide.md`).
+5. **Record and derive.** Write the fetched tag, `ref` in the JSON line, into `.petalsrc` as the version (a folder has only its `version`), then run `petals tokens`. If `.brand/book.html` exists, make it again (`references/book-guide.md`).
 
 6. **Report what the update broke.** Run the checks from step 2 again and compare:
    ```

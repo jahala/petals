@@ -15,7 +15,7 @@ import shutil
 import tempfile
 
 from . import files, git, project
-from .brand import Brand, read_folder
+from .brand import Brand, is_brand_file, read_folder
 
 _TAG = re.compile(r"refs/tags/(v?(\d+)\.(\d+)\.(\d+))$", re.M)
 
@@ -79,6 +79,8 @@ def fetch(source, ref, target):
     if folder and not ref:
         placed = _place(_brand_in(folder, source), target)
         return dict(strategy="local", **placed)
+    if folder and os.path.isdir(os.path.join(folder, project.FOLDER)) and not os.path.exists(os.path.join(folder, ".git")):
+        return _of_one_version(folder, source, ref, target)
     source = address(source)
     with tempfile.TemporaryDirectory(prefix="petals-fetch-") as scratch:
         ref = ref or latest_tag(source)
@@ -90,6 +92,15 @@ def fetch(source, ref, target):
             raise _unreachable(source, str(why)) from why
         placed = _place(_brand_in(checkout, source), target)
     return dict(strategy="git", ref=ref or "HEAD", **placed)
+
+
+def _of_one_version(folder, source, ref, target):
+    """A folder outside git holds one version of the brand: the one it names."""
+    found = _brand_in(folder, source)
+    has = Brand(read_folder(found)).version or "no version"
+    if has.lstrip("v") != ref.lstrip("v"):
+        raise FetchError(UNREACHABLE, "%s holds %s, not %s" % (source, has, ref))
+    return dict(strategy="local", **_place(found, target))
 
 
 def _brand_in(folder, source):
@@ -131,6 +142,11 @@ def _place(source, target):
     if in_git:
         tracked = set(git.paths(["ls-files", "-z"], target))
         theirs = set(git.paths(["ls-files", "-z", "--others", "--exclude-standard"], target))
+    for name in sorted(filter(is_brand_file, ours)):
+        try:
+            files.read(os.path.join(source, name))
+        except files.NotText as why:
+            raise FetchError(NOT_A_BRAND, str(why)) from why
     home = os.path.realpath(target)
     for name in sorted(ours - tracked):
         if os.path.commonpath([os.path.realpath(os.path.dirname(os.path.join(target, name))), home]) != home:

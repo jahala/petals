@@ -26,11 +26,13 @@ def check(subject):
     level = "note" if subject.stage == "mockup" else "error"
     if page.kind == "css":
         return
-    for at, text, name in [(0, page.words, "")] + page.shown_attributes:
+    # an empty field shows an example; a script's words hold its placeholders too
+    examples = [range(a.start, a.start + len(a.value)) for t in page.tags for n, a in t.attributes.items() if n == "placeholder"]
+    for at, text in [(0, page.words)] + page.shown_attributes:
         for pattern, rule, message in _DUMMIES:
-            if name == "placeholder" and rule == "content/dummy-contact":
-                continue  # an empty field shows an example
             for m in pattern.finditer(text):
+                if rule == "content/dummy-contact" and any(at + m.start() in example for example in examples):
+                    continue
                 if "@" in m.group(0) and _FOR_EXAMPLE.search(text[:m.start()][-20:]):
                     continue
                 yield finding(rule, level, page.line(at + m.start()), message.replace("{}", m.group(0)) + _KEEP)

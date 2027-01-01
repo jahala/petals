@@ -2,7 +2,7 @@
 
 Exit codes every command shares:
   0 fine    1 something to fix    2 the command cannot run as typed
-  3 no brand, or no file, to judge by
+  3 no brand, or no file, to judge by, or one that is not UTF-8 text
   4 could not finish: the brand folder contradicts itself, or git or petals failed
 fetch and drift have their own codes, listed in their --help.
 """
@@ -13,7 +13,7 @@ import re
 import sys
 import webbrowser
 
-from . import __version__, project
+from . import __version__, files, project
 from .brand import Brand, BrandError, read_folder
 from .git import GitError
 
@@ -37,8 +37,7 @@ def _write(path, text):
 def _read(path):
     if not os.path.isfile(path):
         raise project.CannotJudge("no such file: %s" % path)
-    with open(path, encoding="utf-8", errors="replace") as f:
-        return f.read()
+    return files.read(path)
 
 
 def _json(value):
@@ -118,7 +117,8 @@ def gate(argv, about):
 def _message(path):
     if not os.path.isfile(path):
         raise project.UsageError("no message file at %s" % path)
-    return _read(path)
+    with open(path, encoding="utf-8", errors="replace") as f:  # only its trailers are read
+        return f.read()
 
 
 def guard(argv, about):
@@ -375,15 +375,19 @@ _FETCH_EXITS = "exit: 0 fetched, 1 the source has no brand, 2 unreachable or wro
 
 def fetch(argv, about):
     p = _parser("fetch", about, epilog=_FETCH_EXITS)
-    p.add_argument("source", help="a folder, or a git address")
-    p.add_argument("--ref", metavar="<tag-or-branch>", default="", help="default: the latest version tag, else the default branch")
+    p.add_argument("source", nargs="?", help="a folder, or a git address (default: the source and the version in .petalsrc)")
+    p.add_argument("--ref", metavar="<tag-or-branch>", default="", help="default with a source: its latest version tag, else its default branch")
     p.add_argument("--target", metavar="<dir>", help="default: the project's .brand")
     a = p.parse_args(argv)
     from . import fetch as engine
 
-    target = a.target or os.path.join(project.find_root(".") or ".", project.FOLDER)
+    root = project.find_root(".")
+    target = a.target or os.path.join(root or ".", project.FOLDER)
+    source, pinned = (a.source, "") if a.source else project.pinned(root)
+    if not source:
+        raise project.UsageError("no source given, and no brand: source: in a .petalsrc here")
     try:
-        done = engine.fetch(a.source, a.ref, target)
+        done = engine.fetch(source, a.ref or pinned, target)
     except engine.FetchError as why:
         _say("petals fetch: %s" % why)
         return why.code
@@ -406,12 +410,8 @@ def drift(argv, about):
     _parser("drift", about, epilog=_DRIFT_EXITS).parse_args(argv)
     from . import drift as engine
 
-    root = project.find_root(".")
-    rc = project.read_rc(root)
-    source = project.setting(rc, "brand", "source") or ""
-    if source.startswith("."):
-        source = os.path.join(root, source)
-    code, said = engine.compare(project.setting(rc, "brand", "version") or "", source, engine.central_version(source) if source else "")
+    source, version = project.pinned(project.find_root("."))
+    code, said = engine.compare(version, source, engine.central_version(source) if source else "")
     _json(said)
     return code
 
@@ -573,7 +573,7 @@ def main(argv):
     except project.UsageError as why:
         _say("petals %s: %s" % (argv[0], why))
         return 2
-    except project.CannotJudge as why:
+    except (project.CannotJudge, files.NotText) as why:
         _say("petals %s: %s" % (argv[0], why))
         return 3
     except (BrandError, GitError) as why:

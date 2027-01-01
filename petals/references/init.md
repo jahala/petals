@@ -24,7 +24,7 @@ A company keeps its brand in one git repository, with `.brand/` at its root and 
    ```
    It takes the latest version tag, or the one `--ref` names, and copies the files into the project's `.brand/`. The address may be a folder, or anything git can clone. On any exit but 0, report the message and stop; nothing was changed.
 
-3. **Record the source** in `.petalsrc` at the project root, with the version from the JSON line:
+3. **Record the source** in `.petalsrc` at the project root, with the tag the JSON line names as `ref`, or its `version` when the source is a folder:
    ```yaml
    brand:
      source: <repo-url>

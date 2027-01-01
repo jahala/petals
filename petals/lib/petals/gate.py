@@ -7,7 +7,7 @@ import os
 import re
 from collections import Counter, namedtuple
 
-from . import check, git, project, report
+from . import check, files, git, project, report
 from .brand import Brand, is_brand_file, read_folder
 from .page import Page
 
@@ -30,16 +30,16 @@ def judge_change(cwd, base="", staged=False, message="", strict=False):
     ref = base or ("HEAD" if has_head else "")
 
     rc = _config(root, ref, base)
-    files, where = _brand_files(root, ref)
+    texts, where = _brand_files(root, ref)
     allowed, warnings = _allowances(_messages(root, base, message))
     try:
-        product, source = project.choose_product(Brand(project.need_umbrella(files, where)), "", rc)
+        product, source = project.choose_product(Brand(project.need_umbrella(texts, where)), "", rc)
     except project.UsageError as why:
         # the config is the base's, so no change could answer: judge by the
         # umbrella, and say so
         product, source = "", "none chosen"
         warnings.append(str(why))
-    brand = Brand(files, product)
+    brand = Brand(texts, product)
     warnings += check.brand_warnings(brand)
 
     known = _passes_known(rc)
@@ -48,16 +48,18 @@ def judge_change(cwd, base="", staged=False, message="", strict=False):
     for path, before in sorted(_changed(root, base, ref, staged).items()):
         if not path.endswith(ENDINGS + SCRIPTS) or re.search(r"(?:^|/)(?:\.brand|node_modules)/", path) or project.matches(path, project.patterns(rc, "gate", "exclude")):
             continue
-        text = git.show("", path, root) if staged else _read(os.path.join(root, path))
-        if text is None or (path.endswith(SCRIPTS) and not Page(path, text).sheets):
+        data = git.show("", path, root) if staged else _read(os.path.join(root, path))
+        if data is None or (path.endswith(SCRIPTS) and not Page(path, data.decode("utf-8", "replace")).sheets):
             continue
+        text = files.text(data, path)
         stage = project.stage_of(path, rc)
         findings, complaints = check.judge(path, text, brand, stage, path)
         warnings += ["%s %s" % (path, c) for c in complaints]
         if known and before:
-            was = git.show(start, before, root)
-            had = check.judge(before, was, brand, project.stage_of(before, rc), before)[0] if was is not None else []
-            findings = _less_known(findings, text, had, was or "")
+            data = git.show(start, before, root)
+            was = data.decode("utf-8", "replace") if data else ""
+            had = check.judge(before, was, brand, project.stage_of(before, rc), before)[0] if data else []
+            findings = _less_known(findings, text, had, was)
         judged.append((path, [_allowed(f, allowed, strict) for f in findings], stage))
     return Verdict(judged, project.describe(brand, where, source), brand, warnings)
 
@@ -65,17 +67,17 @@ def judge_change(cwd, base="", staged=False, message="", strict=False):
 def _read(path):
     if not os.path.isfile(path):
         return None
-    with open(path, encoding="utf-8", errors="replace") as f:
+    with open(path, "rb") as f:
         return f.read()
 
 
 def _config(root, ref, base):
     """The base's .petalsrc. When the base has none and no --base was given, the
     working tree's: no base exists to trust instead."""
-    text = git.show(ref, project.RC, root) if ref else None
-    if text is None and not base:
-        text = _read(os.path.join(root, project.RC))
-    return project.parse_rc(text or "")
+    data = git.show(ref, project.RC, root) if ref else None
+    if data is None and not base:
+        data = _read(os.path.join(root, project.RC))
+    return project.parse_rc(files.text(data or b"", project.RC))
 
 
 def _brand_files(root, ref):
@@ -83,7 +85,8 @@ def _brand_files(root, ref):
     A product repository tracks only its own layer and ignores the umbrella's
     fetched files: those come from the working tree, under the base's own."""
     here = os.path.join(root, project.FOLDER)
-    tracked = git.folder_at(ref, project.FOLDER, root, is_brand_file) if ref else {}
+    data = git.folder_at(ref, project.FOLDER, root, is_brand_file) if ref else {}
+    tracked = {p: files.text(d, "%s/%s at %s" % (project.FOLDER, p, ref)) for p, d in data.items()}
     if "colors.md" in tracked:
         return tracked, "%s at %s" % (project.FOLDER, ref)
     if os.path.isdir(here):

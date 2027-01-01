@@ -7,7 +7,8 @@ brand:
   # The brand repository: an address git can clone, or a folder
   source: github.com/company/brand
 
-  # The version tag currently fetched (e.g., v1.2.0)
+  # The version tag this project pins (e.g., v1.2.0). petals fetch, with no
+  # source of its own, brings this one
   version: v1.2.0
 
   # In a brand family: the product this project is, or - for the umbrella alone

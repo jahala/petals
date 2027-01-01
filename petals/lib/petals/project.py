@@ -108,6 +108,14 @@ def read_rc(root):
         return parse_rc(f.read())
 
 
+def pinned(root):
+    """(source, version) of the brand as .petalsrc names them, "" for what it
+    leaves out. A relative source starts at the project's root."""
+    rc = read_rc(root)
+    source, version = (setting(rc, "brand", key) or "" for key in ("source", "version"))
+    return os.path.join(root, source) if source.startswith(".") else source, version
+
+
 # ---- the brand ------------------------------------------------------------------------------------
 
 def choose_product(brand, asked, rc):

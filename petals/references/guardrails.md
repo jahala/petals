@@ -49,13 +49,13 @@ A `.ts`, `.js` or `.mjs` file counts as a UI file when it keeps a stylesheet in 
   with: { fetch-depth: 0 }
 - run: git clone --quiet --depth 1 --branch <version> https://github.com/jahala/petals "$RUNNER_TEMP/petals"
 - run: |
-    "$RUNNER_TEMP/petals/petals/bin/petals" fetch <brand source> --ref <brand version>
+    "$RUNNER_TEMP/petals/petals/bin/petals" fetch
     "$RUNNER_TEMP/petals/petals/bin/petals" gate --base "origin/$GITHUB_BASE_REF"
 ```
 
 Run the job on pull requests, and give it a `paths:` filter for your UI files and a `timeout-minutes:`. It tests the change in front of it, which is what GitHub's terms allow Actions for. Do not put petals on a timer there: to learn whether the brand moved on, run `petals drift` when you start work.
 
-The fetch is there because git ignores a fetched brand; leave it out when the project commits its `.brand/`. Exit 1 means at least one error, and 3 means there was no brand to judge by.
+The fetch takes the source and the version from `.petalsrc`. It is there because git ignores a fetched brand; leave it out when the project commits its `.brand/`. Exit 1 means at least one error, and 3 means there was no brand to judge by, or a UI file that is not UTF-8 text.
 
 ## Letting a finding through
 

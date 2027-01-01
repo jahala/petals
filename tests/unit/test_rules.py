@@ -411,6 +411,18 @@ class Content(unittest.TestCase):
         self.assertEqual(judge("p.html", "<p>name@example.com</p>"), ["error content/dummy-contact 1"])
         self.assertEqual(judge("p.html", '<label>To <input placeholder="Your text here"></label>'), ["error content/placeholder 1"])
 
+    def test_a_placeholder_in_a_component_shows_one_too(self):  # 154
+        def field(value, name="p.tsx"):
+            return judge(name, "export const A = () => <input type=\"email\" aria-label=\"To\" placeholder=%s />;" % value)
+        for value in ('"name@example.com"', "'name@example.com'", '{"name@example.com"}', "{`name@example.com`}", '{long ? "John Doe, name@example.com" : "name@example.com"}'):
+            for name in ("p.tsx", "p.jsx"):
+                self.assertEqual(field(value, name), [], value)
+        self.assertEqual(judge("p.js", "const s = `<input aria-label=\"To\" placeholder=\"name@example.com\">`;"), [])
+        self.assertIn("error content/placeholder 1", field('"Your text here"'))
+        self.assertIn("error content/placeholder 1", field('{"Your text here"}'))
+        for text in ('<a href="mailto:name@example.com">Write</a>', "<p>name@example.com</p>", '<input placeholder="name@example.com" title="name@example.com" />'):
+            self.assertIn("error content/dummy-contact 1", judge("p.tsx", "export const A = () => %s;" % text), text)
+
     def test_words_may_give_an_example(self):  # 152
         for words in ("It needs an @ and an ending, like name@example.com.", "Such as name@example.com", "Write it out (e.g. name@example.com)"):
             self.assertEqual(judge("p.html", "<p>%s</p>" % words), [], words)
