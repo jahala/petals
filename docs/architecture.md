@@ -26,7 +26,7 @@ A module may import from the rows above it, never from its own row or below. `te
 
 | Layer | Modules | Holds |
 |---|---|---|
-| Basics | `colour`, `markdown`, `files`\*, `git`\*, `drawing`, `outlines` | Colour maths, markdown tables, the trash, git calls; an SVG measured at a small size; a word set as outlines |
+| Basics | `colour`, `markdown`, `files`\*, `git`\*, `drawing`, `outlines` | Colour maths, markdown tables, reading text and the trash, git calls; an SVG measured at a small size; a word set as outlines |
 | CSS | `css` | Rules, declarations and comments, with their positions |
 | Values | `cssvalues`, `utilities`, `templates` | Lengths, shadows and easings; Tailwind classes; stylesheets in a script's template strings |
 | Readers | `brand`\*, `page`, `findings` | What a brand states; what a page contains; the rule list |
@@ -55,7 +55,7 @@ A new rule needs an entry in `findings.py`, a function in its dimension's module
 | 0 | Fine |
 | 1 | Something to fix |
 | 2 | The command cannot run as typed |
-| 3 | No brand, or no file, to judge by |
+| 3 | No brand, or no file, to judge by, or one that is not UTF-8 text |
 | 4 | It could not finish: the brand contradicts itself, or git or petals failed |
 
 `petals fetch` and `petals drift` answer other questions. Their own codes are in `--help`.

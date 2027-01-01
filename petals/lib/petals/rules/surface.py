@@ -44,12 +44,12 @@ def _radius(d, line, brand):
 def _stroke(d, line, brand):
     kind = "outline" if d.name.startswith("outline") else "border"
     for size, _ in cssvalues.lengths(d.value, brand.root_px):
-        yield from _judge_width(size, kind, line, brand)
+        yield from _judge_width(size, kind, line, brand.strokes + brand.outlines if kind == "outline" else brand.strokes)
 
 
-def _judge_width(size, kind, line, brand):
-    if size and brand.strokes and size not in brand.strokes:
-        near = "%spx" % cssvalues.number(min(brand.strokes, key=lambda s: abs(s - size)))
+def _judge_width(size, kind, line, strokes):
+    if size and strokes and size not in strokes:
+        near = "%spx" % cssvalues.number(min(strokes, key=lambda s: abs(s - size)))
         yield warning("surface/stroke", line, "%spx %s is off the stroke tokens.%s (components.md Border Strokes)"
                       % (cssvalues.number(size), kind, did_you_mean(near)), near)
 
@@ -94,7 +94,7 @@ def _shadow(d, line, subject, block):
     # moving layout: its width is judged as a stroke
     if layers and all(l.inset and l.lengths[:3] == (0, 0, 0) for l in layers):
         for layer in layers:
-            yield from _judge_width(layer.lengths[3], "ring", line, brand)
+            yield from _judge_width(layer.lengths[3], "ring", line, brand.strokes)
         return
     theme = themes.of(block)
     if theme == "dark" and themes.brand_dark is None:

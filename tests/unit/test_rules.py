@@ -115,6 +115,14 @@ class Surface(unittest.TestCase):
         self.assertIn("error color/off-palette 1", css(night % "box-shadow:0 1px 2px rgba(9, 8, 6, 0.4)"))
 
 
+    def test_the_focus_ring_components_md_describes(self):
+        by = brand([("components.md", "| Focus state | 2px solid primary outline, 2px offset |", "| Focus state | 5px solid Text outline, 3px offset |")])
+        self.assertEqual(css(":focus-visible{outline:5px solid #1F2A24}", by=by), [])
+        self.assertEqual(css(":focus-visible{outline:4px solid #1F2A24}", by=by), ["warning surface/stroke 1"])
+        self.assertEqual(css(".a{border:5px solid #1F2A24}", by=by), ["warning surface/stroke 1"])
+        self.assertIn("Did you mean 5px", findings("p.css", ":focus-visible{outline:6px solid #1F2A24}", by)[0].message)
+
+
 class Layout(unittest.TestCase):
     def test_the_unit_is_the_brands(self):  # 13
         by = brand([("layout.md", "multiple of 4px", "multiple of 8px"), ("layout.md", "| xs | 12px |", "| xs | 16px |"), ("layout.md", "| 3xs | 4px |", "| 3xs | 8px |")])
@@ -204,6 +212,19 @@ class Typography(unittest.TestCase):
         self.assertNotIn("error typography/width 1", css("@font-face{font-family:Fraunces;font-stretch:50%}", by=narrow), "what a file holds is no use of it")
 
 
+    def test_a_page_that_never_names_the_heading_face_does_not_use_it(self):
+        by = brand([("typography.md", "| Heading | Fraunces | 400, 600 | normal | | |", "| Heading | Fraunces | 400, 600 | normal | off | |")])
+        page = "<style>body{font:16px/1.5 %s} h1{font-weight:%d}</style>"
+        for weight in (600, 800):
+            self.assertEqual(judge("p.html", page % ("system-ui, sans-serif", weight), by=by), [], weight)
+        asks = ["error typography/faux-style 1"]
+        self.assertEqual(judge("p.html", page % ("'Fraunces', serif", 600), by=by), asks)
+        self.assertEqual(judge("p.html", page % ("var(--larch-font-heading)", 600) + "<style>:root{--larch-font-heading:Fraunces, serif}</style>", by=by), asks)
+        self.assertIn(asks[0], judge("p.html", '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces">' + page % ("system-ui", 600), by=by))
+        # a page that takes styles from elsewhere may get the face there
+        self.assertEqual(judge("p.html", '<link rel="stylesheet" href="site.css"><style>h1{font-weight:800}</style>', by=by), asks)
+
+
 class Tokens(unittest.TestCase):
     TOKENS = {"tokens.css": ":root {\n  --larch-primary: #2F6B4F;\n  --larch-accent: #C98A1B;\n}\n[data-theme=\"dark\"] {\n  --larch-primary: #7FC29B;\n}\n"}
 
@@ -227,6 +248,23 @@ class Access(unittest.TestCase):
         self.assertEqual(judge("p.html", self.BUTTON % ("ul", "ul")), ["error access/unnamed-button 1"])
         self.assertEqual(judge("p.html", self.BUTTON % ("template", "template")), [])
         self.assertEqual(judge("p.html", "<template><p></p></template>" + self.BUTTON % ("ul", "ul")), ["error access/unnamed-button 1"])
+
+    def test_a_script_names_an_empty_button_in_a_hidden_part(self):
+        empty = '<div%s><p>Sure?</p><button type="button"></button></div>'
+        self.assertEqual(judge("p.html", empty % " hidden"), ["warning access/unnamed-button 1"])
+        self.assertEqual(judge("p.html", '<button type="button" hidden></button>'), ["warning access/unnamed-button 1"])
+        self.assertEqual(judge("p.html", empty % ""), ["error access/unnamed-button 1"])
+        self.assertEqual(judge("p.html", '<div hidden></div><button type="button"></button>'), ["error access/unnamed-button 1"])
+        # a drawing and no word is the page's own mistake, hidden or not
+        self.assertEqual(judge("p.html", '<div hidden><button type="button"><svg viewBox="0 0 1 1"></svg></button></div>'), ["error access/unnamed-button 1"])
+        self.assertEqual(judge("p.jsx", "const A = () => <div hidden={!on}><button></button></div>;"), ["error access/unnamed-button 1"])
+
+    def test_a_hidden_file_field_is_opened_by_a_button(self):
+        for field in ('<input type="file" multiple hidden>', '<input type="file" style="display: none">'):
+            self.assertEqual(judge("p.html", field), [], field)
+        for field in ('<input type="file">', '<input type="file" class="sr-only">', '<input type="text" hidden>'):
+            self.assertEqual(judge("p.html", field), ["error access/unlabelled-field 1"], field)
+        self.assertEqual(judge("p.jsx", "const A = () => <input type=\"file\" style={{ display: 'none' }} />;"), [])
 
     def test_a_vue_template_is_the_page_itself(self):
         self.assertEqual(judge("p.vue", self.BUTTON % ("template", "template")), ["error access/unnamed-button 1"])
@@ -410,6 +448,18 @@ class Content(unittest.TestCase):
         self.assertEqual(judge("p.html", '<a href="mailto:name@example.com">Write</a>'), ["error content/dummy-contact 1"])
         self.assertEqual(judge("p.html", "<p>name@example.com</p>"), ["error content/dummy-contact 1"])
         self.assertEqual(judge("p.html", '<label>To <input placeholder="Your text here"></label>'), ["error content/placeholder 1"])
+
+    def test_a_placeholder_in_a_component_shows_one_too(self):  # 154
+        def field(value, name="p.tsx"):
+            return judge(name, "export const A = () => <input type=\"email\" aria-label=\"To\" placeholder=%s />;" % value)
+        for value in ('"name@example.com"', "'name@example.com'", '{"name@example.com"}', "{`name@example.com`}", '{long ? "John Doe, name@example.com" : "name@example.com"}'):
+            for name in ("p.tsx", "p.jsx"):
+                self.assertEqual(field(value, name), [], value)
+        self.assertEqual(judge("p.js", "const s = `<input aria-label=\"To\" placeholder=\"name@example.com\">`;"), [])
+        self.assertIn("error content/placeholder 1", field('"Your text here"'))
+        self.assertIn("error content/placeholder 1", field('{"Your text here"}'))
+        for text in ('<a href="mailto:name@example.com">Write</a>', "<p>name@example.com</p>", '<input placeholder="name@example.com" title="name@example.com" />'):
+            self.assertIn("error content/dummy-contact 1", judge("p.tsx", "export const A = () => %s;" % text), text)
 
     def test_words_may_give_an_example(self):  # 152
         for words in ("It needs an @ and an ending, like name@example.com.", "Such as name@example.com", "Write it out (e.g. name@example.com)"):

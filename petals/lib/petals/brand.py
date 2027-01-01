@@ -10,7 +10,7 @@ import re
 from collections import namedtuple
 from functools import cached_property
 
-from . import colour, css, cssvalues, markdown
+from . import colour, css, cssvalues, files, markdown
 
 Accent = namedtuple("Accent", "product light night plate")
 Recipe = namedtuple("Recipe", "name value night")
@@ -46,14 +46,13 @@ def is_brand_file(name):
 
 def read_folder(path):
     """The files of a brand folder that petals reads, as {relative path: text}."""
-    files = {}
+    texts = {}
     for folder, _, names in os.walk(path):
         for name in names:
             if is_brand_file(name):
                 full = os.path.join(folder, name)
-                with open(full, encoding="utf-8", errors="replace") as f:
-                    files[os.path.relpath(full, path).replace(os.sep, "/")] = f.read()
-    return files
+                texts[os.path.relpath(full, path).replace(os.sep, "/")] = files.read(full)
+    return texts
 
 
 def is_system_face(family):
@@ -323,6 +322,13 @@ class Brand:
     def strokes(self):
         return self._px_rows("components.md", "Border Strokes", "value",
                              lambda text, root: cssvalues.px(cssvalues.as_stroke(text) or "", root))
+
+    @cached_property
+    def outlines(self):
+        """The outline widths Component Conventions states in words, in px: the
+        focus ring's, "3px solid Text outline"."""
+        said = markdown.section(self.text("components.md"), "Component Conventions")
+        return sorted({float(n) for n in re.findall(r"(\d+(?:\.\d+)?)px\s+(?:[\w-]+\s+){0,3}outline\b", said)})
 
     @cached_property
     def shadows(self):

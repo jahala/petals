@@ -42,15 +42,15 @@ def changed(args, cwd):
 
 
 def show(ref, path, cwd):
-    """A file's text at a ref ("" is the index), or None when it is not there."""
+    """A file's bytes at a ref ("" is the index), or None when it is not there."""
     try:
-        return run(["show", "%s:%s" % (ref, path)], cwd).decode("utf-8", "replace")
+        return run(["show", "%s:%s" % (ref, path)], cwd)
     except GitError:
         return None
 
 
 def folder_at(ref, folder, cwd, wanted):
-    """The files of a folder at a ref, as {path inside it: text}."""
+    """The files of a folder at a ref, as {path inside it: bytes}."""
     if not ask(["ls-tree", "-d", "--name-only", ref, folder], cwd):
         return {}
     out = {}
@@ -58,5 +58,5 @@ def folder_at(ref, folder, cwd, wanted):
         for member in tar:
             path = member.name[len(folder) + 1:]
             if member.isfile() and wanted(path):
-                out[path] = tar.extractfile(member).read().decode("utf-8", "replace")
+                out[path] = tar.extractfile(member).read()
     return out

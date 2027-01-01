@@ -26,7 +26,7 @@ def check(subject):
         for key, family in brand.families.items():
             if key not in loaded and not is_system_face(family):
                 yield warning("typography/unloaded-family", 0, "typography.md names \"%s\" but the page never loads it." % family)
-    yield from _faux(page, brand)
+    yield from _faux(page, brand, loaded)
     yield from _widths(page, brand)
     yield from _sizes(page, brand)
 
@@ -89,7 +89,7 @@ def _weight(block):
     return _WEIGHTS.get(text, int(text) if text.isdigit() else None)
 
 
-def _faux(page, brand):
+def _faux(page, brand, loaded):
     synthesis_off = any(d.name == "font-synthesis" and d.value.startswith("none") for d, _ in page.declarations)
     faces = {}
     for face in brand.faces:
@@ -97,6 +97,10 @@ def _faux(page, brand):
     by_role = {}
     for face in brand.faces:
         by_role.setdefault(_role_of(face.role), face)
+    # headings take the heading face unless the page says otherwise, or is whole and never names it
+    assumed = by_role.get("heading")
+    if assumed and not page.loads_styles and assumed.family.lower() not in loaded and not any(_names(d, assumed, faces, by_role) for d, _ in page.declarations):
+        assumed = None
     headings = {level: b for b in page.blocks if b.value("font-family") for level in _HEADING.findall(b.selector)}
     asked = set()
     for block in page.blocks:
@@ -105,7 +109,7 @@ def _faux(page, brand):
         if block.levels[-1].startswith("@"):
             continue
         if family is None and levels and _weight(block) and not any(level in headings for level in levels):
-            face = by_role.get("heading")  # headings take the heading face unless the page says otherwise
+            face = assumed
         else:
             face = _face(family, faces, by_role)
         if face is None or is_system_face(face.family):
@@ -127,6 +131,13 @@ def _faux(page, brand):
         if re.match(r"italic|oblique", block.value("font-style") or "") and all(s and "italic" not in s.lower() for s in styles):
             yield error("typography/faux-style", line, "\"%s\" has no italic (typography.md: %s), so the browser fakes it. Drop the italic, or set "
                         "font-synthesis: none." % (face.family, ", ".join(styles)))
+
+
+def _names(d, face, faces, by_role):
+    """Whether a declaration names this face, by its name or by its role's token."""
+    if "font" not in d.name:
+        return False
+    return face.family.lower() in d.value.lower() or any(_face(text, faces, by_role) is face for text in re.findall(r"var\([^()]*\)", d.value))
 
 
 def _face(family, faces, by_role):

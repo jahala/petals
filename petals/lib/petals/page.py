@@ -385,8 +385,8 @@ class Page:
 
     @cached_property
     def shown_attributes(self):
-        """The attribute values a person reads or follows, as (offset, text, name)."""
-        return [(a.start, a.value, n) for t in self.live_tags for n, a in t.attributes.items() if n in _READ and a.value and not a.braced]
+        """The attribute values a person reads or follows, as (offset, text)."""
+        return [(a.start, a.value) for t in self.live_tags for n, a in t.attributes.items() if n in _READ and a.value and not a.braced]
 
     @cached_property
     def spoken_attributes(self):

@@ -14,7 +14,7 @@ It judges colour, type (families, weights, widths, sizes), layout, surface, voic
 | 0 | Clean, or warnings only |
 | 1 | At least one error |
 | 2 | The command cannot run as typed, or the brand has several products and none is chosen |
-| 3 | No brand, or no file, to judge by |
+| 3 | No brand, or no file, to judge by. A file that is not UTF-8 text is none: petals checks the source of a picture (SVG, HTML, CSS, text), never the finished picture or clip |
 | 4 | The brand contradicts itself, or petals failed |
 
 Only 0 is a pass.
