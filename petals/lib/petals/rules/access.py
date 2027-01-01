@@ -31,6 +31,7 @@ def _tags(page):
     names = [t.name.lower() if page.kind != "script" else t.name for t in tags]
     labelled = {t.get("for", "htmlFor") for t in tags}
     wraps = []  # one entry per open <label>: whether it labels what it wraps
+    undrawn = {s.start for s in page.inline_styles if any(d.name == "display" and d.value.strip() == "none" for d in s.declarations)}
     held = 0  # how many <template>s are open: a script fills in what an HTML one holds
     for i, (tag, name) in enumerate(zip(tags, names)):
         line = page.line(tag.start)
@@ -46,7 +47,9 @@ def _tags(page):
             yield error("access/img-alt", line, "an image without alt text. Screen readers read out the file name; describe what it shows, or set "
                         "alt=\"\" for decoration.")
         elif name in ("input", "select", "textarea"):
-            hidden = name == "input" and (tag.get("type") or "").lower() in _NO_FIELD
+            kind = (tag.get("type") or "").lower() if name == "input" else ""
+            # nobody reaches a file field that is not drawn: a button with a name of its own opens it
+            hidden = kind in _NO_FIELD or (kind == "file" and (_hidden(tag) or tag.start in undrawn))
             if not (hidden or any(wraps) or _named(tag) or (tag.get("id") and tag.get("id") in labelled)):
                 yield error("access/unlabelled-field", line, "a form field without a label. A placeholder vanishes as people type; add a <label for>, "
                             "or aria-label.")
@@ -54,7 +57,11 @@ def _tags(page):
                 yield warning("access/unexplained-error", line, "a field marked wrong with no message tied to it. Screen readers say \"invalid\" and not why; "
                               "point aria-describedby at the message.")
         elif name == "button" and not held and not tag.selfclosing and not _named(tag) and not _has_words(page, tags, names, i):
-            yield error("access/unnamed-button", line, "a button with no name. Screen readers say only \"button\"; add text, or aria-label.")
+            if tags[i + 1].closing and any(map(_hidden, [tag] + [around for around, _ in page.around[tag.start]])):
+                yield warning("access/unnamed-button", line, "an empty button in a part that starts hidden. petals cannot see whether a script names it before "
+                              "it shows. If none does, add text, or aria-label.")
+            else:
+                yield error("access/unnamed-button", line, "a button with no name. Screen readers say only \"button\"; add text, or aria-label.")
         elif name in ("div", "span") and tag.get("onclick", "onClick", "@click", "on:click", "v-on:click") is not None:
             if tag.get("role") is None or tag.get("tabindex", "tabIndex") is None:
                 yield error("access/fake-button", line, "a clickable <%s>. Keyboard users cannot reach or press it; use a <button>." % name)
@@ -62,6 +69,11 @@ def _tags(page):
             why = _zoom_block((tag.get("content") or "").lower())
             if why:
                 yield error("access/zoom-blocked", line, "the viewport blocks zooming (%s). People who need larger text cannot zoom in; remove it." % why)
+
+
+def _hidden(tag):
+    """Whether the source hides the tag outright; hidden={closed} may show it."""
+    return "hidden" in tag.attributes and not tag.attributes["hidden"].braced
 
 
 def _named(tag):

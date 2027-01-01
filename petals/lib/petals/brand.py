@@ -324,6 +324,13 @@ class Brand:
                              lambda text, root: cssvalues.px(cssvalues.as_stroke(text) or "", root))
 
     @cached_property
+    def outlines(self):
+        """The outline widths Component Conventions states in words, in px: the
+        focus ring's, "3px solid Text outline"."""
+        said = markdown.section(self.text("components.md"), "Component Conventions")
+        return sorted({float(n) for n in re.findall(r"(\d+(?:\.\d+)?)px\s+(?:[\w-]+\s+){0,3}outline\b", said)})
+
+    @cached_property
     def shadows(self):
         out = []
         for table in markdown.tables_under(self.text("components.md"), "Shadow Recipes"):
